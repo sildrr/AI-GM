@@ -3,6 +3,7 @@ import { center } from "./hex";
 export type Point = {x:number; y:number};
 type Region = {id:string; name:string; elevation_ft:number; runs:number[][]};
 type Wall = {id:string; kind:string; name:string; from:Point; to:Point; is_open:boolean; base_elevation_ft?:number; height_ft?:number};
+type ProjectedWall = {wall:Wall; depth:number; bottom:Point[]; crest:Point[]; face:string; cap?:string};
 type Stair = {from:Point; to:Point};
 export type RaisedMap = {width:number; height:number; regions:Region[]; obstacles:Wall[]; stair_edges?:Stair[]; blocked_ground?:Point[]};
 const radians = Math.PI/180;
@@ -122,11 +123,66 @@ export function raisedBoard(map:RaisedMap, cave = false) {
       }];
     });
   };
-  const wallQuad=(w:Wall)=>{
-    const a={x:w.from.x*10,y:w.from.y*10}, b={x:w.to.x*10,y:w.to.y*10};
-    const z=w.base_elevation_ft ?? 0, top=z+visibleWallHeight(w);
-    return {bottom:[project(a,z),project(b,z)], top:[project(a,top),project(b,top)], depth:(cameraDepth(a)+cameraDepth(b))/2};
-  };
+  function groundAt(point:Point) {
+    const row=Math.round((point.y-RADIUS)/(25*Math.sqrt(3)));
+    let bestDistance=RADIUS+0.01;
+    let elevation:number|undefined;
+    for(let y=Math.max(0,row-1);y<=Math.min(map.height-1,row+1);y++) {
+      const col=Math.round((point.x-25)/50-(y%2)/2);
+      for(let x=Math.max(0,col-1);x<=Math.min(map.width-1,col+1);x++) {
+        const cellKey=key({x,y});
+        if(gaps.has(cellKey)||!heights.has(cellKey)) continue;
+        const origin=center({x,y});
+        const distance=Math.hypot(origin.x-point.x,origin.y-point.y);
+        if(distance>=bestDistance) continue;
+        bestDistance=distance;
+        elevation=heights.get(cellKey);
+      }
+    }
+    return elevation;
+  }
+
+  const walls=map.obstacles.flatMap<ProjectedWall>(wall=>{
+    const a={x:wall.from.x*10,y:wall.from.y*10}, b={x:wall.to.x*10,y:wall.to.y*10};
+    const dx=b.x-a.x, dy=b.y-a.y, length=Math.hypot(dx,dy);
+    const normal={x:-dy/length,y:dx/length};
+    const z=wall.base_elevation_ft ?? 0, top=z+visibleWallHeight(wall);
+    const along=(t:number,offset=0)=>({x:a.x+t*dx+offset*normal.x,y:a.y+t*dy+offset*normal.y});
+    const stoneWall=cave&&wall.kind==="wall"&&length>0;
+    const count=Math.max(2,Math.ceil(length/18));
+
+    if(stoneWall) {
+      // The raised surface already draws this wall if the whole segment hugs a cliff
+      // and sits within its vertical span. Keep doors, windows and protruding walls.
+      const samples=Array.from({length:count},(_,i)=>{
+        const t=(i+.5)/count;
+        const left=groundAt(along(t,22)), right=groundAt(along(t,-22));
+        if(left===undefined||right===undefined) return undefined;
+        if(Math.abs(left-right)<0.1||z<Math.min(left,right)-0.1||
+          z+(wall.height_ft ?? 10)>Math.max(left,right)+0.1) return 0;
+        return Math.sign(left-right);
+      }).filter(value=>value!==undefined);
+      if(samples.length>=2 && samples[0]!==0 && samples.every(sign=>sign===samples[0])) return [];
+    }
+
+    const depth=(cameraDepth(a)+cameraDepth(b))/2;
+    const bottom=[project(a,z),project(b,z)];
+    if(!stoneWall) {
+      const crest=[project(a,top),project(b,top)];
+      return [{wall,depth,bottom,crest,face:points([...bottom,...[...crest].reverse()]),cap:undefined}];
+    }
+
+    // The stone silhouette follows the obstacle's footprint, with shallow chips
+    // along the cutaway crest. The fixed geometry keeps door gaps clear.
+    const seed=[...wall.id].reduce((sum,char)=>sum+char.charCodeAt(0),0);
+    const profile=Array.from({length:count+1},(_,i)=>({
+      t:i/count,
+      z:top-(top-z)*[.02,.25,.06,.36,.14,.05,.21][(seed+i*5)%7],
+    }));
+    const crest=profile.map(p=>project(along(p.t),p.z));
+    const back=profile.map(p=>project(along(p.t,6),p.z-.35)).reverse();
+    return [{wall,depth,bottom,crest,face:points([...bottom,...[...crest].reverse()]),cap:points([...crest,...back])}];
+  });
   const sharedCorners=({from,to}:Stair)=>{
     const upperCorners=new Set(vertices(center(to)).map(cornerKey));
     return vertices(center(from)).filter(vertex=>upperCorners.has(cornerKey(vertex)));
@@ -186,5 +242,5 @@ export function raisedBoard(map:RaisedMap, cave = false) {
     faces:faces(tile),
     rim:rim(tile),
   }));
-  return {width,height:heightPx, at, polygon, tiles:surfaces, wallQuad, stairways, labels, floorTransform, depth: (p:Point)=>cameraDepth(center(p)), elevation:height};
+  return {width,height:heightPx, at, polygon, tiles:surfaces, walls, stairways, labels, floorTransform, depth: (p:Point)=>cameraDepth(center(p)), elevation:height};
 }

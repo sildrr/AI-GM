@@ -674,18 +674,18 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn, t
             </g>;
           })}
           {[
-          ...state.map.obstacles.map(obstacle=>{
-            const {bottom,top,depth}=board.wallQuad(obstacle);
-            const face=points([bottom[0],bottom[1],top[1],top[0]]);
-            return {depth, node:<g key={obstacle.id} className={`raised-obstacle ${obstacle.kind} ${obstacle.is_open?"open":""}`} pointerEvents="none">
-              {!obstacle.is_open && <polygon points={face}/>}
-              {!obstacle.is_open && obstacle.kind==="wall" && <>
+          ...board.walls.map(({wall,depth,bottom,crest,face,cap})=>({
+            depth, node:<g key={wall.id} className={`raised-obstacle ${wall.kind} ${cap?"stone-cutaway":""} ${wall.is_open?"open":""}`} pointerEvents="none">
+              {!wall.is_open && <polygon points={face}/>}
+              {!wall.is_open && wall.kind==="wall" && <>
                 <polygon points={face} style={{fill:`url(#${paintId}-cliff)`}}/>
                 <polygon points={face} style={{fill:`url(#${paintId}-depth)`}}/>
               </>}
-              <polyline points={points(obstacle.is_open ? bottom : top)}/><title>{obstacle.name}</title>
-            </g>};
-          }),
+              {cap && <polygon className="stone-crest" points={cap} style={{fill:`url(#${paintId}-cliff)`}}/>}
+              {!cap && <polyline points={points(wall.is_open ? bottom : crest)}/>}
+              <title>{wall.name}</title>
+            </g>,
+          })),
           ...state.objects.filter(obj=>!obj.carried_by&&!obj.map_obstacle).map(obj=>{
             const c=board.at(obj.position);
             const open=obj.condition==="open";

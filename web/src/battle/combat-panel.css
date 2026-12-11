@@ -480,3 +480,4 @@
   --matte-ground:#316872;
 }
 .combat-tile.matte.area-preview { --matte-ground:#684d8d; }
+.raised-obstacle.stone-cutaway .stone-crest { filter:brightness(1.24); }

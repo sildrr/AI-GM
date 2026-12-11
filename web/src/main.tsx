@@ -395,8 +395,11 @@ export function App() {
       await join(code);
       history.replaceState({}, "", location.pathname);
     } else {
+      const params = new URLSearchParams(location.search);
+      const previewRoom = params.get("battle-preview") === "cave" ? params.get("preview-room") : null;
       const saved = localStorage.getItem("ember-room");
-      if (saved && b.rooms.some((x) => x.id === saved)) await enter(saved);
+      if (previewRoom && b.rooms.some((x) => x.id === previewRoom)) await enter(previewRoom);
+      else if (saved && b.rooms.some((x) => x.id === saved)) await enter(saved);
       else if (b.rooms.length) await enter(b.rooms[0].id);
     }
   }

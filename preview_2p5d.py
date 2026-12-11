@@ -63,10 +63,12 @@ def build(owner):
 
 
 def seed():
-    rooms = store.all("rooms")
-    if room := next((room for room in rooms if room["premise"] == PREVIEW_SCENE), None):
+    rooms = [room for room in store.all("rooms") if room["premise"] == PREVIEW_SCENE]
+    if room := next((room for room in rooms if (room.get("combat") or {}).get("active")), None):
         return room
-    member = accounts.register("battle-diorama", secrets.token_urlsafe(24), "战场预览")
+    member = rooms[0]["host"] if rooms else accounts.register(
+        "battle-diorama", secrets.token_urlsafe(24), "战场预览"
+    )
     room = build(member)
     store.put("rooms", room)
     return room
@@ -75,7 +77,7 @@ def seed():
 @app.get("/preview", include_in_schema=False)
 def preview():
     room = seed()
-    response = RedirectResponse("/?battle-preview=cave")
+    response = RedirectResponse(f"/?battle-preview=cave&preview-room={room['id']}")
     response.set_cookie("ember_2p5d_session", accounts.issue(room["host"]), httponly=True, samesite="lax")
     return response
 
