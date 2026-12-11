@@ -684,10 +684,24 @@ def terrain_view(state):
     }
 
 
-def stair_edges(terrain):
+def stair_edges(terrain, objects=()):
     """Expose actual walkable crossings of a region-level height transition."""
     from app import battlefield as grid
 
+    # Live scene entities moved out of map.scene_entities at combat start.
+    # Re-project their current footprints so stair decoration tracks temporary platforms.
+    scene = [
+        {
+            "kind": "passage" if obj.kind == "door" else "bridge" if obj.supports_ground else "barrier",
+            "cells": [point.model_dump() for point in obj.footprint],
+            "is_open": obj.condition not in {"closed", "locked"},
+        }
+        for obj in objects
+        if not obj.map_obstacle_id and not obj.carried_by and obj.hp != 0
+        and obj.condition != "destroyed"
+        and (obj.supports_ground or (obj.blocks_movement and obj.condition != "open"))
+    ]
+    terrain = {**terrain, "scene_entities": scene}
     steps = []
     for transition in terrain["transitions"]:
         lower, upper = sorted(
@@ -783,7 +797,7 @@ def view(room, state, token=None, *, for_model=False):
     } if not for_model else set()
     terrain = terrain_view(state)
     if not for_model:
-        terrain["stair_edges"] = stair_edges(terrain)
+        terrain["stair_edges"] = stair_edges(terrain, state.objects.values())
     return dict(
         encounter_id=state.id,
         revision=state.revision,
@@ -856,6 +870,10 @@ def view(room, state, token=None, *, for_model=False):
                 position=o.location.model_dump(),
                 cells=[p.model_dump() for p in o.footprint],
                 carried_by=o.carried_by,
+                **({} if for_model else {
+                    "display_kind": "door" if o.kind == "door" else "bridge" if o.supports_ground
+                    else "barrier" if o.blocks_movement else o.kind,
+                }),
                 interactions=list(object_options(ctx, actor, o)) if has_turn else [],
                 **(
                     {"interaction_labels": {

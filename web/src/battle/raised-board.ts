@@ -5,11 +5,8 @@ type Region = {id:string; name:string; elevation_ft:number; runs:number[][]};
 type Wall = {id:string; kind:string; name:string; from:Point; to:Point; is_open:boolean; base_elevation_ft?:number; height_ft?:number};
 type Stair = {from:Point; to:Point};
 export type RaisedMap = {width:number; height:number; regions:Region[]; obstacles:Wall[]; stair_edges?:Stair[]; blocked_ground?:Point[]};
-const TILT = 46*Math.PI/180;
-const TWIST = 15*Math.PI/180;
-const SCALE_Y = Math.sin(TILT);
-const SCALE_Z = 10*Math.cos(TILT);
-const PAD = 27;
+const radians = Math.PI/180;
+const PAD = 24;
 const RADIUS = 50/Math.sqrt(3);
 const key = (p:Point) => `${p.x},${p.y}`;
 const link = (a:Point, b:Point) => [key(a),key(b)].sort().join(";");
@@ -24,7 +21,7 @@ function vertices(origin:Point, inset=0) {
   });
 }
 
-export function raisedBoard(map:RaisedMap) {
+export function raisedBoard(map:RaisedMap, cave = false) {
   const tiles=map.regions.flatMap((region,index)=>region.runs.flatMap(([y,x,n])=>
     Array.from({length:n},(_,offset)=>{
       const position={x:x+offset,y};
@@ -41,20 +38,32 @@ export function raisedBoard(map:RaisedMap) {
     return layer.reduce((sum,tile)=>sum+tile.origin.y,0)/layer.length;
   };
   // Face the taller terrace from the lower floor whenever the board has two levels.
-  const yaw=TWIST+(high!==low && meanY(high)>meanY(low) ? Math.PI : 0);
+  const tilt=(cave ? 40 : 46)*radians;
+  const scaleY=Math.sin(tilt), scaleZ=10*Math.cos(tilt);
+  const yaw=(cave ? 7 : 15)*radians+(high!==low && meanY(high)>meanY(low) ? Math.PI : 0);
   const cos=Math.cos(yaw), sin=Math.sin(yaw);
   const rotate=(p:Point)=>({x:cos*p.x-sin*p.y,y:sin*p.x+cos*p.y});
   const raw=(p:Point,z:number)=>{
     const point=rotate(p);
-    return {x:point.x,y:point.y*SCALE_Y-z*SCALE_Z};
+    return {x:point.x,y:point.y*scaleY-z*scaleZ};
   };
+  const cameraDepth=(p:Point)=>rotate(p).y;
+  const averageDepth=tiles.reduce((sum,tile)=>sum+cameraDepth(tile.origin),0)/tiles.length;
+  function visibleWallHeight(wall:Wall) {
+    const height = wall.height_ft ?? 10;
+    // A tabletop cutaway keeps tall partitions from swallowing the playable floor.
+    if (wall.kind !== "wall") return height;
+    const middle={x:(wall.from.x+wall.to.x)*5,y:(wall.from.y+wall.to.y)*5};
+    const depth=cameraDepth(middle);
+    return Math.min(height, cave ? (depth>averageDepth ? 1.5 : 3) : 6);
+  }
   const bounds=tiles.flatMap(tile=>vertices(tile.origin).flatMap(vertex=>[
-    raw(vertex,tile.region.elevation_ft),raw(vertex,base-3),
+    raw(vertex,tile.region.elevation_ft),raw(vertex,base-1.5),
   ]));
   for(const wall of map.obstacles) {
     for(const point of [wall.from,wall.to]) {
       const foot={x:point.x*10,y:point.y*10}, z=wall.base_elevation_ft ?? 0;
-      bounds.push(raw(foot,z),raw(foot,z+(wall.height_ft ?? 10)));
+      bounds.push(raw(foot,z),raw(foot,z+visibleWallHeight(wall)));
     }
   }
   const xMin=Math.min(...bounds.map(p=>p.x)), yMin=Math.min(...bounds.map(p=>p.y));
@@ -63,6 +72,10 @@ export function raisedBoard(map:RaisedMap) {
   const project=(p:Point,z:number)=>{
     const point=raw(p,z);
     return {x:PAD+point.x-xMin,y:PAD+point.y-yMin};
+  };
+  const floorTransform=(z:number)=>{
+    const offset=project({x:0,y:0},z);
+    return `matrix(${cos} ${sin*scaleY} ${-sin} ${cos*scaleY} ${offset.x} ${offset.y})`;
   };
   const height=(p:Point)=>heights.get(key(p)) ?? 0;
   const at=(p:Point,altitude=0)=>project(center(p),height(p)+altitude);
@@ -83,44 +96,95 @@ export function raisedBoard(map:RaisedMap) {
     const corners=vertices(tile.origin), top=tile.region.elevation_ft;
     return corners.flatMap((a,i)=>{
       const b=corners[(i+1)%6];
-      if((rotate(a).y+rotate(b).y)/2<=rotate(tile.origin).y+0.01) return [];
+      if((cameraDepth(a)+cameraDepth(b))/2<=cameraDepth(tile.origin)+0.01) return [];
       const neighbor=edges.get(edgeKey(a,b))?.find(row=>row!==tile);
       if(neighbor && stairs.has(link(tile.position,neighbor.position))) return [];
-      const bottom=neighbor && !gaps.has(key(neighbor.position)) ? neighbor.region.elevation_ft : base-3;
+      const bottom=neighbor && !gaps.has(key(neighbor.position)) ? neighbor.region.elevation_ft : base-1.5;
       if(bottom>=top) return [];
       const lip=[project(a,top),project(b,top)];
-      return [{index:i, lip:points(lip), polygon:points([...lip,project(b,bottom),project(a,bottom)])}];
+      return [{index:i, lip:points(lip), polygon:points([...lip,project(b,bottom),project(a,bottom)]), lower:neighbor?.position}];
+    });
+  };
+  const rim=(tile:typeof tiles[number])=>{
+    if(!cave || gaps.has(key(tile.position))) return [];
+    const corners=vertices(tile.origin);
+    return corners.flatMap((a,i)=>{
+      const b=corners[(i+1)%6];
+      if(edges.get(edgeKey(a,b))?.length!==1) return [];
+      const front=(cameraDepth(a)+cameraDepth(b))/2>cameraDepth(tile.origin);
+      const z=tile.region.elevation_ft;
+      const top=z+(front?0.8:2.6)+((tile.position.x*3+tile.position.y*7+i)%5)*0.32;
+      const outward=(p:Point)=>({x:p.x+(p.x-tile.origin.x)*.24,y:p.y+(p.y-tile.origin.y)*.24});
+      return [{
+        index:i, front,
+        face:points([project(a,z-.65),project(b,z-.65),project(b,top),project(a,top)]),
+        cap:points([project(a,top),project(b,top),project(outward(b),top-.6),project(outward(a),top-.9)]),
+      }];
     });
   };
   const wallQuad=(w:Wall)=>{
     const a={x:w.from.x*10,y:w.from.y*10}, b={x:w.to.x*10,y:w.to.y*10};
-    const z=w.base_elevation_ft ?? 0, top=z+(w.height_ft ?? 10);
-    return {bottom:[project(a,z),project(b,z)], top:[project(a,top),project(b,top)]};
+    const z=w.base_elevation_ft ?? 0, top=z+visibleWallHeight(w);
+    return {bottom:[project(a,z),project(b,z)], top:[project(a,top),project(b,top)], depth:(cameraDepth(a)+cameraDepth(b))/2};
   };
-  const stairsShape=({from,to}:Stair)=>{
-    const a=center(from), b=center(to);
+  const sharedCorners=({from,to}:Stair)=>{
+    const upperCorners=new Set(vertices(center(to)).map(cornerKey));
+    return vertices(center(from)).filter(vertex=>upperCorners.has(cornerKey(vertex)));
+  };
+  const sameLevels=(a:Stair,b:Stair)=>height(a.from)===height(b.from)&&height(a.to)===height(b.to);
+  const pending=(map.stair_edges ?? []).map(edge=>({edge,corners:sharedCorners(edge)}));
+  const stairways=[];
+  while(pending.length) {
+    const first=pending.shift()!;
+    const group=[first];
+    for(const {corners} of group) {
+      const ends=new Set(corners.map(cornerKey));
+      for(let i=pending.length-1;i>=0;i--) {
+        if(sameLevels(first.edge,pending[i].edge) && pending[i].corners.some(vertex=>ends.has(cornerKey(vertex)))) {
+          group.push(...pending.splice(i,1));
+        }
+      }
+    }
+    const average=(end:"from"|"to")=>group.reduce((sum,{edge})=>{
+      const p=center(edge[end]);
+      return {x:sum.x+p.x/group.length,y:sum.y+p.y/group.length};
+    },{x:0,y:0});
+    const a=average("from"), b=average("to");
     const dx=b.x-a.x, dy=b.y-a.y, length=Math.hypot(dx,dy);
-    const zStart=height(from), rise=height(to)-zStart;
+    const zStart=height(first.edge.from), zEnd=height(first.edge.to);
+    const offsets=group.flatMap(row=>row.corners.map(p=>((p.x-a.x)*dy-(p.y-a.y)*dx)/length));
+    const left=Math.min(-10,...offsets), right=Math.max(10,...offsets);
     const rail=(t:number,side:number,z:number)=>project({
       x:a.x+dx*t+dy/length*side,y:a.y+dy*t-dx/length*side,
     },z);
-    return Array.from({length:5},(_,i)=>{
-      const t=.15+i*.14, next=t+.14;
-      const bottom=zStart+rise*i/5, top=zStart+rise*(i+1)/5;
-      const left=rail(t,-13,top), right=rail(t,13,top);
+    const count=Math.max(3,Math.min(10,Math.ceil((zEnd-zStart)/1.35)));
+    const steps=Array.from({length:count},(_,i)=>{
+      const t=-.28+i*1.3/count, next=t+1.3/count;
+      const bottom=zStart+(zEnd-zStart)*i/count, top=zStart+(zEnd-zStart)*(i+1)/count;
       return {
-        top:points([left,right,rail(next,13,top),rail(next,-13,top)]),
-        riser:points([rail(t,-13,bottom),rail(t,13,bottom),right,left]),
+        top:points([rail(t,left,top),rail(t,right,top),rail(next,right,top),rail(next,left,top)]),
+        riser:points([rail(t,left,bottom),rail(t,right,bottom),rail(t,right,top),rail(t,left,top)]),
       };
     });
-  };
+    stairways.push({id:link(first.edge.from,first.edge.to),zStart,zEnd,steps});
+  }
   const labels=[...new Map(map.regions.map(region=>[region.elevation_ft,region])).values()].map(region=>{
-    const candidates=tiles.filter(tile=>tile.region===region);
-    const tile=candidates[Math.floor(candidates.length/2)];
-    return {id:region.id, text:`${region.name} · ${region.elevation_ft>0?"+":""}${region.elevation_ft} 尺`,
-      position:at(tile.position)};
+    const candidates=tiles.filter(tile=>tile.region===region).map(tile=>at(tile.position));
+    const xs=candidates.map(p=>p.x), ys=candidates.map(p=>p.y);
+    const minX=Math.min(...xs), minY=Math.min(...ys);
+    const targetX=minX+(Math.max(...xs)-minX)*(region.elevation_ft>base ? .23 : .76);
+    const targetY=minY+(Math.max(...ys)-minY)*.52;
+    const position=candidates.reduce((best,p)=>
+      Math.hypot(p.x-targetX,p.y-targetY)<Math.hypot(best.x-targetX,best.y-targetY) ? p : best);
+    return {id:region.id, text:`${region.name} · ${region.elevation_ft>0?"+":""}${region.elevation_ft} 尺`,position};
   });
-  const depth=(tile:typeof tiles[number])=>rotate(tile.origin).y*Math.cos(TILT)+tile.region.elevation_ft*10*SCALE_Y;
+  const depth=(tile:typeof tiles[number])=>rotate(tile.origin).y*Math.cos(tilt)+tile.region.elevation_ft*10*scaleY;
   tiles.sort((a,b)=>depth(a)-depth(b));
-  return {width,height:heightPx, at, polygon, tiles, faces, wallQuad, stairsShape, labels, elevation:height};
+  const surfaces = tiles.map(tile=>({
+    ...tile,
+    top:polygon(tile.position),
+    faces:faces(tile),
+    rim:rim(tile),
+  }));
+  return {width,height:heightPx, at, polygon, tiles:surfaces, wallQuad, stairways, labels, floorTransform, depth: (p:Point)=>cameraDepth(center(p)), elevation:height};
 }

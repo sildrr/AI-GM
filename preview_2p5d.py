@@ -21,14 +21,15 @@ from app.store import emit, now, uid
 
 store = app.state.store
 accounts = app.state.accounts
+PREVIEW_SCENE = "2.5D 战场预览 · 石阶与棋子"
 
 
 def build(owner):
     specifications = [
         ("phone", "游侠", "human", None, 4, 0),
-        ("Claude", "牧师", "ai", "claude", 3, 1),
-        ("DeepSeek", "战士", "ai", "deepseek", 4, 2),
-        ("sildr", "法师", "ai", None, 3, 0),
+        ("Claude", "牧师", "ai", "claude", 6, 1),
+        ("DeepSeek", "战士", "ai", "deepseek", 2, 1),
+        ("sildr", "法师", "ai", None, 5, 0),
     ]
     characters = []
     positions = []
@@ -41,7 +42,7 @@ def build(owner):
         characters.append(actor)
         positions.append(dict(actor=actor["id"], x=x, y=y))
     room = dict(
-        id=uid(), name="吊桥西侧 · 地精休息室", premise="2.5D 战场预览。", gm_notes="",
+        id=uid(), name="吊桥西侧 · 地精休息室", premise=PREVIEW_SCENE, gm_notes="",
         dm_profile="demo", host=owner, members=[owner], invites={}, events=[], requests={}, read={},
         recaps={}, round=2, revision=0, busy=False, paused=False, error="", activity="", run_id=None,
         created_at=now(), initiative=[], characters=characters, ruleset=dnd.RULESET, rules_version="5.2.1",
@@ -62,9 +63,10 @@ def build(owner):
 
 
 def seed():
-    if rooms := store.all("rooms"):
-        return rooms[0]
-    member = accounts.register("battle-preview", secrets.token_urlsafe(24), "战场预览")
+    rooms = store.all("rooms")
+    if room := next((room for room in rooms if room["premise"] == PREVIEW_SCENE), None):
+        return room
+    member = accounts.register("battle-diorama", secrets.token_urlsafe(24), "战场预览")
     room = build(member)
     store.put("rooms", room)
     return room
@@ -73,7 +75,7 @@ def seed():
 @app.get("/preview", include_in_schema=False)
 def preview():
     room = seed()
-    response = RedirectResponse("/")
+    response = RedirectResponse("/?battle-preview=cave")
     response.set_cookie("ember_2p5d_session", accounts.issue(room["host"]), httponly=True, samesite="lax")
     return response
 

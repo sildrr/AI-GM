@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ComponentType } from "react";
 import {
   ArrowLeft, ArrowUpFromLine, Biohazard, Brain, Check, Crosshair, Dices, Droplet, EyeOff, Flame,
   FlaskConical, Footprints, Hand, HandHelping, HeartPulse, Package, ScrollText, Search, Shield,
@@ -8,6 +8,9 @@ import {
 import { center } from "./hex";
 import { raisedBoard, points, type RaisedMap } from "./raised-board";
 import stoneTexture from "./assets/cave-stone.webp";
+import cliffTexture from "./assets/cave-cliff.webp";
+import campfireSprite from "./assets/campfire.webp";
+import { caveMiniatures } from "./miniatures";
 import { BattleMapViewport } from "./BattleMapViewport";
 import { buildFx, type FxBatch } from "./fx";
 import { Pips, ResourceGrid, SlotTrack, type Recovery } from "../resources";
@@ -24,7 +27,7 @@ type Unit = {
   companion_id?:string;
   human?:boolean;
 };
-type ObjectView = {id:string; name:string; position:Point; cells:Point[]; condition:string; carried_by?:string; map_obstacle:boolean; interactions:string[];interaction_labels?:Record<string,string>};
+type ObjectView = {id:string; name:string; position:Point; cells:Point[]; condition:string; carried_by?:string; map_obstacle:boolean; display_kind?:string; interactions:string[];interaction_labels?:Record<string,string>};
 type Route = {destination:Point; path:Point[]; cost:number; opportunity:string[]};
 type WeaponUse = {use:string; two_handed:boolean; reach:number; normal_reach?:number; targets:string[]};
 type Weapon = {id:string; name:string; mode:string; reach:number; normal_reach?:number; targets:string[]; variants?:WeaponUse[]};
@@ -118,12 +121,12 @@ function costOf(action:Action):Cost|undefined {
   if (action.form==="attack"||action.form==="utility"||action.form==="movement") return "action";
   return undefined;
 }
-const GROUPS:[string,(a:Action)=>boolean][] = [
-  ["移动", a=>a.form==="move"||a.form==="movement"],
-  ["攻击", a=>a.form==="attack"],
-  ["法术", a=>a.form==="cast"],
-  ["动作", a=>a.form==="utility"],
-  ["能力与物品", a=>a.form==="ability"],
+const GROUPS:[string,Icon,(a:Action)=>boolean][] = [
+  ["移动", Footprints, a=>a.form==="move"||a.form==="movement"],
+  ["攻击", Swords, a=>a.form==="attack"],
+  ["法术", Flame, a=>a.form==="cast"&&!a.items?.length],
+  ["动作", Hand, a=>(a.form==="utility"||a.form==="ability")&&!a.items?.length],
+  ["物品", Package, a=>!!a.items?.length],
 ];
 /** Range in feet as shown to the player: "120 feet" → 120, "Touch" → 5, "Self" → 0. */
 function feet(range?:string) {
@@ -192,13 +195,15 @@ async function request<T>(path:string, body?:unknown, signal?:AbortSignal):Promi
 
 type AimMode = "unit"|"point"|"secondary"|"area";
 
-export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn}:{
-  roomId:string; roomRevision:number; isHost:boolean; onChange:()=>void; onReturn:()=>void;
+export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn, title, cave = false}:{
+  roomId:string; roomRevision:number; isHost:boolean; onChange:()=>void; onReturn:()=>void; title?:string; cave?:boolean;
 }) {
   const root = `/api/rooms/${roomId}`;
   const [state,setState] = useState<Snapshot>();
   const map=state?.map;
-  const board=useMemo(()=>map ? raisedBoard(map) : undefined,[map]);
+  const board=useMemo(()=>map ? raisedBoard(map,cave) : undefined,[map,cave]);
+  const [showGrid,setShowGrid] = useState(true);
+  const paintId = useId().replace(/:/g,"");
   const [error,setError] = useState("");
   const [submitting,setSubmitting] = useState(false);
   const [actionId,setActionId] = useState("");
@@ -239,6 +244,7 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn}:{
   const [lunarBonus,setLunarBonus] = useState(true);
   const [fx,setFx] = useState<FxBatch & {id:number}>();
   const requestSequence = useRef(0);
+  const lastMap = useRef<{fingerprint:string;map:Snapshot["map"]} | undefined>(undefined);
   const busy = useRef(false);
   const seenRevision = useRef<number | undefined>(undefined);
   const fxTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -247,7 +253,11 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn}:{
   async function refresh(signal?:AbortSignal) {
     const latest = ++requestSequence.current;
     const data = await request<Snapshot>(root+"/combat-v2", undefined, signal);
-    if (latest === requestSequence.current) setState(data);
+    if (latest !== requestSequence.current) return;
+    const fingerprint=JSON.stringify(data.map);
+    if (lastMap.current?.fingerprint === fingerprint) data.map=lastMap.current.map;
+    else lastMap.current={fingerprint,map:data.map};
+    setState(data);
   }
   useEffect(() => {
     const abort = new AbortController();
@@ -388,6 +398,8 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn}:{
   const possible = new Set(routes.map(row=>pointKey(row.destination)));
   const zoneCells = new Set(state.zones.flatMap(zone=>zone.cells.map(pointKey)));
   const groundGaps = new Set(state.map.blocked_ground?.map(pointKey));
+  // Keep a full-size tactical board responsive when hundreds of cells are visible.
+  const detailedFloor = state.map.width * state.map.height <= 400;
   const currentPreview = previewRequest && areaPreview?.key === previewRequest ? areaPreview : undefined;
   const previewCells = new Set(currentPreview?.cells.map(pointKey));
   const reactions = decision?.rule_id==="core.opportunity_attack";
@@ -538,7 +550,7 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn}:{
     <header className="combat-heading">
       <div>
         <button className="combat-back" type="button" onClick={onReturn}><ArrowLeft size={16}/>返回剧情</button>
-        <h2><Swords size={22}/> {state.phase==="rescue" ? "战场救援" : "战场"}</h2>
+        <h2><Swords size={22}/> {state.phase==="rescue" ? "战场救援" : title || "战场"}</h2>
       </div>
       <div className="combat-heading-status">
         <span className="round-chip">第 <b>{state.round}</b> 轮</span>
@@ -556,21 +568,35 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn}:{
     <div className="combat-layout">
       <div className="combat-board-wrap">
         <BattleMapViewport key={state.encounter_id} width={board.width} height={board.height}
-          focus={active && board.at(active.position, active.altitude)} onLeave={()=>setHover(undefined)}>
+          focus={active && (active.visible || active.controlled) ? board.at(active.position, active.altitude) : undefined}
+          showGrid={showGrid} onToggleGrid={()=>setShowGrid(value=>!value)} onLeave={()=>setHover(undefined)}>
           <defs>
-            <pattern id="cave-stone" patternUnits="userSpaceOnUse" width="340" height="290">
-              <image href={stoneTexture} width="340" height="290" preserveAspectRatio="none"/>
+            {[...new Set(state.map.regions.map(region=>region.elevation_ft))].map(z=>
+              <pattern key={z} id={`${paintId}-stone-${z}`} patternUnits="userSpaceOnUse" width="230" height="230" patternTransform={board.floorTransform(z)}>
+                <rect width="230" height="230" fill="#645948"/>
+                <image href={stoneTexture} width="230" height="230"/>
+              </pattern>
+            )}
+            <pattern id={`${paintId}-cliff`} patternUnits="userSpaceOnUse" width="156" height="156">
+              <rect width="156" height="156" fill="#423a35"/>
+              <image href={cliffTexture} width="156" height="156"/>
             </pattern>
-            <linearGradient id="rock-depth" x1="0%" x2="0%" y1="0%" y2="100%">
-              <stop offset="0%" stopColor="#947356"/><stop offset="22%" stopColor="#695346"/>
-              <stop offset="74%" stopColor="#3a3440"/><stop offset="100%" stopColor="#181a26"/>
+            <linearGradient id={`${paintId}-depth`} x2="0%" y2="100%">
+              <stop stopColor="#221a16" stopOpacity=".08"/><stop offset=".72" stopColor="#161017" stopOpacity=".37"/>
+              <stop offset="1" stopColor="#08080d" stopOpacity=".85"/>
             </linearGradient>
             <linearGradient id="token-metal" x1="0%" x2="10%" y1="0%" y2="100%">
               <stop offset="0%" stopColor="#fff4d6" stopOpacity=".31"/>
               <stop offset="100%" stopColor="#090c18" stopOpacity=".35"/>
             </linearGradient>
-            <radialGradient id="cb-glow"><stop offset="0" stopColor="currentColor" stopOpacity=".9"/><stop offset="1" stopColor="currentColor" stopOpacity="0"/></radialGradient>
+            <radialGradient id={`${paintId}-glow`}><stop offset="0" stopColor="currentColor" stopOpacity=".9"/><stop offset="1" stopColor="currentColor" stopOpacity="0"/></radialGradient>
           </defs>
+          {board.tiles.flatMap(tile=>tile.rim.filter(edge=>!edge.front).map(edge=>
+            <g key={`rim:${pointKey(tile.position)}:${edge.index}`} className="cave-rim" pointerEvents="none">
+              <polygon points={edge.face} fill={`url(#${paintId}-cliff)`}/>
+              <polygon points={edge.cap} fill={`url(#${paintId}-stone-${tile.region.elevation_ft})`}/>
+            </g>
+          ))}
           {board.tiles.map(tile=>{
             const {position:p,region,index} = tile, key=pointKey(p);
             const light = state.lighting?.[p.y]?.[p.x];
@@ -578,94 +604,137 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn}:{
             const inRange = range && actor && Math.hypot((center(p).x-center(actor.position).x)/10,
               (center(p).y-center(actor.position).y)/10, region.elevation_ft-actorHeight-actor.altitude) <= range+0.00001;
             const enabled = ready && !!action && (action.form==="move" ? possible.has(key) : (casting || action.form==="utility") && aim!=="unit");
-            const top = board.polygon(p, 1);
+            const top = tile.top;
             return <g key={key}>
-              {board.faces(tile).map(face=><g key={face.index} className="combat-riser" pointerEvents="none">
-                <polygon points={face.polygon} fill="url(#rock-depth)"/>
-                <polygon points={face.polygon} fill="url(#cave-stone)" className="rock-texture"/>
+              {tile.faces.map(face=><g key={face.index} className="combat-riser" aria-hidden="true" pointerEvents="none">
+                <polygon points={face.polygon} fill={`url(#${paintId}-cliff)`}/>
+                <polygon points={face.polygon} fill={`url(#${paintId}-depth)`}/>
+                <polygon points={face.polygon} className={`cliff-light ${face.lower ? state.lighting?.[face.lower.y]?.[face.lower.x] ?? "" : ""}`}/>
                 <polyline points={face.lip} className="rock-lip"/>
               </g>)}
-              <polygon points={top} className={`combat-tile region-${index%5} ${light ? "light-"+light : ""} ${region.elevation_ft?"raised":""} ${groundGaps.has(key)?"gap":""} ${zoneCells.has(key)?"zone":""} ${inRange?"in-range":""} ${action?.form==="move"&&possible.has(key)?"reachable":""} ${routeCells.has(key)?(selectedRoute?"route":"route-preview"):""} ${previewCells.has(key)?"area-preview":""} ${chosenPoint?"chosen":""} ${enabled?"pickable":""}`}
-              role={enabled?"button":undefined} tabIndex={enabled&&chosenPoint?0:undefined} aria-label={`坐标 ${p.x}, ${p.y} · ${region.name} · 高度 ${region.elevation_ft} 尺${light ? " · "+LIGHT_LABEL[light] : ""}${previewCells.has(key)?" · 法术范围":""}`}
+              {detailedFloor && !groundGaps.has(key) && <polygon points={top} fill={`url(#${paintId}-stone-${region.elevation_ft})`} className="board-stone" aria-hidden="true" pointerEvents="none"/>}
+              {detailedFloor && !groundGaps.has(key) && <polygon points={top} className={`terrain-light ${light ?? ""}`} aria-hidden="true" pointerEvents="none"/>}
+              <polygon points={top} className={`combat-tile ${detailedFloor?"":"matte"} region-${index%5} ${light ? "light-"+light : ""} ${region.elevation_ft?"raised":""} ${groundGaps.has(key)?"gap":""} ${zoneCells.has(key)?"zone":""} ${inRange?"in-range":""} ${action?.form==="move"&&possible.has(key)?"reachable":""} ${routeCells.has(key)?(selectedRoute?"route":"route-preview"):""} ${previewCells.has(key)?"area-preview":""} ${chosenPoint?"chosen":""} ${enabled?"pickable":""}`}
+              role={enabled?"button":undefined} tabIndex={enabled?0:undefined} aria-label={`坐标 ${p.x}, ${p.y} · ${region.name} · 高度 ${region.elevation_ft} 尺${light ? " · "+LIGHT_LABEL[light] : ""}${previewCells.has(key)?" · 法术范围":""}`}
               onClick={()=>pickPoint(p)} onMouseEnter={()=>enabled&&setHover(p)}
               onKeyDown={e=>{ if(e.key==="Enter" || e.key===" ") { e.preventDefault();pickPoint(p); } }}>
               <title>{region.name} · {p.x},{p.y} · {region.elevation_ft} 尺{light ? " · "+LIGHT_LABEL[light] : ""}</title>
               </polygon>
-              {!groundGaps.has(key) && <polygon points={top} fill="url(#cave-stone)" className="tile-texture" pointerEvents="none"/>}
+
             </g>;
           })}
-          {state.map.obstacles.map(obstacle=>{
-            const {bottom,top}=board.wallQuad(obstacle);
-            return <g key={obstacle.id} className={`raised-obstacle ${obstacle.kind} ${obstacle.is_open?"open":""}`} pointerEvents="none">
-              {!obstacle.is_open && <polygon points={points([bottom[0],bottom[1],top[1],top[0]])}/>}
-              <polyline points={points(obstacle.is_open ? bottom : top)}/><title>{obstacle.name}</title>
-            </g>;
-          })}
-          {(state.map.stair_edges ?? []).map(edge=>{
-            const stair=board.stairsShape(edge);
-            return <g key={pointKey(edge.from)+":"+pointKey(edge.to)} className="raised-stair" pointerEvents="none">
-              {stair.map(step=><g key={step.top}>
-                <polygon points={step.riser} className="stair-riser"/>
-                <polygon points={step.top} className="stair-top"/>
-              </g>)}
-              <title>楼梯 · {board.elevation(edge.from)} 尺至 {board.elevation(edge.to)} 尺</title>
-            </g>;
-          })}
+          {board.stairways.map(stairway=><g key={stairway.id} className="raised-stair" pointerEvents="none">
+            {stairway.steps.map(step=><g key={step.top}>
+              <polygon points={step.riser} className="stair-riser"/>
+              <polygon points={step.top} className="stair-top" style={{fill:`url(#${paintId}-stone-${stairway.zStart})`}}/>
+            </g>)}
+            <title>楼梯 · {stairway.zStart} 尺至 {stairway.zEnd} 尺</title>
+          </g>)}
+          {board.tiles.flatMap(tile=>tile.rim.filter(edge=>edge.front).map(edge=>
+            <g key={`rim:${pointKey(tile.position)}:${edge.index}`} className="cave-rim front" pointerEvents="none">
+              <polygon points={edge.face} fill={`url(#${paintId}-cliff)`}/>
+              <polygon points={edge.cap} fill={`url(#${paintId}-stone-${tile.region.elevation_ft})`}/>
+            </g>
+          ))}
           {state.map.light_sources?.map((source,i)=>{
             const p=board.at(source.position);
-            return <g key={i} className="raised-light" transform={`translate(${p.x},${p.y})`} pointerEvents="none">
-              <circle r={24} fill="url(#cb-glow)"/>
-              <path d="M0-15C2-7 8-9 8-3A8 8 0 0 1-8-3C-7-7-4-7 0-15Z"/>
-              <title>环境光源</title>
+            const campfire=cave && source.position.x===2 && source.position.y===4 && source.bright_ft>0;
+            return <g key={i} className={`raised-light ${source.bright_ft ? "bright" : "dim"}`} transform={`translate(${p.x},${p.y})`} pointerEvents="none">
+              <ellipse rx={campfire?38:17} ry={campfire?23:11} fill={`url(#${paintId}-glow)`}/>
+              {campfire && <image href={campfireSprite} width={43} height={48} x={-21.5} y={-39} preserveAspectRatio="xMidYMax meet"/>}
+              <title>{campfire?"篝火":"环境光源"}</title>
             </g>;
           })}
-          {board.labels.map(label=><text key={label.id} x={label.position.x} y={label.position.y-26}
-            className="raised-terrain-label" pointerEvents="none">{label.text}</text>)}
+          {showGrid && board.labels.map(label=><g key={label.id} className="terrain-callout" pointerEvents="none"
+            transform={`translate(${label.position.x},${label.position.y})`}>
+            <path d="M0 0L-10 -17H-21"/><circle r={2.5}/>
+            <text x={-21} y={-24} className="raised-terrain-label">{label.text}</text>
+          </g>)}
           {place && shownRoute && action?.form==="move" && <polyline className={"combat-route-line"+(selectedRoute?"":" preview")} points={[place,...shownRoute.path].map((point,index)=>{
             const flight=index>0 && altitude!=="" ? Number(altitude) : active?.altitude;
             const c=board.at(point,flight);
             return `${c.x},${c.y}`;
           }).join(" ")}/>}
-          {aimLine && aimTo && <line className="combat-aim-line" x1={board.at(place!,active?.altitude).x} y1={board.at(place!,active?.altitude).y} x2={board.at(aimTo).x} y2={board.at(aimTo).y}/>}
+          {aimLine && aimTo && <line className="combat-aim-line" x1={board.at(place!,active?.altitude).x} y1={board.at(place!,active?.altitude).y} x2={board.at(aimTo, ground ? 0 : units.get(targets[0])?.altitude).x} y2={board.at(aimTo, ground ? 0 : units.get(targets[0])?.altitude).y}/>}
           {[ground && action?.form!=="move" ? {p:ground, k:"primary"} : null, secondPoint ? {p:secondPoint, k:"secondary"} : null].filter(Boolean).map(m=>{
             const c=board.at(m!.p);
             return <g key={m!.k} className={"combat-reticle "+m!.k} transform={`translate(${c.x},${c.y})`} pointerEvents="none">
               <circle r={14}/><path d="M-20 0h9M11 0h9M0-20v9M0 11v9"/>
             </g>;
           })}
-          {selectedRoute && action?.form==="move" && (()=>{const c=board.at(selectedRoute.destination);return <g className="combat-reticle move" transform={`translate(${c.x},${c.y})`} pointerEvents="none"><circle r={14}/><path d="M-20 0h9M11 0h9M0-20v9M0 11v9"/></g>;})()}
-          {state.objects.filter(obj=>!obj.carried_by&&!obj.map_obstacle).map(obj=>{
-            const c=board.at(obj.position);
-            return <g key={obj.id} className={"combat-object"+(obj.id===objectId||targets.includes(obj.id)?" selected":"")} onClick={()=>pickObject(obj)}>
-              <rect x={c.x-9} y={c.y-9} width={18} height={18} rx={3}/><title>{obj.name}</title>
+          {shownRoute && action?.form==="move" && [place,...shownRoute.path].filter((p):p is Point=>!!p).map((point,index)=>{
+            const c=board.at(point,index>0 && altitude!=="" ? Number(altitude) : active?.altitude);
+            const end=index===shownRoute.path.length;
+            return <g key={pointKey(point)} className="board-route-mark" transform={`translate(${c.x},${c.y})`} pointerEvents="none">
+              <circle r={end?5:2.6}/>
+              {end && <g transform="translate(0 -21)">
+                <rect x={-23} y={-10} width={46} height={18} rx={3}/>
+                <text y={3}>{shownRoute.cost} 尺</text>
+              </g>}
             </g>;
           })}
-          {state.units.filter(unit=>!unit.banished&&!unit.dead && (unit.visible || unit.controlled)).map(unit=>{
+          {[
+          ...state.map.obstacles.map(obstacle=>{
+            const {bottom,top,depth}=board.wallQuad(obstacle);
+            const face=points([bottom[0],bottom[1],top[1],top[0]]);
+            return {depth, node:<g key={obstacle.id} className={`raised-obstacle ${obstacle.kind} ${obstacle.is_open?"open":""}`} pointerEvents="none">
+              {!obstacle.is_open && <polygon points={face}/>}
+              {!obstacle.is_open && obstacle.kind==="wall" && <>
+                <polygon points={face} style={{fill:`url(#${paintId}-cliff)`}}/>
+                <polygon points={face} style={{fill:`url(#${paintId}-depth)`}}/>
+              </>}
+              <polyline points={points(obstacle.is_open ? bottom : top)}/><title>{obstacle.name}</title>
+            </g>};
+          }),
+          ...state.objects.filter(obj=>!obj.carried_by&&!obj.map_obstacle).map(obj=>{
+            const c=board.at(obj.position);
+            const open=obj.condition==="open";
+            const footprint=obj.cells.length ? obj.cells : [obj.position];
+            const floor=obj.display_kind==="bridge" || (obj.display_kind==="door" && open);
+            return {depth:board.depth(obj.position), node:<g key={obj.id} className={`combat-object ${obj.display_kind ?? "object"}${obj.id===objectId||targets.includes(obj.id)?" selected":""}`}
+              role="button" tabIndex={0} aria-label={obj.name} onClick={()=>action?.form==="move" ? pickPoint(obj.position) : pickObject(obj)}
+              onKeyDown={event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();if(action?.form==="move")pickPoint(obj.position);else pickObject(obj);}}}>
+              {floor ? footprint.map(p=><polygon key={pointKey(p)} points={board.polygon(p,3)}
+                onClick={event=>{if(action?.form==="move"){event.stopPropagation();pickPoint(p);}}}/>
+              ) : <rect x={c.x-9} y={c.y-14} width={18} height={21} rx={3}/>}
+              <title>{obj.name}</title>
+            </g>};
+          }),
+          ...state.units.filter(unit=>!unit.banished&&!unit.dead && (unit.visible || unit.controlled)).map(unit=>{
             const c=board.at(unit.position,unit.altitude), pct=unit.max_hp?Math.max(0,Math.min(1,unit.hp/unit.max_hp)):0;
             const motion = tokenFx[unit.id];
+            const portrait = cave ? caveMiniatures[unit.name] : undefined;
             const toward = motion?.toward ? {x:board.at(motion.toward).x-c.x, y:board.at(motion.toward).y-c.y} : {x:0,y:0};
             const len = Math.hypot(toward.x,toward.y)||1;
-            return <g key={unit.id} className={unitClass(unit)} style={{transform:`translate(${c.x}px,${c.y}px)`}}
+            const anchor = board.at(unit.position);
+            return {depth:board.depth(unit.position), node:<g key={unit.id} className={unitClass(unit)} style={{transform:`translate(${c.x}px,${c.y}px)`}}
                 role="button" tabIndex={0} aria-label={`${unit.name} ${unit.hp} 生命值`} onClick={()=>selectUnit(unit)}
                 onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectUnit(unit);}}}>
               <g key={motion ? `${fx?.id}:${motion.kind}` : "still"} className={motion ? "fx-"+motion.kind : undefined}
                  style={motion ? {animationDelay:`${motion.delay}ms`, ["--dx" as string]:`${toward.x/len*14}px`, ["--dy" as string]:`${toward.y/len*14}px`} : undefined}>
-                <ellipse className="token-shadow" cy={4} rx={24} ry={9}/>
+                {unit.altitude>0 && <line className="air-anchor" x1={0} y1={5} x2={anchor.x-c.x} y2={anchor.y-c.y}/>}
+                <ellipse className="token-shadow" cy={4} rx={24} ry={9} transform={`translate(${anchor.x-c.x} ${anchor.y-c.y})`}/>
                 <ellipse className="token-base" cy={2} rx={20} ry={8}/>
-                <path className="token-post" d="M-4,2 L-4,-14 H4 V2 Z"/>
-                <g transform="translate(0 -17)">
+                {portrait && <g className="miniature">
+                  <ellipse className="token-ring" cy={2} rx={20} ry={8}/>
+                  <image href={portrait} x={-28} y={-55} width={56} height={56} preserveAspectRatio="xMidYMax meet"/>
+                  <rect className="mini-hp-track" x={-12} y={12} width={24} height={3.5} rx={1.75}/>
+                  <rect className="mini-hp" x={-12} y={12} width={24*pct} height={3.5} rx={1.75}/>
+                </g>}
+                {!portrait && <g transform="translate(0 -17)">
                   <circle className="token-ring" r={19}/>
                   <circle className="token-hp" r={19} strokeDasharray={`${pct*119.4} 119.4`} transform="rotate(-90)"/>
                   <circle className="token-body" r={15}/>
                   <circle className="token-shine" r={14} fill="url(#token-metal)"/>
                   <text y={4}>{labels.get(unit.id)}</text>
-                </g>
-                {unit.altitude>0&&<text className="combat-alt" y={-25}>↑{unit.altitude}</text>}
+                </g>}
+                {unit.altitude>0&&<text className="combat-alt" y={portrait?-57:-25}>↑{unit.altitude}</text>}
               </g>
               <title>{unit.name} · {unit.hp}/{unit.max_hp} HP{unit.altitude ?` · 高度 ${unit.altitude} 尺`:""}</title>
-            </g>;
-          })}
-          {fx && <FxLayer key={fx.id} batch={fx} board={board}/>}
+            </g>};
+          }),
+          ].sort((a,b)=>a.depth-b.depth).map(item=>item.node)}
+          {fx && <FxLayer key={fx.id} batch={fx} board={board} paintId={paintId}/>}
         </BattleMapViewport>
         {state.lighting && <div className="combat-lighting-key" aria-label="地面光照图例">
           {Object.entries(LIGHT_LABEL).map(([level, label]) => <span key={level}>
@@ -690,7 +759,8 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn}:{
        <li key={unit.id} className={`${unit.side==="party"?"party":"enemy"} ${unit.id===state.current_id?"current":""} ${unit.dead||unit.banished?"removed":""} ${targets.includes(unit.id)?"selected":""}`}
          onClick={()=>selectUnit(unit)}>
         <b>{unit.initiative}</b>
-        {(unit.human || unit.companion_id) && <Portrait name={unit.name} companionId={unit.companion_id} human={unit.human} size="sm" circle />}
+        {unit.human || unit.companion_id ? <Portrait name={unit.name} companionId={unit.companion_id} human={unit.human} size="sm" circle />
+          : cave && caveMiniatures[unit.name] && <img className="initiative-mini" src={caveMiniatures[unit.name]} alt=""/>}
         <span>{unit.name}<small>{unit.banished?"离场":unit.dead?"死亡":unit.hp===0?(unit.stable?"已稳定":"濒死"):`${unit.hp}/${unit.max_hp}`}{companionName(unit.companion_id) && ` · 由 ${companionName(unit.companion_id)} 饰演`}</small></span>
         <i className="order-hp"><i style={{width:`${unit.max_hp?Math.max(0,Math.min(100,unit.hp/unit.max_hp*100)):0}%`}}/></i>
        </li>)}
@@ -802,13 +872,17 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn}:{
 }
 
 function ActionBar({actions,selected,disabled,onPick,slots}:{actions:Action[];selected:string;disabled:boolean;onPick:(a:Action)=>void;slots:Record<string,number>}) {
+  const [category,setCategory] = useState<number>();
+  const groups = GROUPS.map(([, ,test])=>actions.filter(test));
+  const selectedGroup = groups.findIndex(rows=>rows.some(action=>action.id===selected));
+  const activeGroup = category !== undefined && groups[category].length ? category : selectedGroup >= 0 ? selectedGroup : groups.findIndex(rows=>rows.length);
   return <nav className="combat-actionbar" aria-label="行动">
-    {GROUPS.map(([label,test])=>{
-      const rows = actions.filter(test);
-      if (!rows.length) return null;
-      return <div className="action-group" key={label}>
-        <span className="action-group-label">{label}</span>
-        <div className="action-tiles">{rows.map(a=>{
+    <div className="action-tabs" role="group" aria-label="行动分类">
+      {GROUPS.map(([label,Icon],index)=><button key={label} type="button"
+        aria-label={`切换到${label}`} aria-pressed={activeGroup===index} disabled={disabled || !groups[index].length}
+        onClick={()=>setCategory(index)}><Icon size={17}/>{label}</button>)}
+    </div>
+    <div className="action-tiles">{(groups[activeGroup] ?? []).map(a=>{
           const Icon = iconFor(a), cost = costOf(a);
           const noSlot = !!a.rank && !a.slots.some(rank=>(slots[String(rank)] ?? 0)>0) && !a.feat_payments?.length;
           return <button type="button" key={a.id} aria-label={a.name} aria-pressed={a.id===selected} disabled={disabled}
@@ -819,9 +893,7 @@ function ActionBar({actions,selected,disabled,onPick,slots}:{actions:Action[];se
             {cost && cost!=="free" && <i className={"cost-pip "+cost} aria-hidden="true"/>}
             {a.form==="cast" && <em>{a.rank ? a.rank+"环" : "戏法"}</em>}
           </button>;
-        })}</div>
-      </div>;
-    })}
+    })}</div>
   </nav>;
 }
 
@@ -852,7 +924,7 @@ const ELEMENT_COLORS:Record<string,string> = {
   force:"#d7a8ff", psychic:"#ff9de3", acid:"#a8ef6c", poison:"#7fd16a", heal:"#8ff0a4", physical:"#ffe2c8", arcane:"#e6c6ff",
   slashing:"#ffe2c8", piercing:"#ffe2c8", bludgeoning:"#ffe2c8",
 };
-function FxLayer({batch,board}:{batch:FxBatch;board:ReturnType<typeof raisedBoard>}) {
+function FxLayer({batch,board,paintId}:{batch:FxBatch;board:ReturnType<typeof raisedBoard>;paintId:string}) {
   return <g className="combat-fx" pointerEvents="none">
     {batch.items.map((item,i)=>{
       const style = {animationDelay:`${item.delay}ms`, color:"element" in item ? ELEMENT_COLORS[item.element] ?? ELEMENT_COLORS.arcane : undefined};
@@ -863,7 +935,7 @@ function FxLayer({batch,board}:{batch:FxBatch;board:ReturnType<typeof raisedBoar
           <g className={"fx-projectile "+item.style} style={{...style, ["--tx" as string]:`${dx}px`, ["--ty" as string]:`${dy}px`}}>
             <g transform={`rotate(${angle})`}>{item.style==="arrow"
               ? <><path d="M-16 0h22" className="shaft"/><path d="M6-4l6 4-6 4z" className="head"/></>
-              : <><path d="M-26 0h22" className="trail"/><circle r={6} className="core"/><circle r={13} fill="url(#cb-glow)"/></>}</g>
+              : <><path d="M-26 0h22" className="trail"/><circle r={6} className="core"/><circle r={13} fill={`url(#${paintId}-glow)`}/></>}</g>
           </g>
         </g>;
       }

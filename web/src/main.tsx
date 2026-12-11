@@ -1652,7 +1652,7 @@ export function App() {
             </>}
             {page === "rules" && <DndReference />}
             {page === "combat" && room && (
-              room.combat?.kernel === "combat-v2.1" ? <CombatPanel key={room.combat.encounter_id} roomId={room.id} roomRevision={room.revision} isHost={room.is_host} onReturn={()=>setPage("")} onChange={()=>load(room.id)} /> : room.combat?.map ? <BattleEncounter key={room.id} embeddedRoomId={room.id} onReturnToStory={()=>setPage("")} onChange={()=>load(room.id)} /> : room.combat?.active ? <DndCombat room={room} onChange={() => load(room.id)} /> : <section className="rule-panel"><h2>当前处于剧情阶段</h2><p>DM 会根据行动与局势判断是否进入战斗，建立战场后将自动展示地图。</p><button onClick={()=>setPage("")}>返回剧情</button></section>
+              room.combat?.kernel === "combat-v2.1" ? <CombatPanel title={room.name} cave={room.name === "吊桥西侧 · 地精休息室" && new URLSearchParams(location.search).get("battle-preview") === "cave"} key={room.combat.encounter_id} roomId={room.id} roomRevision={room.revision} isHost={room.is_host} onReturn={()=>setPage("")} onChange={()=>load(room.id)} /> : room.combat?.map ? <BattleEncounter key={room.id} embeddedRoomId={room.id} onReturnToStory={()=>setPage("")} onChange={()=>load(room.id)} /> : room.combat?.active ? <DndCombat room={room} onChange={() => load(room.id)} /> : <section className="rule-panel"><h2>当前处于剧情阶段</h2><p>DM 会根据行动与局势判断是否进入战斗，建立战场后将自动展示地图。</p><button onClick={()=>setPage("")}>返回剧情</button></section>
             )}
             {page === "models" && (
               <ModelSettings

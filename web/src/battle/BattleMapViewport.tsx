@@ -1,11 +1,11 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
-import { LocateFixed, Maximize, Minus, Plus } from "lucide-react";
+import { Grid2X2, LocateFixed, Maximize, Minus, Plus } from "lucide-react";
 
 type Point = {x:number; y:number};
 const zoomSteps = [1, 1.5, 2, 3, 4, 6, 8, 12];
 
-export function BattleMapViewport({width,height,focus,onLeave,children}:{
-  width:number; height:number; focus?:Point; onLeave:()=>void; children:ReactNode;
+export function BattleMapViewport({width,height,focus,showGrid,onToggleGrid,onLeave,children}:{
+  width:number; height:number; focus?:Point; showGrid:boolean; onToggleGrid:()=>void; onLeave:()=>void; children:ReactNode;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
@@ -90,6 +90,7 @@ export function BattleMapViewport({width,height,focus,onLeave,children}:{
       <output aria-label="地图缩放比例">{Math.round(zoom*100)}%</output>
       <button type="button" aria-label="放大地图" title="放大地图" disabled={zoomIndex===zoomSteps.length-1} onClick={()=>changeZoom(zoomIndex+1)}><Plus size={16}/></button>
       <button type="button" title="适应窗口" disabled={zoomIndex===0} onClick={()=>changeZoom(0)}><Maximize size={15}/>全图</button>
+      <button type="button" aria-label="显示地格与标高" aria-pressed={showGrid} onClick={onToggleGrid}><Grid2X2 size={15}/></button>
       {focus && <button type="button" onClick={()=>{
         if (zoomIndex===0) changeZoom(2,focus);
         else panTo(focus);
@@ -106,7 +107,7 @@ export function BattleMapViewport({width,height,focus,onLeave,children}:{
         event.preventDefault();
       }} onScroll={onLeave}>
       <div className="combat-map-surface" style={fit ? {width:width*fit*zoom,height:height*fit*zoom} : undefined}>
-        <svg ref={svg} className="combat-board" viewBox={`0 0 ${width} ${height}`}
+        <svg ref={svg} className={`combat-board ${showGrid?"":"hide-grid"}`} viewBox={`0 0 ${width} ${height}`}
           style={fit ? {width:width*fit*zoom,height:height*fit*zoom} : {width:"100%"}}
           role="group" aria-label="六边形战场">
           {children}
