@@ -100,7 +100,7 @@ export function StoryStage({room,events,onHistory,renderText}:{
     </div>}
     <div className="narrative-dialogue">
       <strong className="narrative-speaker">{event ? speaker : "战役背景"}</strong>
-      <div key={event?.seq} className="narrative-copy" aria-live="polite">
+      <div key={event?.seq} className="narrative-copy" tabIndex={0} aria-live="polite">
         {renderText(event?.text || room.premise)}
       </div>
       <nav className="narrative-controls" aria-label="阅读进度">
