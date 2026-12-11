@@ -1,0 +1,8 @@
+import {useState} from 'react';
+
+export function PsionicObjects({disabled,onRegister}:{disabled:boolean;onRegister:(values:Record<string,unknown>)=>unknown}){
+ const [name,setName]=useState(''),[x,setX]=useState(0),[y,setY]=useState(0),[size,setSize]=useState(2),[fixed,setFixed]=useState(false);
+ const [dimensions,setDimensions]=useState({x_ft:1,y_ft:1,z_ft:1});
+ const measured=Object.values(dimensions).every(value=>Number.isFinite(value)&&value>0&&value<=1000);
+ return <details><summary>主持者：登记场景物件</summary><p>登记真实存在的物件、位置、体型和实际尺寸，供法术推移及念力能力使用；固定物件不能直接搬动。</p><label>物件名称<input aria-label="场景物件名称" value={name} maxLength={80} onChange={e=>setName(e.target.value)}/></label><label>格X<input type="number" min={0} max={31} value={x} onChange={e=>setX(+e.target.value)}/></label><label>格Y<input type="number" min={0} max={31} value={y} onChange={e=>setY(+e.target.value)}/></label><label>体型<select value={size} onChange={e=>setSize(+e.target.value)}>{['微型','小型','中型','大型','巨型'].map((v,i)=><option key={v} value={i}>{v}</option>)}</select></label>{(['x_ft','y_ft','z_ft'] as const).map((axis,i)=><label key={axis}>{['东西向长度','南北向宽度','高度'][i]}（尺）<input aria-label={`物件${['长度','宽度','高度'][i]}`} type="number" min={0.01} max={1000} step="any" value={dimensions[axis]} onChange={e=>setDimensions({...dimensions,[axis]:Number(e.target.value)})}/></label>)}<label><input type="checkbox" checked={fixed} onChange={e=>setFixed(e.target.checked)}/>物件被固定</label><button disabled={disabled||!name.trim()||!measured} onClick={()=>onRegister({name:name.trim(),x,y,size,fixed,dimensions_ft:dimensions})}>登记物件</button></details>
+}

@@ -1,0 +1,38 @@
+import React, { act } from "react";
+import { createRoot } from "react-dom/client";
+import { expect, test, vi } from "vitest";
+import { AdventureSelect } from "../src/adventure";
+
+test("module selection loads available adventures and preserves an existing selection", async () => {
+  (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
+  vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ adventures: [
+    { id: "curse-of-strahd", title: "施特拉德的诅咒" },
+    { id: "ghosts-of-saltmarsh", title: "盐沼幽魂" },
+    { id: "death-house", title: "死亡之屋" },
+    { id: "wolves-of-welton", title: "威尔顿之狼" },
+    { id: "wild-sheep-chase", title: "追逐野羊" },
+    { id: "frozen-sick", title: "冰封之疾" },
+    { id: "additional-adventure", title: "新增冒险" },
+  ] }) })));
+  const container = document.createElement("div");
+  const root = createRoot(container);
+  const change = vi.fn();
+  try {
+    await act(async () => { root.render(<AdventureSelect value="death-house" onChange={change} />); });
+    const select = container.querySelector("select")!;
+    expect(select.value).toBe("death-house");
+    expect(container.textContent).toContain("盐沼幽魂（完整合集）");
+    for (const identifier of ["wolves-of-welton", "wild-sheep-chase", "death-house", "frozen-sick", "additional-adventure"]) {
+      expect(select.querySelector(`option[value="${identifier}"]`)).not.toBeNull();
+    }
+    await act(async () => {
+      select.value = "curse-of-strahd";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    expect(change).toHaveBeenCalledWith("curse-of-strahd");
+    expect(container.textContent).toContain("真实模型");
+  } finally {
+    await act(async () => root.unmount());
+    vi.unstubAllGlobals();
+  }
+});

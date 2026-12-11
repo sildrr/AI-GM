@@ -1,0 +1,44 @@
+.goods-root { color: #eadbca; --goods-line:#66452e; font-size:14px; }
+.goods-root button { display:inline-flex; align-items:center; justify-content:center; gap:6px; background:#2e211b; color:#f2d5b6; border:1px solid var(--goods-line); border-radius:7px; padding:8px 10px; cursor:pointer; }
+.goods-root button:hover:not(:disabled) { background:#493023; border-color:#d58c50; }
+.goods-root button:disabled { opacity:.4; cursor:not-allowed; }
+.goods-root button.primary { background:#ac4c2a; border-color:#e78548; }
+.goods-root input,.goods-root select { color:#f6e3cd; background:#191513; border:1px solid var(--goods-line); border-radius:5px; padding:7px; max-width:100%; min-width:0; }
+.goods-root label { display:grid; gap:6px; }
+.goods-root h3 { margin:8px 0 12px; font-size:15px; }
+.goods-toolbar { display:flex; gap:16px; flex-wrap:wrap; align-items:center; padding:12px; background:#221a15; border-radius:8px; margin-bottom:16px; }
+.goods-toolbar span { display:flex; align-items:center; gap:6px; }
+.goods-layout { display:grid; grid-template-columns:minmax(190px,.8fr) minmax(240px,1.2fr) minmax(210px,.8fr); gap:16px; }
+.goods-slots { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+.goods-root .goods-slot { min-height:102px; padding:9px 4px; flex-direction:column; font-size:11px; border-style:dashed; background:#211b17; }
+.goods-slot small { color:#b69578; font-size:10px; }
+.goods-slot strong { font-size:11px; }
+.goods-root .goods-slot.legal-drop { border:2px solid #d8954e; background:#473323; }
+.goods-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(90px,1fr)); gap:8px; align-content:start; }
+.goods-root .goods-item { min-height:106px; flex-direction:column; position:relative; padding:14px 5px 8px; font-size:12px; }
+.goods-item svg,.goods-detail-title svg { color:#e0ae6d; }
+.goods-root .goods-item.selected { background:#573321; outline:2px solid #ce8646; }
+.goods-item b { color:#dec295; font-size:11px; }
+.goods-detail { display:flex; flex-direction:column; gap:11px; padding:14px; border:1px solid var(--goods-line); border-radius:8px; background:#211a16; }
+.goods-detail-title { display:flex; align-items:center; gap:10px; }
+.goods-detail dl { display:grid; grid-template-columns:1fr 1.4fr; gap:7px; font-size:12px; }
+.goods-detail dt,.goods-muted { color:#b9a58d; line-height:1.6; }
+.goods-detail dd { margin:0; text-align:right; }
+.goods-error,.goods-warning { color:#ffab88; }
+.goods-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
+.goods-heading h2 { display:flex; align-items:center; gap:10px; margin:0; font-size:22px; }
+.goods-buttons { display:flex; flex-wrap:wrap; gap:5px; }
+.goods-loot { margin-top:20px; padding:16px; border:1px solid #a77c3f; border-radius:8px; }
+.goods-loot-line { display:flex; align-items:center; gap:12px; margin:8px 0; flex-wrap:wrap; }
+.goods-loot-line input { width:80px; }
+.goods-modal-backdrop { position:fixed; inset:0; background:#080605ce; z-index:300; display:flex; align-items:center; justify-content:center; padding:20px; }
+.goods-trade-dialog { width:min(1050px,100%); max-height:92vh; overflow:auto; background:#211914; border:1px solid #a77546; border-radius:14px; padding:24px; box-shadow:0 20px 80px #000b; }
+.goods-trade-columns { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin:20px 0; }
+.goods-trade-columns section { border:1px solid #5b402e; border-radius:8px; padding:12px; }
+.goods-root .goods-trade-line { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid #ffffff0c; }
+.goods-trade-line span { flex:1; }
+.goods-trade-line small { display:block; color:#b9a58d; margin-top:4px; }
+.goods-trade-line input { width:75px; }
+.goods-trade-footer { display:flex; flex-wrap:wrap; gap:15px; align-items:center; justify-content:flex-end; border-top:1px solid #66452e; padding-top:15px; }
+@media(max-width:1000px) { .goods-layout { grid-template-columns:1fr 1fr; }.goods-detail { grid-column:1/-1; }.goods-detail dl { max-width:450px; } }
+@media(max-width:650px) { .goods-layout,.goods-trade-columns { grid-template-columns:1fr; }.goods-slots { grid-template-columns:repeat(4,1fr); }.goods-trade-dialog { padding:14px; }.goods-modal-backdrop { padding:6px; }.goods-grid { grid-template-columns:repeat(3,1fr); } }

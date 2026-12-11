@@ -1,0 +1,52 @@
+/* Side chat lives inside the story panel as a second channel. */
+[hidden] { display: none !important; }
+
+/* Channel switcher, directly above the input. */
+.channel-tabs { display: flex; gap: 2px; flex-shrink: 0; margin: 0 14px 8px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--field); width: fit-content; }
+.channel-tabs button { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 7px; font-size: 12.5px; color: var(--text-3); }
+.channel-tabs button:hover { color: var(--text); }
+.channel-tabs button.active { background: var(--surface-3); color: var(--gold-2); box-shadow: inset 0 0 0 1px var(--line-2); }
+.channel-tabs button.active svg { color: var(--gold); }
+.channel-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ember); box-shadow: 0 0 6px var(--ember); }
+.channel-count { display: inline-grid; place-items: center; min-width: 18px; height: 16px; padding: 0 5px; border-radius: 8px; background: var(--ember); color: #fff3dc; font: 600 10.5px var(--sans); }
+.channel-tabs .typing { padding: 4px 6px; gap: 3px; }
+.channel-tabs .typing i { width: 4px; height: 4px; }
+
+/* Chat feed: same frame as the adventure log. */
+.chat-feed { flex: 1; min-width: 0; overflow: auto; padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 14px; }
+.chat-earlier { align-self: center; margin: 0; }
+.chat-empty { text-align: center; padding: 30px 0; }
+.chat-row { display: flex; align-items: flex-start; gap: 10px; animation: rise .2s ease-out; }
+.chat-row > .portrait { margin-top: 2px; }
+.chat-bubble { min-width: 0; max-width: min(640px, 86%); }
+.chat-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 12.5px; }
+.chat-meta strong { font-weight: 600; color: var(--text); }
+.chat-meta small { padding: 1px 7px; border-radius: 5px; font-size: 11px; color: var(--gold); background: color-mix(in srgb, var(--gold) 10.2%, transparent); }
+.chat-bubble p { margin: 0; padding: 8px 13px; border: 1px solid var(--line); border-radius: 4px 12px 12px 12px; background: var(--surface-2); font-size: 14px; line-height: 1.7; color: var(--text-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-row.companion .chat-meta strong { color: #c4cff4; }
+.chat-row.companion .chat-bubble p { background: #1d2030; border-color: #343a55; color: #dde2f5; }
+.chat-row.topic .chat-bubble p { border-left: 2px solid var(--gold); background: linear-gradient(100deg, #3a251859, var(--surface-2)); color: var(--text); }
+.chat-feed .thinking { padding-left: 36px; }
+
+/* Chat composer reuses .composer; only the details differ. */
+.chat-composer .composer-top .phase { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-composer .character-tabs button:disabled { opacity: .45; }
+.chat-note { margin-right: auto; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-error { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0 14px 8px; }
+
+/* Guest companions menu in the panel heading. */
+.chat-guests { position: relative; }
+.chat-guests > summary { list-style: none; cursor: pointer; }
+.chat-guests > summary::-webkit-details-marker { display: none; }
+.chat-guests-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; display: grid; gap: 8px; width: 280px; padding: 10px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); }
+.chat-guest { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.chat-guest .icon-button { margin-left: auto; width: 26px; height: 26px; }
+.chat-guest-invite { display: grid; gap: 6px; padding-top: 8px; border-top: 1px solid var(--line); }
+
+@media (max-width: 700px) {
+  .channel-tabs { margin: 0 8px 6px; }
+  .chat-feed { padding: 12px 14px 16px; }
+  .chat-bubble { max-width: 100%; }
+  .chat-note { display: none; }
+}
+.chat-composer .composer-bottom > .primary { margin-left: auto; }

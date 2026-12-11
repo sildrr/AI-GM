@@ -1,0 +1,144 @@
+{
+  "spells": {
+    "cure-wounds": {
+      "name": "疗伤术",
+      "english": "Cure Wounds",
+      "range_ft": 5,
+      "shape": "single",
+      "level": 1
+    },
+    "healing-word": {
+      "name": "治疗真言",
+      "english": "Healing Word",
+      "range_ft": 60,
+      "shape": "single",
+      "level": 1
+    },
+    "magic-missile": {
+      "name": "魔法飞弹",
+      "english": "Magic Missile",
+      "range_ft": 120,
+      "shape": "single",
+      "level": 1
+    },
+    "fire-bolt": {
+      "name": "火焰箭",
+      "english": "Fire Bolt",
+      "range_ft": 120,
+      "shape": "single",
+      "level": 0
+    },
+    "ray-of-frost": {
+      "name": "冷冻射线",
+      "english": "Ray of Frost",
+      "range_ft": 60,
+      "shape": "single",
+      "level": 0
+    },
+    "eldritch-blast": {
+      "name": "魔能爆",
+      "english": "Eldritch Blast",
+      "range_ft": 120,
+      "shape": "single",
+      "level": 0
+    },
+    "guiding-bolt": {
+      "name": "曳光弹",
+      "english": "Guiding Bolt",
+      "range_ft": 120,
+      "shape": "single",
+      "level": 1
+    },
+    "fireball": {
+      "name": "火球术",
+      "english": "Fireball",
+      "range_ft": 150,
+      "shape": "sphere",
+      "radius_ft": 20,
+      "level": 3
+    },
+    "burning-hands": {
+      "name": "燃烧之手",
+      "english": "Burning Hands",
+      "range_ft": 0,
+      "shape": "cone",
+      "radius_ft": 15,
+      "level": 1
+    },
+    "sacred-flame": {
+      "name": "圣火术",
+      "english": "Sacred Flame",
+      "range_ft": 60,
+      "shape": "single",
+      "level": 0
+    },
+    "bless": {
+      "name": "祝福术",
+      "english": "Bless",
+      "range_ft": 30,
+      "shape": "multiple",
+      "level": 1
+    },
+    "poison-spray": {
+      "name": "毒气喷溅",
+      "english": "Poison Spray",
+      "range_ft": 30,
+      "shape": "single",
+      "level": 0
+    },
+    "inflict-wounds": {
+      "name": "造成伤口",
+      "english": "Inflict Wounds",
+      "range_ft": 5,
+      "shape": "single",
+      "level": 1
+    },
+    "vicious-mockery": {
+      "name": "恶毒嘲笑",
+      "english": "Vicious Mockery",
+      "range_ft": 60,
+      "shape": "single",
+      "level": 0
+    },
+    "heal": {
+      "name": "医疗术",
+      "english": "Heal",
+      "range_ft": 60,
+      "shape": "single",
+      "level": 6
+    },
+    "mage-armor": {
+      "name": "法师护甲",
+      "english": "Mage Armor",
+      "range_ft": 5,
+      "shape": "single",
+      "level": 1
+    }
+  },
+  "actions": {
+    "move": "移动",
+    "attack": "武器攻击",
+    "cast": "施法",
+    "action": "动作",
+    "dash": "疾走",
+    "dodge": "闪避",
+    "disengage": "撤离",
+    "stand": "起立",
+    "help": "协助",
+    "hide": "躲藏",
+    "ready": "预备",
+    "search": "搜索",
+    "study": "研究",
+    "influence": "交涉",
+    "utilize": "使用物品",
+    "stabilize": "急救稳定",
+    "death_save": "濒死豁免",
+    "end_turn": "结束回合",
+    "reaction": "借机攻击",
+    "feature": "职业特性",
+    "second_wind": "回气",
+    "next_turn": "下一回合",
+    "start_combat": "开始战斗",
+    "end_combat": "结束战斗"
+  }
+}
