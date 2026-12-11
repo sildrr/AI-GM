@@ -201,7 +201,8 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn, t
   const root = `/api/rooms/${roomId}`;
   const [state,setState] = useState<Snapshot>();
   const map=state?.map;
-  const board=useMemo(()=>map ? raisedBoard(map,cave) : undefined,[map,cave]);
+  const [rotation,setRotation] = useState(0);
+  const board=useMemo(()=>map ? raisedBoard(map,cave,rotation) : undefined,[map,cave,rotation]);
   const [showGrid,setShowGrid] = useState(true);
   const [cutWalls,setCutWalls] = useState(true);
   const paintId = useId().replace(/:/g,"");
@@ -579,6 +580,8 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn, t
       <div className="combat-board-wrap">
         <BattleMapViewport key={state.encounter_id} width={board.width} height={board.height}
           focus={active && (active.visible || active.controlled) ? board.at(active.position, active.altitude) : undefined}
+          rotation={rotation} onRotate={setRotation}
+          rotationFocus={ground ? board.at(ground) : undefined}
           cutWalls={cutWalls} onToggleWalls={board.walls.some(wall=>wall.cap) ? ()=>setCutWalls(value=>!value) : undefined}
           showGrid={showGrid} onToggleGrid={()=>setShowGrid(value=>!value)} onLeave={()=>setHover(undefined)}>
           <defs>

@@ -22,7 +22,7 @@ function vertices(origin:Point, inset=0) {
   });
 }
 
-export function raisedBoard(map:RaisedMap, cave = false) {
+export function raisedBoard(map:RaisedMap, cave = false, rotationDegrees = 0) {
   const tiles=map.regions.flatMap((region,index)=>region.runs.flatMap(([y,x,n])=>
     Array.from({length:n},(_,offset)=>{
       const position={x:x+offset,y};
@@ -41,7 +41,7 @@ export function raisedBoard(map:RaisedMap, cave = false) {
   // Face the taller terrace from the lower floor whenever the board has two levels.
   const tilt=(cave ? 40 : 46)*radians;
   const scaleY=Math.sin(tilt), scaleZ=10*Math.cos(tilt);
-  const yaw=(cave ? 7 : 15)*radians+(high!==low && meanY(high)>meanY(low) ? Math.PI : 0);
+  const yaw=((cave ? 7 : 15)+rotationDegrees)*radians+(high!==low && meanY(high)>meanY(low) ? Math.PI : 0);
   const cos=Math.cos(yaw), sin=Math.sin(yaw);
   const rotate=(p:Point)=>({x:cos*p.x-sin*p.y,y:sin*p.x+cos*p.y});
   const raw=(p:Point,z:number)=>{

@@ -1,17 +1,19 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
-import { Grid2X2, Layers, LocateFixed, Maximize, Minus, Plus } from "lucide-react";
+import { Grid2X2, Layers, LocateFixed, Maximize, Minus, Plus, RotateCcw, RotateCw } from "lucide-react";
 
 type Point = {x:number; y:number};
 const zoomSteps = [1, 1.5, 2, 3, 4, 6, 8, 12];
 
-export function BattleMapViewport({width,height,focus,showGrid,onToggleGrid,cutWalls,onToggleWalls,onLeave,children}:{
+export function BattleMapViewport({width,height,focus,showGrid,onToggleGrid,cutWalls,onToggleWalls,rotation,rotationFocus,onRotate,onLeave,children}:{
   width:number; height:number; focus?:Point; showGrid:boolean; onToggleGrid:()=>void; cutWalls:boolean; onToggleWalls?:()=>void; onLeave:()=>void; children:ReactNode;
+  rotation:number; rotationFocus?:Point; onRotate:(degrees:number)=>void;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const drag = useRef<{id:number; x:number; y:number; left:number; top:number; moved:boolean} | null>(null);
   const suppressClick = useRef(false);
   const nextCenter = useRef<Point | undefined>(undefined);
+  const followRotation = useRef(false);
   const [zoomIndex,setZoomIndex] = useState(0);
   const [fit,setFit] = useState(0);
   const [dragging,setDragging] = useState(false);
@@ -39,6 +41,21 @@ export function BattleMapViewport({width,height,focus,showGrid,onToggleGrid,cutW
     panTo(nextCenter.current);
     nextCenter.current = undefined;
   },[zoom]);
+
+  useLayoutEffect(() => {
+    if (!followRotation.current) return;
+    const element = viewport.current!;
+    const resizedFit = Math.min(element.clientWidth / width, element.clientHeight / height);
+    if (resizedFit !== fit) return;
+    followRotation.current = false;
+    if (zoomIndex > 0) panTo(rotationFocus ?? focus ?? {x:width/2,y:height/2});
+  },[rotation,fit,width,height,zoomIndex,rotationFocus,focus]);
+
+  function rotateTo(degrees:number) {
+    followRotation.current = true;
+    onLeave();
+    onRotate((degrees+360)%360);
+  }
 
   function changeZoom(index:number, center?:Point) {
     if (index === zoomIndex) return;
@@ -94,6 +111,11 @@ export function BattleMapViewport({width,height,focus,showGrid,onToggleGrid,cutW
       {onToggleWalls && <button type="button" aria-label="自动剖切墙体" aria-pressed={cutWalls}
         title={cutWalls?"显示完整墙体":"自动剖切挡住棋子与路线的墙体"}
         onClick={onToggleWalls}><Layers size={15}/><span>{cutWalls?"剖切":"全高"}</span></button>}
+      <div className="combat-camera-rotation" role="group" aria-label="水平旋转视角">
+        <button type="button" aria-label="向左旋转视角" title="向左旋转 45°" onClick={()=>rotateTo(rotation-45)}><RotateCcw size={15}/></button>
+        <button type="button" aria-label="重置视角" title="恢复初始朝向" disabled={rotation===0} onClick={()=>rotateTo(0)}>{rotation}°</button>
+        <button type="button" aria-label="向右旋转视角" title="向右旋转 45°" onClick={()=>rotateTo(rotation+45)}><RotateCw size={15}/></button>
+      </div>
       {focus && <button type="button" onClick={()=>{
         if (zoomIndex===0) changeZoom(2,focus);
         else panTo(focus);

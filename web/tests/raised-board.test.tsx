@@ -45,3 +45,18 @@ test("cuts only the portion of a full-height wall that covers a visible anchor",
   expect(cut.crest.at(-1)).toEqual(full.crest.at(-1));
   expect(board.drawWalls([{x:covered.x+1000,y:covered.y}])[0]).toEqual(full);
 });
+
+test("horizontal rotation preserves the camera pitch and altitude scale", () => {
+  const map:RaisedMap={
+    width:4,height:4,
+    regions:[{id:"floor",name:"地面",elevation_ft:0,runs:[[0,0,4],[1,0,4],[2,0,4],[3,0,4]]}],
+    obstacles:[],
+  };
+  const original=raisedBoard(map);
+  const rotated=raisedBoard(map,false,90);
+  const cell={x:1,y:1};
+  const offset=(board:ReturnType<typeof raisedBoard>)=>board.at(cell).y-board.at(cell,10).y;
+  expect(offset(rotated)).toBeCloseTo(offset(original));
+  expect(rotated.at(cell,10).x).toBeCloseTo(rotated.at(cell).x);
+  expect(rotated.polygon(cell)).not.toEqual(original.polygon(cell));
+});

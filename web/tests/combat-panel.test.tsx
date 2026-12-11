@@ -318,3 +318,26 @@ test("keeps concealed enemies off the board and cannot locate a concealed turn",
   expect(container.querySelector('[aria-label="卫兵 12 生命值"]')).toBeNull();
   expect(container.textContent).not.toContain("定位当前单位");
 });
+
+test("rotates the map without changing the selected route sent to the server", async () => {
+  await render();
+  await tile("移动");
+  await hex(0,2);
+  const routePoints=()=>container.querySelector(".combat-route-line")?.getAttribute("points");
+  const before=routePoints();
+  expect(before).toBeTruthy();
+
+  const button=(label:string)=>container.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!;
+  await act(async()=>button("向右旋转视角").click());
+  expect(button("重置视角").textContent).toBe("45°");
+  expect(routePoints()).not.toBe(before);
+  await act(async()=>button("向左旋转视角").click());
+  expect(routePoints()).toBe(before);
+  await act(async()=>button("向左旋转视角").click());
+  expect(button("重置视角").textContent).toBe("315°");
+  await act(async()=>button("重置视角").click());
+  expect(routePoints()).toBe(before);
+  await act(async()=>button("向右旋转视角").click());
+  await confirm();
+  expect(submitted().intent.path).toEqual([{x:0,y:1},{x:0,y:2}]);
+});

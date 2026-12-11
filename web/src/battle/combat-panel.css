@@ -483,3 +483,5 @@
 .raised-obstacle.stone-wall .stone-crest { filter:brightness(1.21); stroke:#201a17; stroke-width:.7; }
 .raised-obstacle.stone-wall .stone-end { filter:brightness(.68); }
 .combat-map-toolbar button[aria-pressed="true"] { color:#f4c59c; background:#3a2b21; }
+.combat-camera-rotation { display:inline-flex; align-items:center; gap:2px; padding-inline:4px; border-inline:1px solid var(--cb-edge); }
+.combat-camera-rotation button:nth-child(2) { min-width:43px; font-variant-numeric:tabular-nums; }
