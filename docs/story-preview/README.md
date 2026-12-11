@@ -10,7 +10,7 @@ D&D 沿用 DM 的 `scene` 变化，CoC 用 KP 的 `set_scene` 登记公开地点
 
 ## AI 队友职业立绘
 
-[八张职业立绘总览](companion-portraits.webp)。每张都是透明底 WebP，叙事界面按事件里的 AI 伙伴与角色卡职业选图。
+[全职业立绘总览](companion-classes.md)收录四组共 48 张。下表保留[首批八张](companion-portraits.webp)，方便对照画风。
 
 | AI 伙伴 | 立绘 |
 | --- | --- |

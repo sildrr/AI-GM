@@ -25,6 +25,9 @@ test("selects the speaking companion's portrait by class and keeps the AI art ou
     expect(portrait()).toContain("claude-bard.webp");
     room.characters[0].dnd.class_id="fighter";
     await render(event);
+    expect(portrait()).toContain("claude-fighter.webp");
+    room.characters[0].dnd.class_id="artificer";
+    await render(event);
     expect(portrait()).toBe("/story-portraits/claude.webp");
     await render({...event,controller:"human"});
     expect(portrait()).toBeUndefined();
@@ -33,5 +36,17 @@ test("selects the speaking companion's portrait by class and keeps the AI art ou
   } finally {
     await act(async()=>root.unmount());
     area.remove();
+  }
+});
+
+
+test("covers all twelve classes for each configured companion family",()=>{
+  const sprites=import.meta.glob("../src/assets/story/companions/*.webp",{query:"?url"});
+  const families=["claude","deepseek","gemini","gpt"];
+  const classes=["barbarian","bard","cleric","druid","fighter","monk","paladin","ranger","rogue","sorcerer","warlock","wizard"];
+  for(const family of families) {
+    for(const classId of classes) {
+      expect(sprites[`../src/assets/story/companions/${family}-${classId}.webp`]).toBeDefined();
+    }
   }
 });
