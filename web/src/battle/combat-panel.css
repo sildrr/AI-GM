@@ -319,3 +319,54 @@
 .combat-unit.enemy .token-base { fill:#2d1717; stroke:#b26557; }
 
 @media (min-width: 900px) { .combat-map-viewport { max-height:62vh; } }
+
+/* Give the battlefield the full viewport in the isolated preview. */
+.modal-backdrop:has(.tactical-modal):has(.combat-panel) {
+  padding:0;
+  background:#0c0b10;
+  backdrop-filter:none;
+}
+.modal.tactical-modal:has(.combat-panel) {
+  width:100%;
+  max-height:100dvh;
+  height:100dvh;
+  padding:10px;
+  border-radius:0;
+}
+.modal.tactical-modal:has(.combat-panel)::before { display:none; }
+.combat-panel { padding:10px; }
+.combat-heading { margin:0 45px 10px 0; }
+.combat-heading h2 { letter-spacing:.055em; }
+.combat-layout { gap:12px; grid-template-columns:minmax(0,1fr) minmax(210px,250px); }
+.combat-map-viewport {
+  background:radial-gradient(ellipse at 46% 47%,#2d2530 0%,#17151e 48%,#0d0d15 76%);
+}
+.combat-map-surface { background:transparent; }
+.combat-map-viewport:not(.zoomed) { min-height:360px; max-height:70dvh; }
+.combat-tile { stroke:#aaa098; stroke-opacity:.6; }
+.combat-tile.light-bright, .combat-tile.light-bright.region-1, .combat-tile.light-bright.region-2 { fill:#907044; }
+.combat-tile.light-dim { fill:#544854; }
+.combat-tile.light-dark { fill:#333a4c; }
+.combat-tile.reachable { fill:#38535c; stroke:#93b9bf; }
+.combat-tile.route { fill:#396879; stroke:#b3ebf3; }
+.combat-tile.area-preview { fill:#65419a; stroke:#d3b4ff; }
+.combat-tile.chosen { fill:#ad583a; stroke:#ffc29d; }
+.tile-texture { opacity:.53; }
+.rock-texture { opacity:.58; }
+.rock-lip { fill:none; stroke:#d2ad84; stroke-width:1.7; stroke-opacity:.65; }
+.raised-obstacle polygon { fill:#433a4090; }
+.raised-stair .stair-top { fill:#b4a38c; stroke:#766656; stroke-width:.8; }
+.raised-stair .stair-riser { fill:#514240; stroke:#332d38; stroke-width:.65; }
+.raised-terrain-label { font-size:14px; stroke:#24212b; }
+.token-shadow { fill:#101019b8; }
+.token-post { fill:#6b7f83; }
+.token-shine { pointer-events:none; }
+.combat-unit.enemy .token-post { fill:#925e50; }
+.combat-initiative .combat-order { display:grid; gap:5px; margin:7px 0 0; padding:0; overflow:visible; }
+.combat-initiative .combat-order li { padding:5px 7px 7px; }
+.combat-initiative h3 { color:#d2a581; }
+@media(max-width:850px) {
+  .combat-layout { grid-template-columns:minmax(0,1fr); }
+  .combat-map-viewport:not(.zoomed) { min-height:220px; max-height:54dvh; }
+  .combat-initiative .combat-order { display:flex; overflow:auto; }
+}

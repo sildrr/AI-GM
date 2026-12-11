@@ -552,16 +552,6 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn}:{
     </p>}
     {(error || state.error) && <p className="inline-error" role="alert">{error || state.error}</p>}
     {isHost && state.error && state.active && <button type="button" onClick={()=>send({},root+"/battle/retry")} disabled={submitting}>重试自动战斗</button>}
-    <ol className="combat-order" aria-label="先攻顺序">
-      {state.order.map(id=>units.get(id)).filter((u):u is Unit=>!!u).map(unit=>
-       <li key={unit.id} className={`${unit.side==="party"?"party":"enemy"} ${unit.id===state.current_id?"current":""} ${unit.dead||unit.banished?"removed":""} ${targets.includes(unit.id)?"selected":""}`}
-         onClick={()=>selectUnit(unit)}>
-        <b>{unit.initiative}</b>
-        {(unit.human || unit.companion_id) && <Portrait name={unit.name} companionId={unit.companion_id} human={unit.human} size="sm" circle />}
-        <span>{unit.name}<small>{unit.banished?"离场":unit.dead?"死亡":unit.hp===0?(unit.stable?"已稳定":"濒死"):`${unit.hp}/${unit.max_hp}`}{companionName(unit.companion_id) && ` · 由 ${companionName(unit.companion_id)} 饰演`}</small></span>
-        <i className="order-hp"><i style={{width:`${unit.max_hp?Math.max(0,Math.min(100,unit.hp/unit.max_hp*100)):0}%`}}/></i>
-       </li>)}
-    </ol>
     {state.end_conditions.length>0 && <ul className="combat-objectives">{state.end_conditions.map(rule=><li key={rule.id}>{rule.description}</li>)}</ul>}
     <div className="combat-layout">
       <div className="combat-board-wrap">
@@ -571,8 +561,13 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn}:{
             <pattern id="cave-stone" patternUnits="userSpaceOnUse" width="340" height="290">
               <image href={stoneTexture} width="340" height="290" preserveAspectRatio="none"/>
             </pattern>
-            <linearGradient id="rock-depth" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stopColor="#846b52"/><stop offset="1" stopColor="#21232c"/>
+            <linearGradient id="rock-depth" x1="0%" x2="0%" y1="0%" y2="100%">
+              <stop offset="0%" stopColor="#947356"/><stop offset="22%" stopColor="#695346"/>
+              <stop offset="74%" stopColor="#3a3440"/><stop offset="100%" stopColor="#181a26"/>
+            </linearGradient>
+            <linearGradient id="token-metal" x1="0%" x2="10%" y1="0%" y2="100%">
+              <stop offset="0%" stopColor="#fff4d6" stopOpacity=".31"/>
+              <stop offset="100%" stopColor="#090c18" stopOpacity=".35"/>
             </linearGradient>
             <radialGradient id="cb-glow"><stop offset="0" stopColor="currentColor" stopOpacity=".9"/><stop offset="1" stopColor="currentColor" stopOpacity="0"/></radialGradient>
           </defs>
@@ -588,6 +583,7 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn}:{
               {board.faces(tile).map(face=><g key={face.index} className="combat-riser" pointerEvents="none">
                 <polygon points={face.polygon} fill="url(#rock-depth)"/>
                 <polygon points={face.polygon} fill="url(#cave-stone)" className="rock-texture"/>
+                <polyline points={face.lip} className="rock-lip"/>
               </g>)}
               <polygon points={top} className={`combat-tile region-${index%5} ${light ? "light-"+light : ""} ${region.elevation_ft?"raised":""} ${groundGaps.has(key)?"gap":""} ${zoneCells.has(key)?"zone":""} ${inRange?"in-range":""} ${action?.form==="move"&&possible.has(key)?"reachable":""} ${routeCells.has(key)?(selectedRoute?"route":"route-preview"):""} ${previewCells.has(key)?"area-preview":""} ${chosenPoint?"chosen":""} ${enabled?"pickable":""}`}
               role={enabled?"button":undefined} tabIndex={enabled&&chosenPoint?0:undefined} aria-label={`坐标 ${p.x}, ${p.y} · ${region.name} · 高度 ${region.elevation_ft} 尺${light ? " · "+LIGHT_LABEL[light] : ""}${previewCells.has(key)?" · 法术范围":""}`}
@@ -608,7 +604,10 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn}:{
           {(state.map.stair_edges ?? []).map(edge=>{
             const stair=board.stairsShape(edge);
             return <g key={pointKey(edge.from)+":"+pointKey(edge.to)} className="raised-stair" pointerEvents="none">
-              <polygon points={stair.body}/>{stair.steps.map(line=><polyline key={line} points={line}/>)}
+              {stair.map(step=><g key={step.top}>
+                <polygon points={step.riser} className="stair-riser"/>
+                <polygon points={step.top} className="stair-top"/>
+              </g>)}
               <title>楼梯 · {board.elevation(edge.from)} 尺至 {board.elevation(edge.to)} 尺</title>
             </g>;
           })}
@@ -651,11 +650,16 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn}:{
                 onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectUnit(unit);}}}>
               <g key={motion ? `${fx?.id}:${motion.kind}` : "still"} className={motion ? "fx-"+motion.kind : undefined}
                  style={motion ? {animationDelay:`${motion.delay}ms`, ["--dx" as string]:`${toward.x/len*14}px`, ["--dy" as string]:`${toward.y/len*14}px`} : undefined}>
-                <ellipse className="token-base" cy={11} rx={21} ry={9}/>
-                <circle className="token-ring" r={21}/>
-                <circle className="token-hp" r={21} strokeDasharray={`${pct*132} 132`} transform="rotate(-90)"/>
-                <circle className="token-body" r={17}/>
-                <text y={4}>{labels.get(unit.id)}</text>
+                <ellipse className="token-shadow" cy={4} rx={24} ry={9}/>
+                <ellipse className="token-base" cy={2} rx={20} ry={8}/>
+                <path className="token-post" d="M-4,2 L-4,-14 H4 V2 Z"/>
+                <g transform="translate(0 -17)">
+                  <circle className="token-ring" r={19}/>
+                  <circle className="token-hp" r={19} strokeDasharray={`${pct*119.4} 119.4`} transform="rotate(-90)"/>
+                  <circle className="token-body" r={15}/>
+                  <circle className="token-shine" r={14} fill="url(#token-metal)"/>
+                  <text y={4}>{labels.get(unit.id)}</text>
+                </g>
                 {unit.altitude>0&&<text className="combat-alt" y={-25}>↑{unit.altitude}</text>}
               </g>
               <title>{unit.name} · {unit.hp}/{unit.max_hp} HP{unit.altitude ?` · 高度 ${unit.altitude} 尺`:""}</title>
@@ -679,6 +683,19 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn}:{
         {state.can_act && !decision && <ActionBar actions={state.actions} selected={actionId} disabled={submitting} onPick={a=>reset(a)} slots={state.spell_slots}/>}
       </div>
       <div className="combat-controls">
+        <section className="combat-initiative">
+          <h3>先攻顺序</h3>
+    <ol className="combat-order" aria-label="先攻顺序">
+      {state.order.map(id=>units.get(id)).filter((u):u is Unit=>!!u).map(unit=>
+       <li key={unit.id} className={`${unit.side==="party"?"party":"enemy"} ${unit.id===state.current_id?"current":""} ${unit.dead||unit.banished?"removed":""} ${targets.includes(unit.id)?"selected":""}`}
+         onClick={()=>selectUnit(unit)}>
+        <b>{unit.initiative}</b>
+        {(unit.human || unit.companion_id) && <Portrait name={unit.name} companionId={unit.companion_id} human={unit.human} size="sm" circle />}
+        <span>{unit.name}<small>{unit.banished?"离场":unit.dead?"死亡":unit.hp===0?(unit.stable?"已稳定":"濒死"):`${unit.hp}/${unit.max_hp}`}{companionName(unit.companion_id) && ` · 由 ${companionName(unit.companion_id)} 饰演`}</small></span>
+        <i className="order-hp"><i style={{width:`${unit.max_hp?Math.max(0,Math.min(100,unit.hp/unit.max_hp*100)):0}%`}}/></i>
+       </li>)}
+    </ol>
+        </section>
         <div className="combat-unit-summary">
           <div><h3>{actor?.name}</h3><small>{actor?.hp}/{actor?.max_hp} HP{actor?.temp_hp ?` · 临时 ${actor.temp_hp}`:""}</small></div>
           <span className="summary-hp"><i style={{width:`${actor?.max_hp?Math.max(0,Math.min(100,actor.hp/actor.max_hp*100)):0}%`}}/></span>
