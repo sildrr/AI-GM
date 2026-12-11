@@ -497,7 +497,7 @@ test("DM opening is rendered in main feed and background stays available after s
     ).disabled,
   ).toBe(false);
   await openStoryMenu("队伍与主持");
-  expect(container.querySelector(".host-controls")?.textContent).toContain("推进剧情");
+  expect(container.querySelector(".host-controls")?.textContent).toContain("剧情会自动推进");
   expect(scrolls).toHaveBeenCalledWith(
     expect.objectContaining({ behavior: "auto" }),
   );

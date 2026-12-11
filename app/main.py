@@ -86,6 +86,10 @@ class ActionInput(Input):
     interrupt: bool = False
 
 
+class PortraitInput(Input):
+    style: Literal["default", "male", "female"]
+
+
 class StoryFocusInput(Input):
     scene_round: int = Field(ge=1)
     actor_ids: list[str] = Field(max_length=8)
@@ -223,6 +227,9 @@ def create_app(data_dir=None, battle_lab=None):
             if ((room.get("combat") or {}).get("map") or rule_pending(room)
                     or any(check.get("automatic") for check in room.get("pending_checks", []))):
                 engine.battles.kick(room["id"])
+        for saved in store.all("rooms"):
+            if ready_for_auto_turn(saved):
+                advance_story_if_ready(saved["id"])
         yield
         await engine.close()
 
@@ -360,6 +367,36 @@ def create_app(data_dir=None, battle_lab=None):
         room["run_id"] = uid()
         room["activity"] = "正在召集队伍"
         return room["run_id"]
+
+    def ready_for_auto_turn(room):
+        if (
+            lab or room["busy"] or room["paused"] or room.get("error")
+            or room.get("dm_checkpoint") or room.get("coc_checkpoint") or room.get("coc_result")
+            or room.get("coc_pending") or engine.needs_aftermath(room)
+            or session_flow.scene_check_results(room) or scene_settlement.settled_scene(room)
+            or not any(e["kind"] == "narration" for e in room["events"])
+        ):
+            return False
+        expected, waiting = story_focus.response_state(room)
+        return bool(expected) and not waiting
+
+    def reserve_auto_turn(room):
+        if ready_for_auto_turn(room):
+            try:
+                return schedule(room)
+            except HTTPException as exc:
+                if exc.status_code != 409:
+                    raise
+        return None
+
+    def advance_story_if_ready(rid):
+        with store.edit(rid) as room:
+            run = reserve_auto_turn(room)
+        if run:
+            engine.launch(rid, run)
+
+    if not lab:
+        engine.advance_story_if_ready = advance_story_if_ready
 
     def new_room(data, member):
         ensure_profile(data.dm_profile)
@@ -865,8 +902,11 @@ def create_app(data_dir=None, battle_lab=None):
                 ),
                 c["name"],
             )
+            run = reserve_auto_turn(room)
         engine.battles.interrupt_for(rid, cid)
         engine.battles.kick(rid)
+        if run:
+            engine.launch(rid, run)
         return {"ok": True}
 
     @app.post("/api/rooms/{rid}/invites/{cid}")
@@ -909,6 +949,18 @@ def create_app(data_dir=None, battle_lab=None):
         engine.battles.interrupt_for(target["id"], c["id"])
         engine.battles.kick(target["id"])
         return {"room_id": target["id"]}
+
+    @app.put("/api/rooms/{rid}/characters/{cid}/portrait")
+    async def set_portrait(rid: str, cid: str, data: PortraitInput, member=Depends(actor)):
+        room_for(rid, member)
+        with store.edit(rid) as room:
+            c = find_char(room, cid)
+            own(c, room, member)
+            if data.style == "default":
+                c.pop("portrait_style", None)
+            else:
+                c["portrait_style"] = data.style
+        return {"ok": True}
 
     @app.post("/api/rooms/{rid}/actions")
     async def action(rid: str, data: ActionInput, member=Depends(actor)):
@@ -973,7 +1025,10 @@ def create_app(data_dir=None, battle_lab=None):
                 control_version=c["control_version"],
                 **({"interrupt": True} if off_focus else {}),
             )
-        return {"ok": True}
+            run = reserve_auto_turn(room)
+        if run:
+            engine.launch(rid, run)
+        return {"ok": True, "advanced": bool(run)}
 
     @app.put("/api/rooms/{rid}/story-focus")
     async def update_story_focus(rid: str, data: StoryFocusInput, member=Depends(actor)):
@@ -995,6 +1050,9 @@ def create_app(data_dir=None, battle_lab=None):
             except ValueError as exc:
                 raise HTTPException(400, str(exc)) from exc
             story_focus.set_current(room, data.actor_ids)
+            run = reserve_auto_turn(room)
+        if run:
+            engine.launch(rid, run)
         return {"ok": True}
 
     @app.post("/api/rooms/{rid}/turn")
@@ -1095,6 +1153,8 @@ def create_app(data_dir=None, battle_lab=None):
         if room["paused"]:
             engine.interrupt_model_retries(rid)
             engine.battles.interrupt(rid)
+        else:
+            advance_story_if_ready(rid)
         engine.battles.kick(rid)
         return {"ok": True}
 

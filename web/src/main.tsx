@@ -96,6 +96,7 @@ function modelRetryLabel(status: ModelRetryStatus) {
   return status.status === "testing" ? "正在测试" : "正在重试连接";
 }
 type Character = {
+  portrait_style?: "male" | "female";
   id: string;
   name: string;
   role: string;
@@ -153,6 +154,8 @@ type Room = {
   pending_checks?: PendingCheck[];
   pending_level_ups?: string[];
   story_focus_actor_ids?: string[];
+  story_expected_actor_ids?: string[];
+  story_waiting_actor_ids?: string[];
   adventure?: { collection_id: string; title: string; edition: string };
   ruleset?: string;
   coc_current?: string;
@@ -569,7 +572,7 @@ export function App() {
     if (!room || room.coc_pending || (room.coc_current && selected !== room.coc_current) || !text.trim() || !selected || room.combat?.active || room.phase === "battle" || room.table_rest?.vote || room.story_power || room.phase === "aftermath" || (room.pending_trade?.status === "open" || !!room.pending_level_ups?.length)) return;
     const c = room.characters.find((c) => c.id === selected)!;
     await act(async () => {
-      await api(apiRoot + "/actions", {
+      const result = await api(apiRoot + "/actions", {
         character_id: c.id,
         text,
         version: c.control_version,
@@ -578,7 +581,7 @@ export function App() {
         interrupt,
       });
       setText("");
-      setNotice(interrupt ? "插话已提交。" : "行动已提交。");
+      setNotice(result.advanced ? "行动已收齐，正在自动推进。" : interrupt ? "插话已提交。" : "行动已提交。");
     });
   }
   async function forkScene(eventSeq: number, request_id: string) {
@@ -721,11 +724,15 @@ export function App() {
   const focused = room?.characters.filter((c) => focusIds.includes(c.id)) ?? [];
   const focusNames = focused.map((c) => c.name).join("、");
   const offFocus = focused.length > 0 && !focusIds.includes(selected);
-  const expectedHumans = focused.length ? humans.filter((c) => focusIds.includes(c.id)) : humans;
+  const expectedHumans = room?.story_expected_actor_ids
+    ? humans.filter(c => room.story_expected_actor_ids?.includes(c.id))
+    : focused.length ? humans.filter(c => focusIds.includes(c.id)) : humans;
   const powerResponded = new Set(room?.events
     .filter((e) => e.kind === "narration" && e.operation === "story_power" && e.round === room.round)
     .map((e) => e.character_id));
-  const responded = (c: Character) => acted.has(c.id) || (focused.length > 0 && powerResponded.has(c.id));
+  const responded = (c: Character) => room?.story_waiting_actor_ids
+    ? !room.story_waiting_actor_ids.includes(c.id)
+    : acted.has(c.id) || (focused.length > 0 && powerResponded.has(c.id));
   const waitingForFocus = focused.length > 0 && expectedHumans.some((c) => !responded(c));
   const isCoc = room?.ruleset === "coc7";
   const isDnd = room ? room.ruleset !== "coc7" && room.ruleset !== "freeform" : ruleset === "dnd2024";
@@ -1028,7 +1035,11 @@ export function App() {
                         </span>
                       )}
                     </div>
-                    <button
+                    {hasNarration && (room.busy || expectedHumans.some(c=>!responded(c))) && !room.error && room.phase !== "aftermath" && !room.coc_review ? (
+                      <p className="story-auto-progress" role="status">
+                        {room.busy ? "正在自动推进剧情…" : "待回应角色行动提交后，剧情会自动推进。"}
+                      </p>
+                    ) : <button
                       className="primary full"
                       disabled={
                         pending ||
@@ -1054,7 +1065,7 @@ export function App() {
                         ? `等待 ${expectedHumans.filter((c) => !responded(c)).map((c) => c.name).join("、")} 行动` : hasNarration
                           ? "推进剧情"
                           : "生成开场"}
-                    </button>
+                    </button>}
                     {isDnd && hasNarration && room.phase === "story" && <StoryFocusControl
                       key={`${room.id}:${room.round}:${focusIds.join(",")}`}
                       characters={room.characters.filter((c) => c.hp > 0)}
@@ -1773,6 +1784,18 @@ export function App() {
                     <strong>{live.ac}</strong>
                   </div>}
                 </div>
+                {room && isDnd && !!live.dnd?.class_id && live.can_control && <label className="story-portrait-picker">
+                  通用立绘
+                  <select aria-label="通用立绘" value={live.portrait_style ?? "default"} disabled={pending}
+                    onChange={e=>{
+                      const style=e.currentTarget.value;
+                      void act(()=>api(apiRoot + "/characters/" + live.id + "/portrait",{style},"PUT"));
+                    }}>
+                    <option value="default">默认通用款</option>
+                    <option value="male">男性款</option>
+                    <option value="female">女性款</option>
+                  </select>
+                </label>}
                 {room && isCoc && <CocInvestigator key={live.id} actor={room.characters.find(c => c.id === live.id) || live} catalog={room.coc_catalog} disabled={pending || room.busy || room.paused} send={cocSend} />}
                 {room && isDnd && (
                   live.dnd && (!live.dnd.configured || live.dnd.creation_training) ? <CharacterCreation

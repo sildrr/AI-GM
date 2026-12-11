@@ -13,11 +13,15 @@ type StoryEvent = {
 type StoryRoom = {
   id:string; name:string; round:number; premise:string; is_host:boolean; dm_profile:string;
   story_location?:Location; story_preview?:boolean; ruleset?:string;
-  characters:{id:string; name:string; dnd?:{class_id?:string}}[];
+  characters:{id:string; name:string; portrait_style?:"male"|"female"; dnd?:{class_id?:string}}[];
 };
 type ImageStatus = {status:"missing"|"generating"|"ready"|"failed"|"fallback"; url?:string};
 
 const classPortraits = import.meta.glob<string>("./assets/story/companions/*.webp", {
+  eager: true, query: "?url", import: "default",
+});
+
+const playerPortraits = import.meta.glob<string>("./assets/story/players/*.webp", {
   eager: true, query: "?url", import: "default",
 });
 
@@ -76,10 +80,13 @@ export function StoryStage({room,events,onHistory,renderText}:{
   const character=actor && room.characters.find(row=>row.id===actor.character_id);
   const companionId=actor?.controller==="ai" && companionName(actor.companion_id) ? actor.companion_id : undefined;
   const classId=character?.dnd?.class_id;
+  const playerStyle=character?.portrait_style ?? "male";
+  const playerPortrait=actor?.controller==="human" && classId && (!room.story_preview || character?.portrait_style)
+    ? playerPortraits[`./assets/story/players/${classId}-${playerStyle}.webp`] : undefined;
   const choices=companionId ? [
     classPortraits[`./assets/story/companions/${companionId}-${classId}.webp`],
     `/story-portraits/${encodeURIComponent(companionId)}.webp`,
-  ] : room.story_preview && actor ? [ranger] : [];
+  ] : [playerPortrait, room.story_preview && actor ? ranger : undefined];
   const portrait=choices.find(url=>url && !brokenPortraits.has(url));
   const speaker=actor?.actor ?? (event?.kind==="coc_clue" ? "KP 私有线索" : room.ruleset==="coc7" ? "KP 旁白" : "DM 旁白");
   function browse(next:number) {

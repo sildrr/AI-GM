@@ -1017,6 +1017,9 @@ async def run(engine, rid, run_id):
             live.pop("story_power", None)
             if not job.get("ai_turn"):
                 live.update(busy=False, run_id=None, activity="", error="")
+        advance = getattr(engine, "advance_story_if_ready", None)
+        if advance and not job.get("ai_turn"):
+            advance(rid)
         return True
     except asyncio.CancelledError:
         raise

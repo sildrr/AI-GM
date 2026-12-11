@@ -50,3 +50,25 @@ test("covers all twelve classes for each configured companion family",()=>{
     }
   }
 });
+
+test("a human character gets a default class portrait and can switch to the other style",async()=>{
+  (globalThis as typeof globalThis & {IS_REACT_ACT_ENVIRONMENT:boolean}).IS_REACT_ACT_ENVIRONMENT=true;
+  const area=document.createElement("div");
+  document.body.append(area);
+  const root=createRoot(area);
+  const hero={id:"hero",name:"sildr",dnd:{class_id:"ranger"},portrait_style:undefined as "female"|undefined};
+  const room={id:"room",name:"无冬城",round:1,premise:"故事背景",is_host:true,dm_profile:"demo",characters:[hero]};
+  const event={seq:1,kind:"action",text:"我走向城门。",actor:"sildr",character_id:"hero",controller:"human"};
+  const render=()=>act(async()=>root.render(<StoryStage room={room} events={[event]} onHistory={()=>{}} renderText={text=>text}/>));
+  const portrait=()=>area.querySelector(".narrative-figure > img")?.getAttribute("src");
+  try {
+    await render();
+    expect(portrait()).toContain("ranger-male.webp");
+    hero.portrait_style="female";
+    await render();
+    expect(portrait()).toContain("ranger-female.webp");
+  } finally {
+    await act(async()=>root.unmount());
+    area.remove();
+  }
+});

@@ -219,6 +219,7 @@ def public_room(room, member):
     result["world_clock"] = world_clock.view(room)
     result.pop("story_focus", None)
     result["story_focus_actor_ids"] = story_focus.current(room)
+    result["story_expected_actor_ids"], result["story_waiting_actor_ids"] = story_focus.response_state(room)
     result["is_host"] = host
     result["member_id"] = member
     if room.get("ruleset") == "coc7":

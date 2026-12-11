@@ -45,3 +45,33 @@ def pending_humans(room):
     }
     return [c["name"] for c in room["characters"]
             if c["id"] in focused - submitted and c["mode"] == "human"]
+
+
+def response_state(room):
+    """Return the human participants and their outstanding responses this exchange."""
+    if room.get("ruleset") == "coc7":
+        from . import coc7
+
+        current_actor = coc7.current(room)
+        eligible = {
+            c["id"] for c in room["characters"]
+            if (current_actor is None or c["id"] == current_actor) and coc7.usable(c)
+        }
+    else:
+        eligible = active_ids(room)
+    focused = set(current(room))
+    if focused:
+        eligible &= focused
+    expected = [
+        c["id"] for c in room["characters"]
+        if c["id"] in eligible and c["mode"] == "human" and c.get("owner")
+    ]
+    submitted = {
+        event.get("character_id") for event in room["events"]
+        if event.get("round") == room["round"]
+        and (
+            event["kind"] == "action" and event.get("controller") in (None, "human")
+            or focused and event["kind"] == "narration" and event.get("operation") == "story_power"
+        )
+    }
+    return expected, [identifier for identifier in expected if identifier not in submitted]

@@ -95,3 +95,5 @@
 .story-workspace .story-preparation > .rule-form { margin:0; }
 .story-workspace .story-opening { min-height:0; flex-direction:row; }
 .story-workspace.coc-theme .story-opening { border-color:#625476; background:#272135; }
+.story-portrait-picker { display:grid; gap:6px; margin:12px 0; max-width:260px; }
+.story-auto-progress { color:#ddbc99; font-size:13px; padding:4px 0; }
