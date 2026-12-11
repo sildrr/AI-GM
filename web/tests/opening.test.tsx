@@ -115,11 +115,16 @@ async function update() {
   await act(async () => stream.onmessage());
 }
 
+async function openStoryMenu(label:string) {
+  const button=[...container.querySelectorAll<HTMLButtonElement>(".story-top-button")].find(row=>row.textContent===label)!;
+  await act(async()=>button.click());
+}
+
 test("DM narration renders paired bold markers without interpreting HTML", async () => {
   const text = "**凡达林｜石丘旅馆**\n\n桌上放着**旧地图**。<img src=x>，还有 **未闭合";
   snapshot.events.push(event(2, "narration", text));
   await render();
-  const body = container.querySelector("#event-2 .event-text")!;
+  const body = container.querySelector(".narrative-copy")!;
   expect([...body.querySelectorAll("strong")].map(node => node.textContent)).toEqual(["凡达林｜石丘旅馆", "旧地图"]);
   expect(body.textContent).toBe("凡达林｜石丘旅馆\n\n桌上放着旧地图。<img src=x>，还有 **未闭合");
   expect(body.querySelector("img")).toBeNull();
@@ -176,6 +181,7 @@ test("CoC shows SAN beneath HP in the party and keeps another investigator's pri
   snapshot.characters.push({...snapshot.characters[0], id:"other", name:"邵", owner:"other",
     can_control:false, coc:{configured:true}});
   await render();
+  await openStoryMenu("队伍与主持");
   const [own, other] = [...container.querySelectorAll(".character-card")];
   const sanity = own.querySelector(".san-row")!;
   expect(sanity.previousElementSibling?.classList.contains("hp-row")).toBe(true);
@@ -196,6 +202,7 @@ test("CoC Keeper panel sends a private clue to the selected investigator", async
     return previous(url, options);
   });
   await render();
+  await openStoryMenu("队伍与主持");
   await act(async () => {
     [...container.querySelectorAll("button")].find(b => b.textContent?.trim() === "主持操作")!.click();
   });
@@ -238,6 +245,7 @@ test("a CoC host can look up the bound module and open the cited PDF page", asyn
   const click = (label: string) => act(async () => {
     [...container.querySelectorAll("button")].find(b => b.textContent?.trim() === label)!.click();
   });
+  await openStoryMenu("队伍与主持");
   await act(async () => {
     [...container.querySelectorAll(".tool-button")].find(b => b.querySelector("strong")?.textContent === "模组资料")!
       .dispatchEvent(new MouseEvent("click", {bubbles:true}));
@@ -291,7 +299,7 @@ test("choosing a CoC occupation loads editable skill values and preserves the in
   expect(submissions).toEqual([expect.objectContaining({occupation:"医生", skills:{medicine:65}, persona:"记得每位患者的名字。"})]);
 });
 
-test("the lucky decision is reachable from both mobile tabs and submits the selected choice", async () => {
+test("the lucky decision stays on the narrative page and submits the selected choice", async () => {
   snapshot.events.push(event(2, "narration", intro), {
     ...event(3, "check_request", "DM 请求运动检定"), check_id: "check-1",
   });
@@ -314,9 +322,7 @@ test("the lucky decision is reachable from both mobile tabs and submits the sele
   const card = container.querySelector(".main-shell > .story-rule-decision")!;
   const choices = [...card.querySelectorAll("button")];
   expect(choices.map(b => b.textContent)).toEqual(["使用幸运", "不使用"]);
-  expect(container.querySelector("#event-3")?.textContent).toContain("请在上方完成规则选择");
-  await act(async () => container.querySelector<HTMLButtonElement>(".mobile-tabs button:last-child")!.click());
-  expect(container.querySelector(".game-grid.mobile-party")?.contains(card)).toBe(false);
+  expect(container.querySelector('[aria-label="叙事场景"]')).not.toBeNull();
   await act(async () => choices[1].click());
   expect(decisions).toEqual(["decline"]);
   expect(container.querySelector(".story-rule-decision")).toBeNull();
@@ -358,11 +364,10 @@ test("opens the tabletop side conversation and returns to the same adventure", a
   // Chat shares the story panel: no separate dialog, and the action composer is swapped out.
   expect(container.querySelector('[role="dialog"]')).toBeNull();
   expect(container.querySelector('[aria-label="桌外聊天记录"]')).not.toBeNull();
-  expect(container.querySelector<HTMLElement>(".story-feed")!.closest(".feed-wrap")!.hidden).toBe(true);
+  expect(container.querySelector(".narrative-stage")).toBeNull();
   await act(async () => container.querySelector<HTMLButtonElement>('.channel-tabs [role="tab"]')!.click());
   expect(container.querySelector('[aria-label="桌外聊天记录"]')).toBeNull();
-  expect(container.querySelector<HTMLElement>(".story-feed")!.closest(".feed-wrap")!.hidden).toBe(false);
-  expect(container.querySelector(".story-feed")?.textContent).toContain(intro);
+  expect(container.querySelector(".narrative-copy")?.textContent).toContain(intro);
   expect(container.querySelector('textarea[aria-label="角色行动"]')).not.toBeNull();
 });
 
@@ -402,6 +407,7 @@ test("story distinguishes the AI performer from the character and the human take
       controller: "human"},
   );
   await render();
+  await openStoryMenu("队伍与主持");
   const card = [...container.querySelectorAll(".character-card")].find(row => row.textContent?.includes("林汐"))!;
   expect(card.querySelector('img[alt="DeepSeek 头像"]')).not.toBeNull();
   Object.assign(snapshot.characters[1], {mode:"human", owner:"guest", owner_name:"青禾"});
@@ -409,6 +415,7 @@ test("story distinguishes the AI performer from the character and the human take
   await update();
   expect(card.querySelector('img[alt="DeepSeek 头像"]')).toBeNull();
   expect(card.querySelector('[aria-label="真人玩家头像"]')).not.toBeNull();
+  await openStoryMenu("记录");
   const ai = container.querySelector("#event-3")!;
   expect(ai.querySelector("strong")?.textContent).toBe("林汐");
   expect(ai.textContent).toContain("由 DeepSeek 饰演");
@@ -419,12 +426,8 @@ test("story distinguishes the AI performer from the character and the human take
 
 test("initial scene shows background and waits for DM opening before enabling actions", async () => {
   await render();
-  expect(container.querySelector(".story-feed")?.textContent).toContain(
-    "公开背景",
-  );
-  expect(
-    container.querySelector(".campaign-background")?.hasAttribute("open"),
-  ).toBe(true);
+  expect(container.querySelector(".narrative-copy")?.textContent).toContain("公开背景");
+  expect(container.querySelector(".feed-empty")?.textContent).toContain("生成开场");
   expect(
     (
       container.querySelector(
@@ -432,9 +435,6 @@ test("initial scene shows background and waits for DM opening before enabling ac
       ) as HTMLTextAreaElement
     ).disabled,
   ).toBe(true);
-  expect(container.querySelector(".host-controls")?.textContent).toContain(
-    "生成开场",
-  );
 });
 
 test("DM opening is rendered in main feed and background stays available after starting", async () => {
@@ -443,8 +443,9 @@ test("DM opening is rendered in main feed and background stays available after s
   snapshot.round = 2;
   await update();
   expect(
-    container.querySelector(".story-feed .dm-event")?.textContent,
+    container.querySelector(".narrative-copy")?.textContent,
   ).toContain(intro);
+  await openStoryMenu("记录");
   expect(
     container.querySelector(".campaign-background")?.textContent,
   ).toContain(snapshot.premise);
@@ -458,9 +459,8 @@ test("DM opening is rendered in main feed and background stays available after s
       ) as HTMLTextAreaElement
     ).disabled,
   ).toBe(false);
-  expect(container.querySelector(".host-controls")?.textContent).toContain(
-    "推进剧情",
-  );
+  await openStoryMenu("队伍与主持");
+  expect(container.querySelector(".host-controls")?.textContent).toContain("推进剧情");
   expect(scrolls).toHaveBeenCalledWith(
     expect.objectContaining({ behavior: "auto" }),
   );
@@ -470,6 +470,7 @@ test("reading earlier text is not interrupted; new narration gets a visible jump
   snapshot.events.push(event(2, "narration", intro));
   snapshot.round = 2;
   await render();
+  await openStoryMenu("记录");
   const feed = container.querySelector(".story-feed") as HTMLElement;
   Object.defineProperty(feed, "scrollHeight", { value: 1600 });
   Object.defineProperty(feed, "clientHeight", { value: 290 });
@@ -479,7 +480,7 @@ test("reading earlier text is not interrupted; new narration gets a visible jump
   await update();
   expect(scrolls).not.toHaveBeenCalled();
   const jump = Array.from(container.querySelectorAll("button")).find((b) =>
-    b.textContent?.includes("有新剧情"),
+    b.textContent?.includes("回到最新"),
   )!;
   expect(jump).toBeDefined();
   await act(async () => jump.click());
@@ -501,6 +502,7 @@ test("exploration rulings stay in the original record without interrupting the s
   snapshot.events.push(event(4, "rules", "游侠恢复 2 点生命值。"));
   snapshot.events.push(event(5, "narration", "你们看见两匹倒在路上的马。"));
   await update();
+  await openStoryMenu("记录");
   expect(container.querySelector(".story-feed #event-4")?.textContent).toContain("游侠恢复");
   expect(container.querySelector(".story-feed #event-5")?.textContent).toContain("两匹");
 
@@ -523,7 +525,7 @@ test("busy status changes do not scroll the narration away", async () => {
   snapshot.busy = true;
   snapshot.activity = "米拉正在思考";
   await update();
-  expect(container.querySelector(".thinking")?.textContent).toContain(
+  expect(container.querySelector(".story-stage-status")?.textContent).toContain(
     "米拉正在思考",
   );
   expect(scrolls).not.toHaveBeenCalled();
@@ -550,6 +552,7 @@ test("a pending DM check is rolled from its own feed entry", async () => {
     { ...event(4, "check_request", "DM 请求艾林进行威吓检定。"), check_id: "check-1" },
   );
   await update();
+  await openStoryMenu("记录");
   const check = container.querySelector(".story-feed #event-4")!;
   const confirm = check.querySelector<HTMLButtonElement>("button.primary")!;
   expect(confirm.textContent).toBe("确认掷骰");
@@ -581,6 +584,7 @@ test.each([
     return original(url, options);
   });
   await render();
+  await openStoryMenu("战役");
   const entry = [...container.querySelectorAll<HTMLButtonElement>("button")].find(b => b.textContent?.includes("模型与连接"))!;
   await act(async () => entry.click());
   const change = async (label: string, value: string) => {
@@ -646,6 +650,6 @@ test.each(["legacy", "combat-v2.1"])("main app opens the %s map and returns to s
   expect(container.querySelector('.tactical-modal')).toBeNull();
   snapshot.busy=false;snapshot.combat.story_status='done';snapshot.events.push(event(3,'narration','战斗结束，山路重新安静下来。'));snapshot.revision++;
   await update();
-  expect(container.querySelector('.story-feed')?.textContent).toContain('战斗结束，山路重新安静下来。');
+  expect(container.querySelector('.narrative-copy')?.textContent).toContain('战斗结束，山路重新安静下来。');
   expect(container.querySelector('.tactical-modal')).toBeNull();
 });

@@ -184,6 +184,7 @@ test("login restores campaign and exposes only the bound character in the compos
   expect(container.querySelector(".account-menu")?.textContent).toContain(
     "米拉玩家",
   );
+  await act(async () => [...container.querySelectorAll<HTMLButtonElement>(".story-top-button")].find(button => button.textContent === "队伍")!.click());
   const cards = container.querySelectorAll(".character-card");
   expect(cards[0].textContent).not.toContain("交给 AI");
   expect(cards[1].textContent).toContain("你的固定角色");
@@ -232,7 +233,7 @@ test("old browser identity is offered registration with explicit migration notic
 test("regular accounts can open the new-campaign form without server-admin rights", async () => {
   logged = true;
   await render();
-  const home = container.querySelector(".brand") as HTMLButtonElement;
+  const home = container.querySelector(".breadcrumb button") as HTMLButtonElement;
   await act(async () => home.click());
   const create = [...container.querySelectorAll("button")].find((b) =>
     b.textContent?.includes("新建战役"),

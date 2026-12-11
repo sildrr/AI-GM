@@ -31,6 +31,8 @@ def emit(room, kind, text, actor="系统", audience="public", **extra):
         at=now(),
         **extra,
     )
+    if kind in {"narration", "action", "coc_clue"} and room.get("story_location"):
+        event["story_location"] = dict(room["story_location"])
     room["events"].append(event)
     return event
 

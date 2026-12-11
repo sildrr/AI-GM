@@ -180,7 +180,7 @@ def character(name, role, owner, profile, mode, persona="", hp=12, ac=13):
 
 def create_app(data_dir=None, battle_lab=None):
     lab = os.environ.get("GM_BATTLE_LAB") == "1" if battle_lab is None else battle_lab
-    cookie_name = "gm_battle_session" if lab else "gm_session"
+    cookie_name = os.environ.get("GM_WEB_SESSION_COOKIE") or ("gm_battle_session" if lab else "gm_session")
     store = Store(
         Path(data_dir or os.environ.get("GM_WEB_DATA", ROOT / ".runtime"))
         / "game.sqlite3"
@@ -295,6 +295,9 @@ def create_app(data_dir=None, battle_lab=None):
         if member not in room["members"] or (host and room["host"] != member):
             raise HTTPException(403, "没有此战役的操作权限。")
         return room
+
+    from . import scene_art
+    app.include_router(scene_art.router(store, actor, room_for))
 
     def ensure_profile(key):
         if not store.get("profiles", key):
@@ -1265,6 +1268,9 @@ def create_app(data_dir=None, battle_lab=None):
         app.include_router(combat_v2_router(store, actor, room_for, engine))
     dist = ROOT / ("web/battle-dist" if lab else "web/dist")
     if dist.exists():
+        portraits = ROOT / "assets/ai-girls/portraits"
+        if portraits.is_dir():
+            app.mount("/story-portraits", StaticFiles(directory=portraits), name="story-portraits")
         app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
 
         @app.get("/")

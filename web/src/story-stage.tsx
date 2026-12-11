@@ -1,0 +1,106 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { BookOpen, ChevronLeft, ChevronRight, Feather } from "lucide-react";
+import { companionName, Portrait } from "./ui";
+import inn from "./assets/story/raven-inn.webp";
+import ranger from "./assets/story/ranger.webp";
+import "./story-stage.css";
+
+type Location = {location?:string; plane?:string};
+type StoryEvent = {
+  seq:number; kind:string; text:string; actor:string; character_id?:string;
+  controller?:string; companion_id?:string; story_location?:Location; round?:number;
+};
+type StoryRoom = {
+  id:string; name:string; round:number; premise:string; is_host:boolean; dm_profile:string;
+  story_location?:Location; story_preview?:boolean; ruleset?:string;
+  characters:{id:string; name:string; dnd?:{class_id?:string}}[];
+};
+type ImageStatus = {status:"missing"|"generating"|"ready"|"failed"|"fallback"; url?:string};
+
+const locationKey = (location?:Location) => JSON.stringify([location?.location ?? "",location?.plane ?? ""]);
+
+export function StoryStage({room,events,onHistory,renderText}:{
+  room:StoryRoom; events:StoryEvent[]; onHistory:()=>void; renderText:(text:string)=>ReactNode;
+}) {
+  const sceneKey = locationKey(room.story_location);
+  const entries = events.filter(event=>["narration","action","coc_clue"].includes(event.kind));
+  let boundary=-1;
+  for(let i=entries.length-1;i>=0;i--) {
+    const place=entries[i].story_location;
+    if(place && locationKey(place)!==sceneKey) {boundary=i;break;}
+  }
+  const lines = boundary>=0 ? entries.slice(boundary+1) : entries;
+  const [reading,setReading] = useState<{scene:string;seq:number}>();
+  const [art,setArt] = useState<{scene:string;data:ImageStatus}>();
+  const [brokenBackground,setBrokenBackground] = useState("");
+  const [brokenPortrait,setBrokenPortrait] = useState("");
+  const shown = reading?.scene===sceneKey ? lines.findIndex(line=>line.seq===reading.seq) : -1;
+  const index = shown>=0 ? shown : lines.length-1;
+  const event = lines[index];
+  const location = room.story_location?.location || room.name;
+  const initialized = entries.some(line=>line.kind==="narration");
+
+  useEffect(()=>{
+    if (room.story_preview || room.dm_profile==="demo" || !initialized) return;
+    const controller = new AbortController();
+    const endpoint = `/api/rooms/${room.id}/scene-art`;
+    let timer:ReturnType<typeof setTimeout>;
+    async function poll() {
+      try {
+        const status = await fetch(endpoint,{signal:controller.signal});
+        if (!status.ok) return;
+        let data:ImageStatus=await status.json();
+        if(data.status==="missing" && room.is_host) {
+          const response=await fetch(endpoint,{method:"POST",signal:controller.signal});
+          if (!response.ok) return;
+          data=await response.json();
+        }
+        if(controller.signal.aborted) return;
+        setArt({scene:sceneKey,data});
+        if(data.status==="generating" || (data.status==="missing" && !room.is_host)) timer=setTimeout(poll,4000);
+      } catch {
+        if(!controller.signal.aborted) setArt({scene:sceneKey,data:{status:"failed"}});
+      }
+    }
+    void poll();
+    return ()=>{controller.abort();clearTimeout(timer);};
+  },[room.id,room.dm_profile,room.story_preview,room.is_host,initialized,sceneKey]);
+
+  const artState=art?.scene===sceneKey ? art.data : undefined;
+  const image=room.story_preview ? inn : artState?.url;
+  const actor=event?.kind==="action" ? event : undefined;
+  const character=actor && room.characters.find(row=>row.id===actor.character_id);
+  const companion=actor?.controller==="ai" && companionName(actor.companion_id);
+  const portrait=companion ? `/story-portraits/${encodeURIComponent(actor!.companion_id!)}.webp` : room.story_preview && actor ? ranger : "";
+  const speaker=actor?.actor ?? (event?.kind==="coc_clue" ? "KP 私有线索" : room.ruleset==="coc7" ? "KP 旁白" : "DM 旁白");
+  function browse(next:number) {
+    setReading(next===lines.length-1 ? undefined : {scene:sceneKey,seq:lines[next].seq});
+  }
+
+  return <section className="narrative-stage" aria-label="叙事场景">
+    {image && brokenBackground!==image && <img className="narrative-background" src={image} alt="" onError={()=>setBrokenBackground(image)}/>}
+    <div className="narrative-light" aria-hidden="true"/>
+    <header className="narrative-stage-heading">
+      <span className="narrative-location"><Feather size={15}/>{location}</span>
+      {artState?.status==="generating" && <span className="narrative-art-status" role="status">绘制场景中…</span>}
+      {artState?.status==="failed" && <span className="narrative-art-status" role="status">背景暂不可用</span>}
+    </header>
+    {actor && <div className="narrative-figure" aria-hidden="true">
+      {portrait && brokenPortrait!==portrait ? <img src={portrait} alt="" onError={()=>setBrokenPortrait(portrait)}/>
+        : <Portrait name={actor.actor} classId={character?.dnd?.class_id} size="lg" />}
+    </div>}
+    <div className="narrative-dialogue">
+      <strong className="narrative-speaker">{event ? speaker : "战役背景"}</strong>
+      <div key={event?.seq} className="narrative-copy" aria-live="polite">
+        {renderText(event?.text || room.premise)}
+      </div>
+      <nav className="narrative-controls" aria-label="阅读进度">
+        <button type="button" title="冒险记录" aria-label="查看冒险记录" onClick={onHistory}><BookOpen size={16}/></button>
+        <span/>
+        <button type="button" disabled={index<=0} aria-label="上一段" onClick={()=>browse(index-1)}><ChevronLeft size={18}/></button>
+        <button type="button" disabled={index<0||index>=lines.length-1} aria-label="下一段" onClick={()=>browse(index+1)}><ChevronRight size={18}/></button>
+        {shown>=0 && <button type="button" onClick={()=>setReading(undefined)}>回到最新</button>}
+      </nav>
+    </div>
+  </section>;
+}

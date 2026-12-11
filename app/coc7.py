@@ -114,7 +114,12 @@ class Time(Contract):
     reason: str = Field(min_length=1, max_length=600)
 
 
-KeeperCommand = TypeAdapter(Annotated[Check | San | Clue | Madness | Start | Oppose | Harm | End | Time, Field(discriminator="op")])
+class Scene(Contract):
+    op: Literal["set_scene"]
+    location: str = Field(min_length=1, max_length=120)
+
+
+KeeperCommand = TypeAdapter(Annotated[Check | San | Clue | Madness | Start | Oppose | Harm | End | Time | Scene, Field(discriminator="op")])
 TOOL = models.tool(
     "coc_resolve", "CoC 7版裁定。每次只提交一项操作。检定与伤害骰由服务器生成。",
     {"command": KeeperCommand.json_schema()}, ["command"],
@@ -345,6 +350,12 @@ def grow(room, reason):
 def execute(room, command):
     cmd = command.model_dump()
     op = cmd["op"]
+    if op == "set_scene":
+        location = cmd["location"].strip()
+        if not location:
+            raise ValueError("需要提供公开地点")
+        room["story_location"] = {"location": location, "plane": ""}
+        return {"story_location": room["story_location"]}
     if op == "growth":
         return grow(room, cmd["reason"])
     if op == "advance_time":
@@ -573,7 +584,13 @@ async def run(engine, rid, job):
 
     checkpoint = room.get("coc_checkpoint")
     tools = [TOOL]
-    prompt = PROMPT
+    prompt = PROMPT + (
+        "\n开场或队伍抵达新的公开地点时，用 coc_resolve 的 set_scene 操作登记 location，"
+        '例如 {"command":{"op":"set_scene","location":"钟楼门房"}}。同一地点继续调查时沿用当前场景。'
+        "分头行动时，不要把只有部分调查员知道的位置或线索登记为全队场景。"
+    )
+    if location := (room.get("story_location") or {}).get("location"):
+        prompt += "\n当前公开地点（资料）：" + location
     if room.get("adventure"):
         tools.extend([LIBRARY_TOOL, models.VISUAL_TOOL])
         prompt += ("\n已绑定 CoC 模组。开场参考给定的原文片段；到达新地点、遇到 NPC 或判定线索前，"

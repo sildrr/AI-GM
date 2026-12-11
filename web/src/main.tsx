@@ -1,3 +1,4 @@
+import { StoryStage } from "./story-stage";
 import {CocCheck, CocInvestigator, CocKeeper, type CocCatalog, type CocPending, type CocConflict, type Investigator} from "./coc";
 import {RuleState} from "./rule-state";
 import {RuleDecisions} from "./rule-decisions";
@@ -128,6 +129,7 @@ type GameEvent = {
   companion_id?: string;
   character_id?: string;
   check_id?: string;
+  story_location?: {location?:string;plane?:string};
   round?: number;
   result?: {
     notation?: string; rolls?: unknown; total?: number; dc?: number; success?: boolean;
@@ -139,6 +141,8 @@ type GameEvent = {
 };
 type SceneCheckpoint = {event_seq: number; scene_round: number; text: string};
 type Room = {
+  story_location?: {location?:string;plane?:string};
+  story_preview?: boolean;
   table_rest?: TableRestState | null;
   story_power?: StoryPowerState | null;
   rule_windows?: any[];
@@ -249,6 +253,9 @@ const PAGE_TITLES: Record<string, string> = {
   rules: "规则书",
   combat: "战斗",
   chat: "桌外聊天",
+  "story-history": "冒险记录",
+  "story-party": "队伍与主持",
+  "story-campaigns": "战役导航",
 };
 const submitKey =
   typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform)
@@ -312,8 +319,7 @@ export function App() {
     document.documentElement.dataset.campaignTheme = "coc";
     return () => { delete document.documentElement.dataset.campaignTheme; };
   }, [cocTheme]);
-  const [tab, setTab] = useState("story"),
-    [navOpen, setNavOpen] = useState(false),
+  const [navOpen, setNavOpen] = useState(false),
     [inviteUrl, setInviteUrl] = useState("");
   // The story panel shows one channel at a time: the adventure itself or the side chat.
   const [channel, setChannel] = useState<"story" | "chat">("story");
@@ -337,16 +343,15 @@ export function App() {
   const latestStorySeq = storyEvents.at(-1)?.seq ?? 0;
   const pendingChecksById = new Map(room?.pending_checks?.map(check => [check.id, check]));
   const pendingCheckIds = new Set(pendingChecksById.keys());
-  const checkRequestIds = new Set(
-    room?.events.filter(event => event.kind === "check_request").map(event => event.check_id),
-  );
-  const checksWithoutEvent = room?.pending_checks?.filter(check => !checkRequestIds.has(check.id)) ?? [];
   function jumpToLatest() {
     if (!room || !feed.current) return;
     const target = selectFeedTarget(storyEvents, null, pendingCheckIds);
     scrollFeedToEvent(feed.current, target?.seq ?? null);
     setUnseenStory(false);
   }
+  useEffect(() => {
+    if (page === "story-history") jumpToLatest();
+  }, [page]);
   const apiRoot = room ? "/rooms/" + room.id : "";
   async function reloadBoot() {
     const b = await api("/bootstrap");
@@ -495,7 +500,11 @@ export function App() {
       lastFeed.current = null;
       return;
     }
-    if (!feed.current || tab !== "story" || channel !== "story") return;
+    if (!feed.current) {
+      if (lastFeed.current?.roomId === room.id && latestStorySeq > lastFeed.current.seq) setUnseenStory(true);
+      lastFeed.current = {roomId:room.id,seq:latestStorySeq,narrated:hasNarration};
+      return;
+    }
     const previous =
       lastFeed.current?.roomId === room.id ? lastFeed.current : null;
     const target = selectFeedTarget(storyEvents, previous?.seq ?? null, pendingCheckIds);
@@ -512,7 +521,7 @@ export function App() {
       seq: latestStorySeq,
       narrated: hasNarration,
     };
-  }, [room?.id, latestStorySeq, tab, channel]);
+  }, [room?.id, latestStorySeq, page]);
   // Confirmations fade on their own; errors stay until dismissed.
   useEffect(() => {
     if (!notice) return;
@@ -582,7 +591,6 @@ export function App() {
       setFocus(null);
       setRecap(null);
       setChannel("story");
-      setTab("story");
       setNotice("已进入新分支，可以重新选择行动。");
       await reloadBoot();
     });
@@ -755,15 +763,14 @@ export function App() {
   const dmName = room ? profileLabel(profiles, room.dm_profile) : "";
   const live = (focus && room?.characters.find((c) => c.id === focus.id)) || focus;
   let shownRound = 0;
-  return (
-    <div className={"app-shell" + (navOpen ? " nav-open" : "") + (cocTheme ? " coc-theme" : "")}>
-      <aside className="sidebar">
-        <button className="brand" onClick={goLobby}>
+  const campaignNavigation = (
+    <aside className={room ? "story-campaign-menu" : "sidebar"}>
+        <button className="brand" onClick={()=>{closePanel();goLobby();}}>
           <Brand />
         </button>
         <button
           className={"side-link " + (!room ? "active" : "")}
-          onClick={goLobby}
+          onClick={()=>{closePanel();goLobby();}}
         >
           <Compass size={16} />
           战役大厅
@@ -787,7 +794,7 @@ export function App() {
             <button
               key={r.id}
               className={"room-link " + (room?.id === r.id ? "active" : "")}
-              onClick={() => openRoom(r.id)}
+              onClick={() => {closePanel();openRoom(r.id);}}
             >
               <Emblem seed={r.id} size="sm" />
               <span>
@@ -817,548 +824,9 @@ export function App() {
           </div>
         </div>
       </aside>
-      {navOpen && (
-        <div className="nav-backdrop" onClick={() => setNavOpen(false)} />
-      )}
-      <div className="main-shell">
-        <header className="topbar">
-          <button
-            className="icon-button nav-toggle"
-            aria-label="打开导航"
-            onClick={() => setNavOpen(true)}
-          >
-            <Menu size={18} />
-          </button>
-          <nav className="breadcrumb" aria-label="位置">
-            {room ? (
-              <>
-                <button onClick={goLobby}>战役大厅</button>
-                <ChevronRight size={13} />
-                <strong>{room.name}</strong>
-              </>
-            ) : (
-              <strong>战役大厅</strong>
-            )}
-          </nav>
-          <div className="top-actions">
-            {room && (
-              <span
-                className={"connection " + (connected ? "" : "disconnected")}
-              >
-                <span className="dot" />
-                {connected ? "已连接" : "重连中"}
-              </span>
-            )}
-            {isDnd && <button
-              className="rules-top-button"
-              title="D&D 2024 规则书"
-              onClick={() => setPage("rules")}
-            >
-              <BookOpen size={15} />
-              <span>规则书</span>
-            </button>}
-            {room && (
-              <>
-                <button
-                  className="icon-button"
-                  title="前情提要"
-                  onClick={showRecap}
-                >
-                  <ScrollText size={17} />
-                  {unread > 0 && <i className="badge-dot" />}
-                </button>
-                {room.is_host && (
-                  <button
-                    className="icon-button"
-                    title="战役设置"
-                    onClick={() => setPage("settings")}
-                  >
-                    <Settings size={17} />
-                  </button>
-                )}
-              </>
-            )}
-            <div className="account-menu">
-              <span className="local-avatar">
-                {boot.account?.display_name.slice(0, 1)}
-              </span>
-              <span className="account-name">{boot.account?.display_name}</span>
-              <small className="account-role">
-                {room?.is_host
-                  ? "本团主持"
-                  : room
-                    ? "本团玩家"
-                    : boot.is_owner
-                      ? "服务器管理员"
-                      : "已登录"}
-              </small>
-              <button
-                className="icon-button"
-                disabled={pending}
-                aria-label="退出登录"
-                title="退出登录（不会自动托管，请先将角色交给 AI）"
-                onClick={signOut}
-              >
-                <LogOut size={15} />
-              </button>
-            </div>
-          </div>
-        </header>
-        {(error || notice) && (
-          <div className="toasts">
-            {error && (
-              <div className="banner error" role="alert">
-                <TriangleAlert size={16} />
-                <span>{error}</span>
-                <button aria-label="关闭错误" onClick={() => setError("")}>
-                  <X size={15} />
-                </button>
-              </div>
-            )}
-            {notice && (
-              <div className="banner notice" role="status">
-                <CircleCheck size={16} />
-                <span>{notice}</span>
-                <button aria-label="关闭提示" onClick={() => setNotice("")}>
-                  <X size={15} />
-                </button>
-              </div>
-            )}
-          </div>
-        )}
-        {!room ? (
-          <main className="lobby">
-            {boot.rooms.length > 0 && (
-              <div className="lobby-art">
-                <MapArt />
-              </div>
-            )}
-            <div className="lobby-inner">
-              <header className="page-head">
-                <h1>
-                  战役大厅
-                  {boot.rooms.length > 0 && (
-                    <span className="count">{boot.rooms.length}</span>
-                  )}
-                </h1>
-                <div className="page-actions">
-                  <button className="secondary" onClick={() => setPage("join")}>
-                    <Link size={15} />
-                    加入战役
-                  </button>
-                  <button className="primary" onClick={() => setPage("new")}>
-                    <Plus size={16} />
-                    新建战役
-                  </button>
-                </div>
-              </header>
-              <nav className="ruleset-switch" aria-label="战役规则集">
-                {Object.entries(RULESET_NAMES).map(([key, label]) => <button key={key} className={key === ruleset ? "primary" : "secondary"}
-                  aria-pressed={key === ruleset} onClick={() => setRuleset(key as Ruleset)}>{label}</button>)}
-              </nav>
-              {boot.rooms.some(r => (r.ruleset || "dnd2024") === ruleset) ? (
-                <div className="campaign-grid">
-                  {boot.rooms.filter(r => (r.ruleset || "dnd2024") === ruleset).map((r) => (
-                    <button
-                      key={r.id}
-                      className={"campaign-card tone-" + (hash(r.id) % 5)}
-                      onClick={() => openRoom(r.id)}
-                    >
-                      <span className="card-art">
-                        <Sigil seed={r.id} />
-                        <b>
-                          <small>第</small>
-                          {r.round}
-                          <small>幕</small>
-                        </b>
-                      </span>
-                      <strong>{r.name}</strong>
-                      <span className="card-meta">
-                        <Chip
-                          tone={r.is_host ? "gold" : ""}
-                          icon={
-                            r.is_host ? (
-                              <Crown size={11} />
-                            ) : (
-                              <UserRound size={11} />
-                            )
-                          }
-                        >
-                          {r.is_host ? "主持" : "玩家"}
-                        </Chip>
-                        {r.character && (
-                          <Chip
-                            tone={r.character.mode === "ai" ? "ai" : ""}
-                            icon={
-                              r.character.mode === "ai" ? (
-                                <Bot size={11} />
-                              ) : (
-                                <Drama size={11} />
-                              )
-                            }
-                            title={
-                              r.character.mode === "ai"
-                                ? "你的角色 · AI 托管中"
-                                : "你的角色"
-                            }
-                          >
-                            {r.character.name}
-                          </Chip>
-                        )}
-                        <ArrowRight size={15} />
-                      </span>
-                    </button>
-                  ))}
-                  <button
-                    className="campaign-card new"
-                    onClick={() => setPage("new")}
-                    aria-label="新建一场战役"
-                  >
-                    <Plus size={22} />
-                  </button>
-                </div>
-              ) : (
-                <div className="empty-state">
-                  <MapArt />
-                  <h2>还没有战役</h2>
-                  <p>新建时可选「离线演示」，无需 API Key。</p>
-                </div>
-              )}
-            </div>
-          </main>
-        ) : (
-          <>
-            <section className="campaign-heading">
-              <Emblem seed={room.id} size="lg" />
-              <div className="campaign-title">
-                <h1>{room.name}</h1>
-                <div className="chips">
-                  <Chip tone="gold" icon={<Flame size={11} />}>
-                    {RULESET_NAMES[room.ruleset || ""] || "D&D 旧版规则"}
-                  </Chip>
-                  {dmName === "离线演示" ? (
-                    <Chip
-                      tone="warn"
-                      icon={<TriangleAlert size={11} />}
-                      title="固定叙事，不调用外部模型"
-                    >
-                      离线演示 · 非真实模型
-                    </Chip>
-                  ) : (
-                    <Chip icon={<Sparkles size={11} />} title="主持模型">
-                      {dmName}
-                    </Chip>
-                  )}
-                  {phase && (
-                    <Chip tone={phase.tone} icon={phaseIcon}>
-                      {phase.label}
-                    </Chip>
-                  )}
-                  {room.world_clock && (
-                    <Chip tone="world-clock" icon={<Hourglass size={11} />} title="游戏内时刻">
-                      世界时间 · {room.world_clock.label}
-                    </Chip>
-                  )}
-                  {modelRetries.map((retry, index) => (
-                    <Chip key={index} tone="warn" title={retry.error}>
-                      {retry.model} · {modelRetryLabel(retry)}
-                    </Chip>
-                  ))}
-                </div>
-              </div>
-              <div className="round-badge" title="当前幕数">
-                <span>第</span>
-                <strong>{String(room.round).padStart(2, "0")}</strong>
-                <span>幕</span>
-              </div>
-            </section>
-            <nav className="mobile-tabs">
-              <button
-                className={tab === "story" ? "active" : ""}
-                onClick={() => setTab("story")}
-              >
-                <BookOpen size={16} />
-                剧情
-              </button>
-              <button
-                className={tab === "party" ? "active" : ""}
-                onClick={() => setTab("party")}
-              >
-                <Users size={16} />
-                队伍
-              </button>
-            </nav>
-            {isCoc && room.coc_conflict && <section className="coc-panel coc-turn" role="status">
-              <strong>{room.coc_conflict.kind === "chase" ? "追逐" : "冲突"} · 第 {room.coc_conflict.turn} 轮</strong>
-              <span>当前行动：{room.characters.find(c => c.id === room.coc_current)?.name}</span>
-              <span>DEX 顺序：{room.coc_conflict.order.map(id => room.characters.find(c => c.id === id)?.name).join(" → ")}</span>
-            </section>}
-            {isCoc && <CocCheck key={room.coc_pending?.can_answer ? room.coc_pending.id : "waiting"} check={room.coc_pending} disabled={pending || room.busy || room.paused} send={cocSend} />}
-            {room.rule_windows?.[0]?.check_id && (
-              <RuleDecisions key={room.rule_windows[0].id} room={room} onChange={() => load(room.id)} />
-            )}
-            <div className={"game-grid mobile-" + tab}>
-              <main className="story-panel">
-                {!room.rule_windows?.[0]?.check_id && (
-                  <RuleDecisions key={room.rule_windows?.[0]?.id} room={room} onChange={() => load(room.id)} />
-                )}
-                <RuleState room={room} onChange={() => load(room.id)} />
-                <div className="panel-heading">
-                  {channel === "story" ? <>
-                    <h2>
-                      <BookOpen size={15} />
-                      冒险记录
-                      <span className="count">{storyEvents.length}</span>
-                    </h2>
-                    <div className="story-heading-actions">
-                      {room.is_host && <button className="text-button" onClick={() => setPage("checkpoints")}>
-                        <GitBranch size={14} />剧情存档
-                      </button>}
-                      <button className="text-button" onClick={jumpToLatest}>
-                        回到最新
-                        <ArrowDown size={13} />
-                      </button>
-                    </div>
-                  </> : <>
-                    <h2>
-                      <MessageCircle size={15} />
-                      桌外聊天
-                      <span className="count">{chat.history.length}</span>
-                    </h2>
-                    <ChatGuests chat={chat} />
-                  </>}
-                </div>
-                {channel === "chat" && <ChatLog chat={chat} />}
-                {channel === "story" && <PendingLevelUps room={room} onChange={() => load(room.id)} />}
-                <div className="feed-wrap" hidden={channel !== "story"}>
-                  <div
-                    className="story-feed"
-                    ref={feed}
-                    onScroll={() => {
-                      if (!feed.current) return;
-                      const { scrollHeight, scrollTop, clientHeight } =
-                        feed.current;
-                      followFeed.current =
-                        scrollHeight - scrollTop - clientHeight < 48;
-                    }}
-                  >
-                    <details
-                      className="campaign-background"
-                      open={!hasNarration}
-                    >
-                      <summary>
-                        <Feather size={14} />
-                        战役背景
-                        <ChevronDown size={14} />
-                      </summary>
-                      <p>{room.premise}</p>
-                    </details>
-                    {room.party_setup && !room.party_confirmed && <PartyPreparation room={room} onChange={() => load(room.id)} />}
-                    {isCoc && cocWaiting && <section className="coc-panel">
-                      <h3>等待调查员建卡</h3>
-                      {room.characters.filter(c => !c.coc?.configured).map(c => <button className="secondary" key={c.id} onClick={() => {setFocus(c); setPage("sheet");}}>{c.name} · 角色卡</button>)}
-                    </section>}
-                    {storyEvents.map((e) => {
-                      const opens = !!e.round && e.round > shownRound;
-                      if (opens) shownRound = e.round!;
-                      const check = e.kind === "check_request" && e.check_id
-                        ? pendingChecksById.get(e.check_id)
-                        : undefined;
-                      return (
-                        <Fragment key={e.seq}>
-                          {opens && (
-                            <div className="round-divider">
-                              <span>第 {e.round} 幕</span>
-                            </div>
-                          )}
-                          {check
-                            ? <PendingChecks room={room} checks={[check]} event={e} onChange={() => load(room.id)} />
-                            : <EventView event={e} party={room.characters} />}
-                        </Fragment>
-                      );
-                    })}
-                    {!hasNarration && !room.busy && (
-                      <div className="feed-empty">
-                        <Hourglass size={20} />
-                        {room.is_host ? (
-                          <button
-                            className="primary"
-                            disabled={pending || room.paused || tableBusy || !!cocWaiting || (!!room.coc_pending && !room.coc_review) || !!(room.party_setup && !room.party_confirmed) || !!room.pending_checks?.length || !!room.character_creation_ids?.length || !!room.pending_level_ups?.length}
-                            onClick={() =>
-                              act(() => api(apiRoot + "/turn", {}))
-                            }
-                          >
-                            <Play size={15} />
-                            {room.error ? "重试开场" : "生成开场"}
-                          </button>
-                        ) : (
-                          <span>等待主持者生成开场</span>
-                        )}
-                      </div>
-                    )}
-                    {room.busy && (
-                      <div className="thinking">
-                        <span className="typing" aria-hidden="true">
-                          <i />
-                          <i />
-                          <i />
-                        </span>
-                        <span>{modelRetries.some(retry => retry.status === "waiting")
-                          ? "等待模型恢复，每 5 分钟重试一次" : (room.activity || "DM 正在回应") + "…"}</span>
-                      </div>
-                    )}
-                  </div>
-                  {unseenStory && (
-                    <button className="new-story" onClick={jumpToLatest}>
-                      <ArrowDown size={14} />
-                      有新剧情
-                    </button>
-                  )}
-                </div>
-                {channel === "story" && checksWithoutEvent.length > 0 &&
-                  <div className="story-pending-checks">
-                    <PendingChecks room={room} checks={checksWithoutEvent} onChange={() => load(room.id)} />
-                  </div>}
-                <nav className="channel-tabs" role="tablist" aria-label="频道">
-                  <button role="tab" aria-selected={channel === "story"} className={channel === "story" ? "active" : ""} onClick={() => switchChannel("story")}>
-                    <BookOpen size={14} />剧情
-                    {channel !== "story" && storySeen.current?.roomId === room.id && latestStorySeq > storySeen.current.seq && <i className="channel-dot" aria-label="有新剧情" />}
-                  </button>
-                  <button role="tab" aria-selected={channel === "chat"} className={channel === "chat" ? "active" : ""} onClick={() => switchChannel("chat")}>
-                    <MessageCircle size={14} />桌外聊天
-                    {channel !== "chat" && chatSeen.current?.roomId === room.id && chat.lastSeq > chatSeen.current.seq &&
-                      <b className="channel-count" aria-label="未读消息">{chat.history.filter(m => m.seq > chatSeen.current!.seq).length}</b>}
-                    {channel !== "chat" && chat.channel?.busy && <span className="typing" aria-hidden="true"><i /><i /><i /></span>}
-                  </button>
-                </nav>
-                {channel === "chat" && <ChatComposer chat={chat} submitKey={submitKey} />}
-                <div className="composer" hidden={channel !== "story"}>
-                  <div className="composer-top">
-                    <div className="character-tabs">
-                      {me.map((c) => (
-                        <button
-                          key={c.id}
-                          className={selected === c.id ? "selected" : ""}
-                          data-initial={c.name.slice(0, 1)}
-                          onClick={() => setSelected(c.id)}
-                        >
-                          {c.name}
-                        </button>
-                      ))}
-                      {!me.length && (
-                        <span className="muted">
-                          接管一位角色后即可提交行动
-                        </span>
-                      )}
-                    </div>
-                    {phase && (
-                      <span className={"phase " + phase.tone}>
-                        {phaseIcon}
-                        {phase.label}
-                      </span>
-                    )}
-                  </div>
-                  {focused.length > 0 && <p className="rule-note" role="status">
-                    本次由 {focusNames} 回应。{offFocus && " 如需介入，可以主动插话。"}
-                  </p>}
-                  <textarea
-                    aria-label="角色行动"
-                    value={text}
-                    onChange={(e) => setText(e.target.value)}
-                    disabled={
-                      !selected || !!room.coc_pending || (!!room.coc_current && selected !== room.coc_current) || !hasNarration || room.busy || room.paused || !!room.combat?.active || room.phase === "battle" || tableBusy || room.phase === "aftermath" || (room.pending_trade?.status === "open" || !!room.pending_level_ups?.length)
-                    }
-                    placeholder={
-                      hasNarration
-                        ? offFocus ? "如果想打断当前交流，请写下要说的话或要做的事…" : "描述你的行动，或说出角色的台词…"
-                        : "等待 DM 开场…"
-                    }
-                    onKeyDown={(e) => {
-                      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-                        e.preventDefault();
-                        submit(offFocus);
-                      }
-                    }}
-                  />
-                  {room.combat?.map && room.combat.active && <p className="rule-note">当前处于地图战斗。<button className="text-button" onClick={()=>setPage("combat")}>打开战场</button></p>}
-                  {room.phase === "aftermath" && <p className="rule-note">战果已保存，等待DM完成战后叙述。</p>}
-                  <div className="composer-bottom">
-                    <div className="dice-tools">
-                      <Dices size={16} />
-                      <input
-                        aria-label="骰子表达式"
-                        value={dice}
-                        onChange={(e) => setDice(e.target.value)}
-                        maxLength={40}
-                      />
-                      <div className="dice-quick">
-                        {QUICK_DICE.map((d) => (
-                          <button
-                            key={d}
-                            type="button"
-                            className={dice === d ? "active" : ""}
-                            onClick={() => setDice(d)}
-                          >
-                            {d}
-                          </button>
-                        ))}
-                      </div>
-                      <button
-                        className="roll"
-                        disabled={
-                          !selected ||
-                          !hasNarration ||
-                          pending ||
-                          room.busy ||
-                          room.paused
-                        }
-                        onClick={() =>
-                          act(() =>
-                            api(apiRoot + "/dice", {
-                              character_id: selected,
-                              notation: dice,
-                              request_id: requestId(),
-                            }),
-                          )
-                        }
-                      >
-                        掷骰
-                      </button>
-                    </div>
-                    <span className="shortcut" aria-hidden="true">
-                      <kbd>{submitKey}</kbd>
-                      <kbd>↵</kbd>
-                    </span>
-                    <button
-                      className="primary"
-                      disabled={
-                        !selected ||
-                        !hasNarration ||
-                        !text.trim() || !!room.coc_pending || (!!room.coc_current && selected !== room.coc_current) ||
-                        pending ||
-                        room.busy ||
-                        room.paused || !!room.combat?.active || room.phase === "battle" || tableBusy || room.phase === "aftermath" || (room.pending_trade?.status === "open" || !!room.pending_level_ups?.length)
-                      }
-                      onClick={() => submit(offFocus)}
-                    >
-                      <Send size={15} />
-                      {offFocus ? "主动插话" : "提交行动"}
-                    </button>
-                  </div>
-                </div>
-                {room.table_rest && channel === "story" && <TableDock key={room.id} roomId={room.id} rest={room.table_rest} job={room.story_power}>
-                  <RestPanel rest={room.table_rest} pending={pending} send={tableSend} party={room.characters} />
-                  <TableProfilePanel key={tableActor?.id} actor={tableActor} job={room.story_power}
-                    busy={room.busy} pending={pending || !!room.table_rest.vote || room.paused || room.phase === "battle" || room.phase === "aftermath"} error={room.error}
-                    canUse={hasNarration && !pending && !tableBusy && !room.table_rest.reason}
-                    send={tableSend} />
-                  {room.is_host && room.characters.filter((c) => c.id !== tableActor?.id && c.can_manage_ai &&
-                    (c.table?.preparation || c.table?.recovery)).map(c =>
-                    <TableProfilePanel key={c.id} actor={c} job={null} busy={room.busy}
-                      pending={pending || tableBusy} canUse={false} send={tableSend} />)}
-                </TableDock>}
-              </main>
-              <aside className="party-panel">
+  );
+  const partyMenu = room && (
+    <aside className="party-panel story-party-menu">
                 <div className="party-scroll">
                   <div className="panel-heading">
                     <h2>
@@ -1620,6 +1088,521 @@ export function App() {
                   </div>
                 )}
               </aside>
+  );
+  const storyHistory = room && (
+    <div className="feed-wrap">
+                  <div
+                    className="story-feed"
+                    ref={feed}
+                    onScroll={() => {
+                      if (!feed.current) return;
+                      const { scrollHeight, scrollTop, clientHeight } =
+                        feed.current;
+                      followFeed.current =
+                        scrollHeight - scrollTop - clientHeight < 48;
+                    }}
+                  >
+                    <details
+                      className="campaign-background"
+                      open={!hasNarration}
+                    >
+                      <summary>
+                        <Feather size={14} />
+                        战役背景
+                        <ChevronDown size={14} />
+                      </summary>
+                      <p>{room.premise}</p>
+                    </details>
+                    {storyEvents.map((e) => {
+                      const opens = !!e.round && e.round > shownRound;
+                      if (opens) shownRound = e.round!;
+                      const check = e.kind === "check_request" && e.check_id
+                        ? pendingChecksById.get(e.check_id)
+                        : undefined;
+                      return (
+                        <Fragment key={e.seq}>
+                          {opens && (
+                            <div className="round-divider">
+                              <span>第 {e.round} 幕</span>
+                            </div>
+                          )}
+                          {check
+                            ? <PendingChecks room={room} checks={[check]} event={e} onChange={() => load(room.id)} />
+                            : <EventView event={e} party={room.characters} />}
+                        </Fragment>
+                      );
+                    })}
+                    {room.busy && (
+                      <div className="thinking">
+                        <span className="typing" aria-hidden="true">
+                          <i />
+                          <i />
+                          <i />
+                        </span>
+                        <span>{modelRetries.some(retry => retry.status === "waiting")
+                          ? "等待模型恢复，每 5 分钟重试一次" : (room.activity || "DM 正在回应") + "…"}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+  );
+
+  return (
+    <div className={"app-shell" + (room ? " story-workspace" : "") + (navOpen ? " nav-open" : "") + (cocTheme ? " coc-theme" : "")}>
+      {!room && campaignNavigation}
+      {navOpen && (
+        <div className="nav-backdrop" onClick={() => setNavOpen(false)} />
+      )}
+      <div className="main-shell">
+        <header className="topbar">
+          <button
+            className="icon-button nav-toggle"
+            aria-label="打开导航"
+            onClick={() => room ? setPage("story-campaigns") : setNavOpen(true)}
+          >
+            <Menu size={18} />
+          </button>
+          <nav className="breadcrumb" aria-label="位置">
+            {room ? (
+              <>
+                <button onClick={goLobby}>战役大厅</button>
+                <ChevronRight size={13} />
+                <strong>{room.name}</strong>
+              </>
+            ) : (
+              <strong>战役大厅</strong>
+            )}
+          </nav>
+          <div className="top-actions">
+            {room && <>
+              <button className="story-top-button" onClick={()=>setPage("story-campaigns")}><Compass size={15}/>战役</button>
+              <button className="story-top-button" onClick={()=>setPage("story-history")}><BookOpen size={15}/>记录{unseenStory && <span className="badge-dot"/>}</button>
+              <button className="story-top-button" onClick={()=>setPage("story-party")}><Users size={15}/>{room.is_host?"队伍与主持":"队伍"}</button>
+            </>}
+            {room && (
+              <span
+                className={"connection " + (connected ? "" : "disconnected")}
+              >
+                <span className="dot" />
+                {connected ? "已连接" : "重连中"}
+              </span>
+            )}
+            {isDnd && <button
+              className="rules-top-button"
+              title="D&D 2024 规则书"
+              onClick={() => setPage("rules")}
+            >
+              <BookOpen size={15} />
+              <span>规则书</span>
+            </button>}
+            {room && (
+              <>
+                <button
+                  className="icon-button"
+                  title="前情提要"
+                  onClick={showRecap}
+                >
+                  <ScrollText size={17} />
+                  {unread > 0 && <i className="badge-dot" />}
+                </button>
+                {room.is_host && (
+                  <button
+                    className="icon-button"
+                    title="战役设置"
+                    onClick={() => setPage("settings")}
+                  >
+                    <Settings size={17} />
+                  </button>
+                )}
+              </>
+            )}
+            <div className="account-menu">
+              <span className="local-avatar">
+                {boot.account?.display_name.slice(0, 1)}
+              </span>
+              <span className="account-name">{boot.account?.display_name}</span>
+              <small className="account-role">
+                {room?.is_host
+                  ? "本团主持"
+                  : room
+                    ? "本团玩家"
+                    : boot.is_owner
+                      ? "服务器管理员"
+                      : "已登录"}
+              </small>
+              <button
+                className="icon-button"
+                disabled={pending}
+                aria-label="退出登录"
+                title="退出登录（不会自动托管，请先将角色交给 AI）"
+                onClick={signOut}
+              >
+                <LogOut size={15} />
+              </button>
+            </div>
+          </div>
+        </header>
+        {(error || notice) && (
+          <div className="toasts">
+            {error && (
+              <div className="banner error" role="alert">
+                <TriangleAlert size={16} />
+                <span>{error}</span>
+                <button aria-label="关闭错误" onClick={() => setError("")}>
+                  <X size={15} />
+                </button>
+              </div>
+            )}
+            {notice && (
+              <div className="banner notice" role="status">
+                <CircleCheck size={16} />
+                <span>{notice}</span>
+                <button aria-label="关闭提示" onClick={() => setNotice("")}>
+                  <X size={15} />
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+        {!room ? (
+          <main className="lobby">
+            {boot.rooms.length > 0 && (
+              <div className="lobby-art">
+                <MapArt />
+              </div>
+            )}
+            <div className="lobby-inner">
+              <header className="page-head">
+                <h1>
+                  战役大厅
+                  {boot.rooms.length > 0 && (
+                    <span className="count">{boot.rooms.length}</span>
+                  )}
+                </h1>
+                <div className="page-actions">
+                  <button className="secondary" onClick={() => setPage("join")}>
+                    <Link size={15} />
+                    加入战役
+                  </button>
+                  <button className="primary" onClick={() => setPage("new")}>
+                    <Plus size={16} />
+                    新建战役
+                  </button>
+                </div>
+              </header>
+              <nav className="ruleset-switch" aria-label="战役规则集">
+                {Object.entries(RULESET_NAMES).map(([key, label]) => <button key={key} className={key === ruleset ? "primary" : "secondary"}
+                  aria-pressed={key === ruleset} onClick={() => setRuleset(key as Ruleset)}>{label}</button>)}
+              </nav>
+              {boot.rooms.some(r => (r.ruleset || "dnd2024") === ruleset) ? (
+                <div className="campaign-grid">
+                  {boot.rooms.filter(r => (r.ruleset || "dnd2024") === ruleset).map((r) => (
+                    <button
+                      key={r.id}
+                      className={"campaign-card tone-" + (hash(r.id) % 5)}
+                      onClick={() => openRoom(r.id)}
+                    >
+                      <span className="card-art">
+                        <Sigil seed={r.id} />
+                        <b>
+                          <small>第</small>
+                          {r.round}
+                          <small>幕</small>
+                        </b>
+                      </span>
+                      <strong>{r.name}</strong>
+                      <span className="card-meta">
+                        <Chip
+                          tone={r.is_host ? "gold" : ""}
+                          icon={
+                            r.is_host ? (
+                              <Crown size={11} />
+                            ) : (
+                              <UserRound size={11} />
+                            )
+                          }
+                        >
+                          {r.is_host ? "主持" : "玩家"}
+                        </Chip>
+                        {r.character && (
+                          <Chip
+                            tone={r.character.mode === "ai" ? "ai" : ""}
+                            icon={
+                              r.character.mode === "ai" ? (
+                                <Bot size={11} />
+                              ) : (
+                                <Drama size={11} />
+                              )
+                            }
+                            title={
+                              r.character.mode === "ai"
+                                ? "你的角色 · AI 托管中"
+                                : "你的角色"
+                            }
+                          >
+                            {r.character.name}
+                          </Chip>
+                        )}
+                        <ArrowRight size={15} />
+                      </span>
+                    </button>
+                  ))}
+                  <button
+                    className="campaign-card new"
+                    onClick={() => setPage("new")}
+                    aria-label="新建一场战役"
+                  >
+                    <Plus size={22} />
+                  </button>
+                </div>
+              ) : (
+                <div className="empty-state">
+                  <MapArt />
+                  <h2>还没有战役</h2>
+                  <p>新建时可选「离线演示」，无需 API Key。</p>
+                </div>
+              )}
+            </div>
+          </main>
+        ) : (
+          <>
+            <section className="campaign-heading">
+              <Emblem seed={room.id} size="lg" />
+              <div className="campaign-title">
+                <h1>{room.name}</h1>
+                <div className="chips">
+                  <Chip tone="gold" icon={<Flame size={11} />}>
+                    {RULESET_NAMES[room.ruleset || ""] || "D&D 旧版规则"}
+                  </Chip>
+                  {dmName === "离线演示" ? (
+                    <Chip
+                      tone="warn"
+                      icon={<TriangleAlert size={11} />}
+                      title="固定叙事，不调用外部模型"
+                    >
+                      离线演示 · 非真实模型
+                    </Chip>
+                  ) : (
+                    <Chip icon={<Sparkles size={11} />} title="主持模型">
+                      {dmName}
+                    </Chip>
+                  )}
+                  {phase && (
+                    <Chip tone={phase.tone} icon={phaseIcon}>
+                      {phase.label}
+                    </Chip>
+                  )}
+                  {room.world_clock && (
+                    <Chip tone="world-clock" icon={<Hourglass size={11} />} title="游戏内时刻">
+                      世界时间 · {room.world_clock.label}
+                    </Chip>
+                  )}
+                  {modelRetries.map((retry, index) => (
+                    <Chip key={index} tone="warn" title={retry.error}>
+                      {retry.model} · {modelRetryLabel(retry)}
+                    </Chip>
+                  ))}
+                </div>
+              </div>
+              <div className="round-badge" title="当前幕数">
+                <span>第</span>
+                <strong>{String(room.round).padStart(2, "0")}</strong>
+                <span>幕</span>
+              </div>
+            </section>
+            {isCoc && room.coc_conflict && <section className="coc-panel coc-turn" role="status">
+              <strong>{room.coc_conflict.kind === "chase" ? "追逐" : "冲突"} · 第 {room.coc_conflict.turn} 轮</strong>
+              <span>当前行动：{room.characters.find(c => c.id === room.coc_current)?.name}</span>
+              <span>DEX 顺序：{room.coc_conflict.order.map(id => room.characters.find(c => c.id === id)?.name).join(" → ")}</span>
+            </section>}
+            {isCoc && <CocCheck key={room.coc_pending?.can_answer ? room.coc_pending.id : "waiting"} check={room.coc_pending} disabled={pending || room.busy || room.paused} send={cocSend} />}
+            {room.rule_windows?.[0]?.check_id && (
+              <RuleDecisions key={room.rule_windows[0].id} room={room} onChange={() => load(room.id)} />
+            )}
+            <div className="game-grid mobile-story">
+              <main className="story-panel">
+                {!room.rule_windows?.[0]?.check_id && (
+                  <RuleDecisions key={room.rule_windows?.[0]?.id} room={room} onChange={() => load(room.id)} />
+                )}
+                <RuleState room={room} onChange={() => load(room.id)} />
+                {channel === "chat" && <div className="panel-heading">
+                  <h2><MessageCircle size={15} />桌外聊天 <span className="count">{chat.history.length}</span></h2>
+                  <ChatGuests chat={chat} />
+                </div>}
+                {channel === "chat" && <ChatLog chat={chat} />}
+                {channel === "story" && <PendingLevelUps room={room} onChange={() => load(room.id)} />}
+                {channel === "story" && <>
+                  <StoryStage key={room.id} room={room} events={storyEvents} onHistory={() => setPage("story-history")} renderText={renderEmphasis} />
+                  {room.party_setup && !room.party_confirmed && <PartyPreparation room={room} onChange={() => load(room.id)} />}
+                    {isCoc && cocWaiting && <section className="coc-panel">
+                      <h3>等待调查员建卡</h3>
+                      {room.characters.filter(c => !c.coc?.configured).map(c => <button className="secondary" key={c.id} onClick={() => {setFocus(c); setPage("sheet");}}>{c.name} · 角色卡</button>)}
+                    </section>}
+                    {!hasNarration && !room.busy && (
+                      <div className="feed-empty">
+                        <Hourglass size={20} />
+                        {room.is_host ? (
+                          <button
+                            className="primary"
+                            disabled={pending || room.paused || tableBusy || !!cocWaiting || (!!room.coc_pending && !room.coc_review) || !!(room.party_setup && !room.party_confirmed) || !!room.pending_checks?.length || !!room.character_creation_ids?.length || !!room.pending_level_ups?.length}
+                            onClick={() =>
+                              act(() => api(apiRoot + "/turn", {}))
+                            }
+                          >
+                            <Play size={15} />
+                            {room.error ? "重试开场" : "生成开场"}
+                          </button>
+                        ) : (
+                          <span>等待主持者生成开场</span>
+                        )}
+                      </div>
+                    )}
+
+                  {!!room.pending_checks?.length && <PendingChecks room={room} checks={room.pending_checks} onChange={() => load(room.id)} />}
+                  {room.busy && <p className="story-stage-status" role="status">{modelRetries.some(retry => retry.status === "waiting")
+                    ? "等待模型恢复，每 5 分钟重试一次" : (room.activity || "DM 正在回应") + "…"}</p>}
+                  {room.error && !room.busy && <p className="inline-error" role="alert">{room.error}</p>}
+                </>}
+                <nav className="channel-tabs" role="tablist" aria-label="频道">
+                  <button role="tab" aria-selected={channel === "story"} className={channel === "story" ? "active" : ""} onClick={() => switchChannel("story")}>
+                    <BookOpen size={14} />剧情
+                    {channel !== "story" && storySeen.current?.roomId === room.id && latestStorySeq > storySeen.current.seq && <i className="channel-dot" aria-label="有新剧情" />}
+                  </button>
+                  <button role="tab" aria-selected={channel === "chat"} className={channel === "chat" ? "active" : ""} onClick={() => switchChannel("chat")}>
+                    <MessageCircle size={14} />桌外聊天
+                    {channel !== "chat" && chatSeen.current?.roomId === room.id && chat.lastSeq > chatSeen.current.seq &&
+                      <b className="channel-count" aria-label="未读消息">{chat.history.filter(m => m.seq > chatSeen.current!.seq).length}</b>}
+                    {channel !== "chat" && chat.channel?.busy && <span className="typing" aria-hidden="true"><i /><i /><i /></span>}
+                  </button>
+                </nav>
+                {channel === "chat" && <ChatComposer chat={chat} submitKey={submitKey} />}
+                <div className="composer" hidden={channel !== "story"}>
+                  <div className="composer-top">
+                    <div className="character-tabs">
+                      {me.map((c) => (
+                        <button
+                          key={c.id}
+                          className={selected === c.id ? "selected" : ""}
+                          data-initial={c.name.slice(0, 1)}
+                          onClick={() => setSelected(c.id)}
+                        >
+                          {c.name}
+                        </button>
+                      ))}
+                      {!me.length && (
+                        <span className="muted">
+                          接管一位角色后即可提交行动
+                        </span>
+                      )}
+                    </div>
+                    {phase && (
+                      <span className={"phase " + phase.tone}>
+                        {phaseIcon}
+                        {phase.label}
+                      </span>
+                    )}
+                  </div>
+                  {focused.length > 0 && <p className="rule-note" role="status">
+                    本次由 {focusNames} 回应。{offFocus && " 如需介入，可以主动插话。"}
+                  </p>}
+                  <textarea
+                    aria-label="角色行动"
+                    value={text}
+                    onChange={(e) => setText(e.target.value)}
+                    disabled={
+                      !selected || !!room.coc_pending || (!!room.coc_current && selected !== room.coc_current) || !hasNarration || room.busy || room.paused || !!room.combat?.active || room.phase === "battle" || tableBusy || room.phase === "aftermath" || (room.pending_trade?.status === "open" || !!room.pending_level_ups?.length)
+                    }
+                    placeholder={
+                      hasNarration
+                        ? offFocus ? "如果想打断当前交流，请写下要说的话或要做的事…" : "描述你的行动，或说出角色的台词…"
+                        : "等待 DM 开场…"
+                    }
+                    onKeyDown={(e) => {
+                      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+                        e.preventDefault();
+                        submit(offFocus);
+                      }
+                    }}
+                  />
+                  {room.combat?.map && room.combat.active && <p className="rule-note">当前处于地图战斗。<button className="text-button" onClick={()=>setPage("combat")}>打开战场</button></p>}
+                  {room.phase === "aftermath" && <p className="rule-note">战果已保存，等待DM完成战后叙述。</p>}
+                  <div className="composer-bottom">
+                    <div className="dice-tools">
+                      <Dices size={16} />
+                      <input
+                        aria-label="骰子表达式"
+                        value={dice}
+                        onChange={(e) => setDice(e.target.value)}
+                        maxLength={40}
+                      />
+                      <div className="dice-quick">
+                        {QUICK_DICE.map((d) => (
+                          <button
+                            key={d}
+                            type="button"
+                            className={dice === d ? "active" : ""}
+                            onClick={() => setDice(d)}
+                          >
+                            {d}
+                          </button>
+                        ))}
+                      </div>
+                      <button
+                        className="roll"
+                        disabled={
+                          !selected ||
+                          !hasNarration ||
+                          pending ||
+                          room.busy ||
+                          room.paused
+                        }
+                        onClick={() =>
+                          act(() =>
+                            api(apiRoot + "/dice", {
+                              character_id: selected,
+                              notation: dice,
+                              request_id: requestId(),
+                            }),
+                          )
+                        }
+                      >
+                        掷骰
+                      </button>
+                    </div>
+                    <span className="shortcut" aria-hidden="true">
+                      <kbd>{submitKey}</kbd>
+                      <kbd>↵</kbd>
+                    </span>
+                    <button
+                      className="primary"
+                      disabled={
+                        !selected ||
+                        !hasNarration ||
+                        !text.trim() || !!room.coc_pending || (!!room.coc_current && selected !== room.coc_current) ||
+                        pending ||
+                        room.busy ||
+                        room.paused || !!room.combat?.active || room.phase === "battle" || tableBusy || room.phase === "aftermath" || (room.pending_trade?.status === "open" || !!room.pending_level_ups?.length)
+                      }
+                      onClick={() => submit(offFocus)}
+                    >
+                      <Send size={15} />
+                      {offFocus ? "主动插话" : "提交行动"}
+                    </button>
+                  </div>
+                </div>
+                {room.table_rest && channel === "story" && <TableDock key={room.id} roomId={room.id} rest={room.table_rest} job={room.story_power}>
+                  <RestPanel rest={room.table_rest} pending={pending} send={tableSend} party={room.characters} />
+                  <TableProfilePanel key={tableActor?.id} actor={tableActor} job={room.story_power}
+                    busy={room.busy} pending={pending || !!room.table_rest.vote || room.paused || room.phase === "battle" || room.phase === "aftermath"} error={room.error}
+                    canUse={hasNarration && !pending && !tableBusy && !room.table_rest.reason}
+                    send={tableSend} />
+                  {room.is_host && room.characters.filter((c) => c.id !== tableActor?.id && c.can_manage_ai &&
+                    (c.table?.preparation || c.table?.recovery)).map(c =>
+                    <TableProfilePanel key={c.id} actor={c} job={null} busy={room.busy}
+                      pending={pending || tableBusy} canUse={false} send={tableSend} />)}
+                </TableDock>}
+              </main>
+
             </div>
           </>
         )}
@@ -1630,7 +1613,7 @@ export function App() {
           <section
             className={
               "modal " + (page === "combat" && room?.combat?.map ? "tactical-modal " : "") +
-              (["recap", "rules", "combat", "sheet"].includes(page)
+              (["recap", "rules", "combat", "sheet", "story-history", "story-party"].includes(page)
                 ? "wide"
                 : "")
             }
@@ -1646,6 +1629,18 @@ export function App() {
             >
               <X size={18} />
             </button>
+            {page === "story-campaigns" && room && <><ModalTitle icon={<Compass size={19}/>} title="战役导航"/>{campaignNavigation}</>}
+            {page === "story-party" && partyMenu}
+            {page === "story-history" && room && <section className="story-history-menu">
+              <div className="story-history-heading">
+                <ModalTitle icon={<BookOpen size={19}/>} title="冒险记录"/>
+                <div className="story-heading-actions">
+                  {room.is_host && <button className="text-button" onClick={()=>setPage("checkpoints")}><GitBranch size={14}/>剧情存档</button>}
+                  <button className="text-button" onClick={jumpToLatest}>回到最新 <ArrowDown size={13}/></button>
+                </div>
+              </div>
+              {storyHistory}
+            </section>}
             {page === "adventure-library" && room?.is_host && room.adventure && <>
               <ModalTitle icon={<BookOpen size={19} />} title={room.adventure.title + " · 主持资料"} />
               <AdventureLibrary key={room.adventure.collection_id} roomId={room.id} collection={room.adventure.collection_id} />
