@@ -25,3 +25,23 @@ test("uses the cliff surface for buried cave walls and preserves separate obstac
   expect(map.obstacles).toHaveLength(4);
   expect(raisedBoard(map).walls).toHaveLength(4);
 });
+
+test("cuts only the portion of a full-height wall that covers a visible anchor", () => {
+  const board=raisedBoard({
+    width:9,height:6,
+    regions:[{id:"floor",name:"地面",elevation_ft:0,runs:Array.from({length:6},(_,y)=>[y,0,9])}],
+    obstacles:[{id:"wall",name:"墙",kind:"wall",from:{x:2.5,y:13},to:{x:42.5,y:13},height_ft:18,is_open:false}],
+  });
+  const full=board.walls[0];
+  const middle=Math.floor(full.crest.length/2);
+  const covered={x:full.crest[middle].x,y:full.crest[middle].y+25};
+  const [cut]=board.drawWalls([covered]);
+  expect(full.cut).toBe(false);
+  expect(full.cap).toBeTruthy();
+  expect(full.end).toBeTruthy();
+  expect(cut.cut).toBe(true);
+  expect(cut.crest[middle].y).toBeGreaterThan(full.crest[middle].y+50);
+  expect(cut.crest[0]).toEqual(full.crest[0]);
+  expect(cut.crest.at(-1)).toEqual(full.crest.at(-1));
+  expect(board.drawWalls([{x:covered.x+1000,y:covered.y}])[0]).toEqual(full);
+});

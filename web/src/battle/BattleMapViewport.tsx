@@ -1,11 +1,11 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
-import { Grid2X2, LocateFixed, Maximize, Minus, Plus } from "lucide-react";
+import { Grid2X2, Layers, LocateFixed, Maximize, Minus, Plus } from "lucide-react";
 
 type Point = {x:number; y:number};
 const zoomSteps = [1, 1.5, 2, 3, 4, 6, 8, 12];
 
-export function BattleMapViewport({width,height,focus,showGrid,onToggleGrid,onLeave,children}:{
-  width:number; height:number; focus?:Point; showGrid:boolean; onToggleGrid:()=>void; onLeave:()=>void; children:ReactNode;
+export function BattleMapViewport({width,height,focus,showGrid,onToggleGrid,cutWalls,onToggleWalls,onLeave,children}:{
+  width:number; height:number; focus?:Point; showGrid:boolean; onToggleGrid:()=>void; cutWalls:boolean; onToggleWalls?:()=>void; onLeave:()=>void; children:ReactNode;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
@@ -91,6 +91,9 @@ export function BattleMapViewport({width,height,focus,showGrid,onToggleGrid,onLe
       <button type="button" aria-label="放大地图" title="放大地图" disabled={zoomIndex===zoomSteps.length-1} onClick={()=>changeZoom(zoomIndex+1)}><Plus size={16}/></button>
       <button type="button" title="适应窗口" disabled={zoomIndex===0} onClick={()=>changeZoom(0)}><Maximize size={15}/>全图</button>
       <button type="button" aria-label="显示地格与标高" aria-pressed={showGrid} onClick={onToggleGrid}><Grid2X2 size={15}/></button>
+      {onToggleWalls && <button type="button" aria-label="自动剖切墙体" aria-pressed={cutWalls}
+        title={cutWalls?"显示完整墙体":"自动剖切挡住棋子与路线的墙体"}
+        onClick={onToggleWalls}><Layers size={15}/><span>{cutWalls?"剖切":"全高"}</span></button>}
       {focus && <button type="button" onClick={()=>{
         if (zoomIndex===0) changeZoom(2,focus);
         else panTo(focus);

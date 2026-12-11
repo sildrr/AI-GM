@@ -203,6 +203,7 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn, t
   const map=state?.map;
   const board=useMemo(()=>map ? raisedBoard(map,cave) : undefined,[map,cave]);
   const [showGrid,setShowGrid] = useState(true);
+  const [cutWalls,setCutWalls] = useState(true);
   const paintId = useId().replace(/:/g,"");
   const [error,setError] = useState("");
   const [submitting,setSubmitting] = useState(false);
@@ -545,6 +546,15 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn, t
   const tokenFx = fx?.tokens ?? {};
   const aimLine = ready && casting && place && (ground || (aim==="unit" && targets[0] && units.get(targets[0])));
   const aimTo = ground ?? (targets[0] ? units.get(targets[0])?.position : undefined);
+  const presentedUnits = state.units.filter(unit=>!unit.banished&&!unit.dead && (unit.visible || unit.controlled));
+  const wallAnchors = cutWalls ? [
+    ...presentedUnits.map(unit=>board.at(unit.position,unit.altitude)),
+    ...shownRoute?.path.map(point=>board.at(point,altitude!==""?Number(altitude):actor?.altitude)) ?? [],
+    ...(ground ? [board.at(ground)] : []),
+    ...state.map.stair_edges?.flatMap(edge=>[board.at(edge.from),board.at(edge.to)]) ?? [],
+    ...state.map.light_sources?.map(source=>board.at(source.position)) ?? [],
+  ] : [];
+  const walls = wallAnchors.length ? board.drawWalls(wallAnchors) : board.walls;
 
   return <section className={"combat-panel el-"+element}>
     <header className="combat-heading">
@@ -569,6 +579,7 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn, t
       <div className="combat-board-wrap">
         <BattleMapViewport key={state.encounter_id} width={board.width} height={board.height}
           focus={active && (active.visible || active.controlled) ? board.at(active.position, active.altitude) : undefined}
+          cutWalls={cutWalls} onToggleWalls={board.walls.some(wall=>wall.cap) ? ()=>setCutWalls(value=>!value) : undefined}
           showGrid={showGrid} onToggleGrid={()=>setShowGrid(value=>!value)} onLeave={()=>setHover(undefined)}>
           <defs>
             {[...new Set(state.map.regions.map(region=>region.elevation_ft))].map(z=>
@@ -674,13 +685,14 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn, t
             </g>;
           })}
           {[
-          ...board.walls.map(({wall,depth,bottom,crest,face,cap})=>({
-            depth, node:<g key={wall.id} className={`raised-obstacle ${wall.kind} ${cap?"stone-cutaway":""} ${wall.is_open?"open":""}`} pointerEvents="none">
+          ...walls.map(({wall,depth,bottom,crest,face,cap,end,cut})=>({
+            depth, node:<g key={wall.id} className={`raised-obstacle ${wall.kind} ${cap?"stone-wall":""} ${cut?"cutaway":""} ${wall.is_open?"open":""}`} pointerEvents="none">
               {!wall.is_open && <polygon points={face}/>}
               {!wall.is_open && wall.kind==="wall" && <>
                 <polygon points={face} style={{fill:`url(#${paintId}-cliff)`}}/>
                 <polygon points={face} style={{fill:`url(#${paintId}-depth)`}}/>
               </>}
+              {end && <polygon points={end} className="stone-end" style={{fill:`url(#${paintId}-cliff)`}}/>}
               {cap && <polygon className="stone-crest" points={cap} style={{fill:`url(#${paintId}-cliff)`}}/>}
               {!cap && <polyline points={points(wall.is_open ? bottom : crest)}/>}
               <title>{wall.name}</title>

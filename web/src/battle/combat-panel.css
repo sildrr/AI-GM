@@ -480,4 +480,6 @@
   --matte-ground:#316872;
 }
 .combat-tile.matte.area-preview { --matte-ground:#684d8d; }
-.raised-obstacle.stone-cutaway .stone-crest { filter:brightness(1.24); }
+.raised-obstacle.stone-wall .stone-crest { filter:brightness(1.21); stroke:#201a17; stroke-width:.7; }
+.raised-obstacle.stone-wall .stone-end { filter:brightness(.68); }
+.combat-map-toolbar button[aria-pressed="true"] { color:#f4c59c; background:#3a2b21; }

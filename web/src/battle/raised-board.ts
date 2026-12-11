@@ -3,7 +3,7 @@ import { center } from "./hex";
 export type Point = {x:number; y:number};
 type Region = {id:string; name:string; elevation_ft:number; runs:number[][]};
 type Wall = {id:string; kind:string; name:string; from:Point; to:Point; is_open:boolean; base_elevation_ft?:number; height_ft?:number};
-type ProjectedWall = {wall:Wall; depth:number; bottom:Point[]; crest:Point[]; face:string; cap?:string};
+type ProjectedWall = {wall:Wall; depth:number; bottom:Point[]; crest:Point[]; face:string; cap?:string; end?:string; cut?:boolean};
 type Stair = {from:Point; to:Point};
 export type RaisedMap = {width:number; height:number; regions:Region[]; obstacles:Wall[]; stair_edges?:Stair[]; blocked_ground?:Point[]};
 const radians = Math.PI/180;
@@ -49,22 +49,14 @@ export function raisedBoard(map:RaisedMap, cave = false) {
     return {x:point.x,y:point.y*scaleY-z*scaleZ};
   };
   const cameraDepth=(p:Point)=>rotate(p).y;
-  const averageDepth=tiles.reduce((sum,tile)=>sum+cameraDepth(tile.origin),0)/tiles.length;
-  function visibleWallHeight(wall:Wall) {
-    const height = wall.height_ft ?? 10;
-    // A tabletop cutaway keeps tall partitions from swallowing the playable floor.
-    if (wall.kind !== "wall") return height;
-    const middle={x:(wall.from.x+wall.to.x)*5,y:(wall.from.y+wall.to.y)*5};
-    const depth=cameraDepth(middle);
-    return Math.min(height, cave ? (depth>averageDepth ? 1.5 : 3) : 6);
-  }
+  const middleDepth=tiles.reduce((sum,tile)=>sum+cameraDepth(tile.origin),0)/tiles.length;
   const bounds=tiles.flatMap(tile=>vertices(tile.origin).flatMap(vertex=>[
     raw(vertex,tile.region.elevation_ft),raw(vertex,base-1.5),
   ]));
   for(const wall of map.obstacles) {
     for(const point of [wall.from,wall.to]) {
       const foot={x:point.x*10,y:point.y*10}, z=wall.base_elevation_ft ?? 0;
-      bounds.push(raw(foot,z),raw(foot,z+visibleWallHeight(wall)));
+      bounds.push(raw(foot,z),raw(foot,z+(wall.height_ft ?? 10)));
     }
   }
   const xMin=Math.min(...bounds.map(p=>p.x)), yMin=Math.min(...bounds.map(p=>p.y));
@@ -142,16 +134,16 @@ export function raisedBoard(map:RaisedMap, cave = false) {
     return elevation;
   }
 
-  const walls=map.obstacles.flatMap<ProjectedWall>(wall=>{
+  const wallGeometry=map.obstacles.flatMap(wall=>{
     const a={x:wall.from.x*10,y:wall.from.y*10}, b={x:wall.to.x*10,y:wall.to.y*10};
     const dx=b.x-a.x, dy=b.y-a.y, length=Math.hypot(dx,dy);
-    const normal={x:-dy/length,y:dx/length};
-    const z=wall.base_elevation_ft ?? 0, top=z+visibleWallHeight(wall);
+    const normal=length ? {x:-dy/length,y:dx/length} : {x:0,y:0};
+    const z=wall.base_elevation_ft ?? 0, top=z+(wall.height_ft ?? 10);
     const along=(t:number,offset=0)=>({x:a.x+t*dx+offset*normal.x,y:a.y+t*dy+offset*normal.y});
-    const stoneWall=cave&&wall.kind==="wall"&&length>0;
+    const solid=wall.kind==="wall"&&length>0;
     const count=Math.max(2,Math.ceil(length/18));
 
-    if(stoneWall) {
+    if(cave && solid) {
       // The raised surface already draws this wall if the whole segment hugs a cliff
       // and sits within its vertical span. Keep doors, windows and protruding walls.
       const samples=Array.from({length:count},(_,i)=>{
@@ -167,22 +159,52 @@ export function raisedBoard(map:RaisedMap, cave = false) {
 
     const depth=(cameraDepth(a)+cameraDepth(b))/2;
     const bottom=[project(a,z),project(b,z)];
-    if(!stoneWall) {
-      const crest=[project(a,top),project(b,top)];
-      return [{wall,depth,bottom,crest,face:points([...bottom,...[...crest].reverse()]),cap:undefined}];
-    }
-
-    // The stone silhouette follows the obstacle's footprint, with shallow chips
-    // along the cutaway crest. The fixed geometry keeps door gaps clear.
     const seed=[...wall.id].reduce((sum,char)=>sum+char.charCodeAt(0),0);
-    const profile=Array.from({length:count+1},(_,i)=>({
-      t:i/count,
-      z:top-(top-z)*[.02,.25,.06,.36,.14,.05,.21][(seed+i*5)%7],
-    }));
-    const crest=profile.map(p=>project(along(p.t),p.z));
-    const back=profile.map(p=>project(along(p.t,6),p.z-.35)).reverse();
-    return [{wall,depth,bottom,crest,face:points([...bottom,...[...crest].reverse()]),cap:points([...crest,...back])}];
+    const thickness=cave?11:8;
+    const front=cameraDepth(along(.5,thickness))>depth;
+    const near=front ? thickness/2 : -thickness/2;
+    const cutHeight=Math.min(top-z,cave?4:3.5);
+    const faceAt=(t:number)=>project(along(t,near),z);
+    const profile=Array.from({length:count+1},(_,i)=>{
+      const t=i/count;
+      const chip=cave ? [.05,.62,.18,.8,.38,.11,.52][(seed+i*5)%7] : 0;
+      return {t,fullHeight:Math.max(z,top-chip),foot:faceAt(t)};
+    });
+    const nearEnd=cameraDepth(b)>cameraDepth(a) ? 1 : 0;
+
+    return [{wall, draw(anchors:Point[]):ProjectedWall {
+      if(!solid) {
+        const crest=[project(a,top),project(b,top)];
+        return {wall,depth,bottom,crest,face:points([...bottom,crest[1],crest[0]])};
+      }
+
+      // Keep the near rim low enough to read the room behind it. A second,
+      // deeper cut follows the covered token or tactical point along the wall.
+      const nearRim=anchors.length>0 && depth>middleDepth;
+      let cut=false;
+      const levels=profile.map(({t,fullHeight,foot})=>{
+        const shoulder=Math.abs(t-.5)*2;
+        const ordinary=nearRim ? Math.min(fullHeight,z+6.5+shoulder*1.8) : fullHeight;
+        const crown=project(along(t,near),ordinary);
+        let amount=0;
+        for(const point of anchors) {
+          if(point.y>foot.y+2||point.y<crown.y-5) continue;
+          const proximity=Math.max(0,Math.min(1,(53-Math.abs(point.x-foot.x))/25));
+          amount=Math.max(amount,proximity*proximity*(3-2*proximity));
+        }
+        cut ||= amount>.01 || ordinary<fullHeight;
+        return ordinary + amount*(Math.min(ordinary,z+cutHeight)-ordinary);
+      });
+      const crest=profile.map(({t},i)=>project(along(t,near),levels[i]));
+      const back=profile.map(({t},i)=>project(along(t,-near),levels[i]));
+      const face=points([faceAt(0),faceAt(1),...[...crest].reverse()]);
+      const endIndex=nearEnd===1 ? crest.length-1 : 0;
+      const end=points([faceAt(nearEnd),project(along(nearEnd,-near),z),back[endIndex],crest[endIndex]]);
+      return {wall,depth,bottom,crest,face,cap:points([...crest,...back.reverse()]),end,cut};
+    }}];
   });
+  const drawWalls=(anchors:Point[]=[])=>wallGeometry.map(({draw})=>draw(anchors));
+  const walls=drawWalls();
   const sharedCorners=({from,to}:Stair)=>{
     const upperCorners=new Set(vertices(center(to)).map(cornerKey));
     return vertices(center(from)).filter(vertex=>upperCorners.has(cornerKey(vertex)));
@@ -242,5 +264,5 @@ export function raisedBoard(map:RaisedMap, cave = false) {
     faces:faces(tile),
     rim:rim(tile),
   }));
-  return {width,height:heightPx, at, polygon, tiles:surfaces, walls, stairways, labels, floorTransform, depth: (p:Point)=>cameraDepth(center(p)), elevation:height};
+  return {width,height:heightPx, at, polygon, tiles:surfaces, walls, drawWalls, stairways, labels, floorTransform, depth: (p:Point)=>cameraDepth(center(p)), elevation:height};
 }
