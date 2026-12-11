@@ -2,7 +2,6 @@
 import os
 from pathlib import Path
 import secrets
-import tomllib
 
 from fastapi.responses import RedirectResponse
 import uvicorn
@@ -14,7 +13,8 @@ os.environ["GM_WEB_DATA"] = str(runtime)
 os.environ["GM_WEB_SESSION_COOKIE"] = "ember_story_preview"
 os.environ["GM_BATTLE_LAB"] = "0"
 
-from app.main import app, character
+from app.main import ProfileInput, app, character
+from app.model_profiles import load_profiles
 from app import dnd2024 as dnd, inventory
 from app.store import emit, now, uid
 
@@ -22,16 +22,9 @@ store = app.state.store
 accounts = app.state.accounts
 
 
-def configure_image_model():
+def configure_models():
     source = ROOT.parent / "ai-gm-web/.runtime/model-profiles.toml"
-    if not source.is_file():
-        return
-    with source.open("rb") as file:
-        config = tomllib.load(file)
-    for row in config["models"]:
-        if row["id"] == "local-gpt-image":
-            store.put("profiles", config.get("defaults", {}) | row)
-            return
+    load_profiles(source, store, ProfileInput)
 
 
 def seed():
@@ -69,6 +62,6 @@ def preview():
 
 
 if __name__ == "__main__":
-    configure_image_model()
+    configure_models()
     seed()
     uvicorn.run(app, host="127.0.0.1", port=8768)

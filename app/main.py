@@ -300,6 +300,8 @@ def create_app(data_dir=None, battle_lab=None):
     app.include_router(scene_art.router(store, actor, room_for))
 
     def ensure_profile(key):
+        if key == scene_art.PROFILE_ID:
+            raise HTTPException(400, "该模型用于场景出图，请选择对话模型。")
         if not store.get("profiles", key):
             raise HTTPException(400, "请先配置或选择模型。")
 
@@ -525,6 +527,7 @@ def create_app(data_dir=None, battle_lab=None):
                     | {"demo": bool(p.get("demo"))}
                 ) | {"companion_id": profile_companion(p)}
                 for p in store.all("profiles")
+                if p["id"] != scene_art.PROFILE_ID
             ],
         }
 
