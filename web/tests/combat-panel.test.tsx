@@ -239,3 +239,21 @@ test("initiative log identifies the surprised combatant and shows both dice", as
   expect(log).toContain("卫兵 · 先攻 d20 → 6");
   expect(log).not.toContain("游侠 · 先攻 19 · 受突袭");
 });
+
+test("raised tiles, stair edges, tokens and a route share the oblique projection", async () => {
+  snapshot.map.regions = [
+    {id:"floor", name:"下层", elevation_ft:0, runs:[[0,0,4],[1,0,4]]},
+    {id:"ledge", name:"岩台", elevation_ft:10, runs:[[2,0,4],[3,0,4]]},
+  ];
+  snapshot.map.stair_edges = [{from:{x:0,y:1},to:{x:0,y:2}}];
+  await render();
+  await tile("移动");
+  await hex(0,2);
+  const route = container.querySelector(".combat-route-line")!.getAttribute("points")!.split(" ");
+  expect(Number(route[2].split(",")[1])).toBeLessThan(Number(route[1].split(",")[1]));
+  expect(container.querySelectorAll(".raised-stair")).toHaveLength(1);
+  expect(container.querySelector('[aria-label^="坐标 0, 2"]')?.getAttribute("aria-label")).toContain("高度 10 尺");
+  expect(container.textContent).toContain("岩台 · +10 尺");
+  await confirm();
+  expect(submitted().intent.path).toEqual([{x:0,y:1},{x:0,y:2}]);
+});

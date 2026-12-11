@@ -180,7 +180,7 @@ def character(name, role, owner, profile, mode, persona="", hp=12, ac=13):
 
 def create_app(data_dir=None, battle_lab=None):
     lab = os.environ.get("GM_BATTLE_LAB") == "1" if battle_lab is None else battle_lab
-    cookie_name = "gm_battle_session" if lab else "gm_session"
+    cookie_name = os.environ.get("GM_WEB_SESSION_COOKIE", "gm_battle_session" if lab else "gm_session")
     store = Store(
         Path(data_dir or os.environ.get("GM_WEB_DATA", ROOT / ".runtime"))
         / "game.sqlite3"

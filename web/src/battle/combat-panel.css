@@ -288,3 +288,34 @@
 /* The panel lives inside the app modal; opt out of its form-label spacing. */
 .combat-panel label { margin:0; }
 .combat-panel .combat-check input { margin:0; width:15px; height:15px; }
+
+/* Oblique tabletop surface. Textures never intercept an action or hide the grid. */
+.combat-map-surface { background:radial-gradient(ellipse at 48% 50%,#251f26,#09090f 74%); }
+.tile-texture { opacity:.22; mix-blend-mode:soft-light; }
+.combat-riser polygon:first-child { stroke:#433a36; stroke-width:.75; }
+.rock-texture { opacity:.42; mix-blend-mode:multiply; }
+.combat-tile { stroke:#797178; stroke-width:1.05; }
+.combat-tile.light-bright { fill:#8c6745; }
+.combat-tile.light-bright.region-1 { fill:#8a6444; }
+.combat-tile.light-bright.region-2 { fill:#8b754e; }
+.combat-tile.light-dim { fill:#4a4055; }
+.combat-tile.light-dark { fill:#272b3a; }
+.combat-tile.reachable { fill:#29505d; stroke:#6a949a; }
+.combat-tile.in-range:not(.reachable):not(.chosen):not(.area-preview) { stroke:#ae946d; stroke-width:1.6; }
+.combat-tile.route { fill:#24586a; stroke:#8fd6e8; }
+.combat-tile.area-preview { fill:#65419a; stroke:#d3b4ff; }
+.combat-tile.chosen { fill:#ad583a; stroke:#ffc29d; }
+.raised-obstacle polygon { fill:#4e4346a6; stroke:#827569; stroke-width:1; }
+.raised-obstacle polyline { fill:none; stroke:#b29a83; stroke-width:2; stroke-linecap:round; }
+.raised-obstacle.door polygon { fill:#946425e0; }
+.raised-obstacle.window polygon { fill:#59748133; stroke-dasharray:4 3; }
+.raised-obstacle.open polyline { stroke:#7bc78b; stroke-dasharray:4 4; }
+.raised-stair polygon { fill:#b0a18c; stroke:#352a25; stroke-width:1.5; }
+.raised-stair polyline { fill:none; stroke:#544741; stroke-width:2.5; }
+.raised-light { color:#ffab50; }
+.raised-light path { fill:#ffd997; stroke:#f58546; stroke-width:2; }
+.raised-terrain-label { fill:#f8e2bf; stroke:#211917; stroke-width:5; paint-order:stroke; text-anchor:middle; font-size:13px; font-weight:700; }
+.combat-unit .token-base { fill:#152126; stroke:#6099aa; stroke-width:2; }
+.combat-unit.enemy .token-base { fill:#2d1717; stroke:#b26557; }
+
+@media (min-width: 900px) { .combat-map-viewport { max-height:62vh; } }

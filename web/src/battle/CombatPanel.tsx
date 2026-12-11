@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState, type ComponentType } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import {
   ArrowLeft, ArrowUpFromLine, Biohazard, Brain, Check, Crosshair, Dices, Droplet, EyeOff, Flame,
   FlaskConical, Footprints, Hand, HandHelping, HeartPulse, Package, ScrollText, Search, Shield,
   ShieldHalf, SkipForward, Skull, Snowflake, Sparkles, Star, Sun, Sword, Swords, Undo2, WandSparkles,
   Waves, Wind, X, Zap,
 } from "lucide-react";
-import { center, extent, polygon } from "./hex";
+import { center } from "./hex";
+import { raisedBoard, points, type RaisedMap } from "./raised-board";
+import stoneTexture from "./assets/cave-stone.webp";
 import { BattleMapViewport } from "./BattleMapViewport";
 import { buildFx, type FxBatch } from "./fx";
 import { Pips, ResourceGrid, SlotTrack, type Recovery } from "../resources";
@@ -38,8 +40,7 @@ type Snapshot = {
   encounter_id:string; revision:number; active:boolean; paused:boolean; busy:boolean; error:string;
   phase:string; round:number; current_id:string; focus_id:string; control_source:string;
   can_act:boolean; host_takeover?:boolean; can_fly?:boolean; metamagic?:string[]; driver:"human"|"companion"|"dm"; outcome_label?:string;
-  map:{width:number;height:number;regions:{id:string;name:string;elevation_ft:number;runs:number[][]}[];
-    blocked_ground?:Point[]; obstacles:{id:string;kind:string;name:string;is_open:boolean;from:Point;to:Point}[]};
+  map:RaisedMap & {light_sources?:{position:Point; bright_ft:number; dim_ft:number}[]};
   lighting?:LightLevel[][];
   order:string[]; units:Unit[]; objects:ObjectView[]; zones:{id:string;label:string;cells:Point[];center?:Point}[];
   actions:Action[]; weapons:Weapon[]; reachable:Route[]; events:RuleEvent[];
@@ -196,6 +197,8 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn}:{
 }) {
   const root = `/api/rooms/${roomId}`;
   const [state,setState] = useState<Snapshot>();
+  const map=state?.map;
+  const board=useMemo(()=>map ? raisedBoard(map) : undefined,[map]);
   const [error,setError] = useState("");
   const [submitting,setSubmitting] = useState(false);
   const [actionId,setActionId] = useState("");
@@ -355,7 +358,7 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn}:{
       busy.current=false; setSubmitting(false);
     }
   }
-  if (!state) return <div className="combat-loading">{error || "正在读取战场…"}</div>;
+  if (!state || !board) return <div className="combat-loading">{error || "正在读取战场…"}</div>;
 
   const units = new Map(state.units.map(unit=>[unit.id,unit]));
   const labels = tokenLabels(state.units);
@@ -387,7 +390,6 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn}:{
   const groundGaps = new Set(state.map.blocked_ground?.map(pointKey));
   const currentPreview = previewRequest && areaPreview?.key === previewRequest ? areaPreview : undefined;
   const previewCells = new Set(currentPreview?.cells.map(pointKey));
-  const board = extent(state.map);
   const reactions = decision?.rule_id==="core.opportunity_attack";
   const allowed = !submitting && state.can_act && !!decision;
   const range = (action?.form === "attack" ? selectedUse?.reach ?? weapon?.reach : feet(action?.range)) ?? 0;
@@ -564,51 +566,92 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn}:{
     <div className="combat-layout">
       <div className="combat-board-wrap">
         <BattleMapViewport key={state.encounter_id} width={board.width} height={board.height}
-          focus={active && center(active.position)} onLeave={()=>setHover(undefined)}>
+          focus={active && board.at(active.position, active.altitude)} onLeave={()=>setHover(undefined)}>
           <defs>
+            <pattern id="cave-stone" patternUnits="userSpaceOnUse" width="340" height="290">
+              <image href={stoneTexture} width="340" height="290" preserveAspectRatio="none"/>
+            </pattern>
+            <linearGradient id="rock-depth" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stopColor="#846b52"/><stop offset="1" stopColor="#21232c"/>
+            </linearGradient>
             <radialGradient id="cb-glow"><stop offset="0" stopColor="currentColor" stopOpacity=".9"/><stop offset="1" stopColor="currentColor" stopOpacity="0"/></radialGradient>
           </defs>
-          {state.map.regions.flatMap((region,index)=>region.runs.flatMap(([y,x,n])=>Array.from({length:n},(_,i)=>{
-            const p={x:x+i,y}, key=pointKey(p);
+          {board.tiles.map(tile=>{
+            const {position:p,region,index} = tile, key=pointKey(p);
             const light = state.lighting?.[p.y]?.[p.x];
             const chosenPoint = key===pointKey(ground)||key===pointKey(secondPoint)||area.some(item=>pointKey(item)===key);
             const inRange = range && actor && Math.hypot((center(p).x-center(actor.position).x)/10,
               (center(p).y-center(actor.position).y)/10, region.elevation_ft-actorHeight-actor.altitude) <= range+0.00001;
             const enabled = ready && !!action && (action.form==="move" ? possible.has(key) : (casting || action.form==="utility") && aim!=="unit");
-            return <polygon key={key} points={polygon(p,1)} className={`combat-tile region-${index%5} ${light ? "light-"+light : ""} ${region.elevation_ft?"raised":""} ${groundGaps.has(key)?"gap":""} ${zoneCells.has(key)?"zone":""} ${inRange?"in-range":""} ${action?.form==="move"&&possible.has(key)?"reachable":""} ${routeCells.has(key)?(selectedRoute?"route":"route-preview"):""} ${previewCells.has(key)?"area-preview":""} ${chosenPoint?"chosen":""} ${enabled?"pickable":""}`}
+            const top = board.polygon(p, 1);
+            return <g key={key}>
+              {board.faces(tile).map(face=><g key={face.index} className="combat-riser" pointerEvents="none">
+                <polygon points={face.polygon} fill="url(#rock-depth)"/>
+                <polygon points={face.polygon} fill="url(#cave-stone)" className="rock-texture"/>
+              </g>)}
+              <polygon points={top} className={`combat-tile region-${index%5} ${light ? "light-"+light : ""} ${region.elevation_ft?"raised":""} ${groundGaps.has(key)?"gap":""} ${zoneCells.has(key)?"zone":""} ${inRange?"in-range":""} ${action?.form==="move"&&possible.has(key)?"reachable":""} ${routeCells.has(key)?(selectedRoute?"route":"route-preview"):""} ${previewCells.has(key)?"area-preview":""} ${chosenPoint?"chosen":""} ${enabled?"pickable":""}`}
               role={enabled?"button":undefined} tabIndex={enabled&&chosenPoint?0:undefined} aria-label={`坐标 ${p.x}, ${p.y} · ${region.name} · 高度 ${region.elevation_ft} 尺${light ? " · "+LIGHT_LABEL[light] : ""}${previewCells.has(key)?" · 法术范围":""}`}
               onClick={()=>pickPoint(p)} onMouseEnter={()=>enabled&&setHover(p)}
               onKeyDown={e=>{ if(e.key==="Enter" || e.key===" ") { e.preventDefault();pickPoint(p); } }}>
               <title>{region.name} · {p.x},{p.y} · {region.elevation_ft} 尺{light ? " · "+LIGHT_LABEL[light] : ""}</title>
-            </polygon>;
-          })))}
-          {state.map.obstacles.map(obstacle=><line key={obstacle.id} x1={10*obstacle.from.x} y1={10*obstacle.from.y} x2={10*obstacle.to.x} y2={10*obstacle.to.y}
-            className={`combat-obstacle ${obstacle.kind} ${obstacle.is_open?"open":""}`}><title>{obstacle.name}</title></line>)}
-          {place && shownRoute && action?.form==="move" && <polyline className={"combat-route-line"+(selectedRoute?"":" preview")} points={[place,...shownRoute.path].map(point=>{const c=center(point);return `${c.x},${c.y}`;}).join(" ")}/>}
-          {aimLine && aimTo && <line className="combat-aim-line" x1={center(place!).x} y1={center(place!).y} x2={center(aimTo).x} y2={center(aimTo).y}/>}
+              </polygon>
+              {!groundGaps.has(key) && <polygon points={top} fill="url(#cave-stone)" className="tile-texture" pointerEvents="none"/>}
+            </g>;
+          })}
+          {state.map.obstacles.map(obstacle=>{
+            const {bottom,top}=board.wallQuad(obstacle);
+            return <g key={obstacle.id} className={`raised-obstacle ${obstacle.kind} ${obstacle.is_open?"open":""}`} pointerEvents="none">
+              {!obstacle.is_open && <polygon points={points([bottom[0],bottom[1],top[1],top[0]])}/>}
+              <polyline points={points(obstacle.is_open ? bottom : top)}/><title>{obstacle.name}</title>
+            </g>;
+          })}
+          {(state.map.stair_edges ?? []).map(edge=>{
+            const stair=board.stairsShape(edge);
+            return <g key={pointKey(edge.from)+":"+pointKey(edge.to)} className="raised-stair" pointerEvents="none">
+              <polygon points={stair.body}/>{stair.steps.map(line=><polyline key={line} points={line}/>)}
+              <title>楼梯 · {board.elevation(edge.from)} 尺至 {board.elevation(edge.to)} 尺</title>
+            </g>;
+          })}
+          {state.map.light_sources?.map((source,i)=>{
+            const p=board.at(source.position);
+            return <g key={i} className="raised-light" transform={`translate(${p.x},${p.y})`} pointerEvents="none">
+              <circle r={24} fill="url(#cb-glow)"/>
+              <path d="M0-15C2-7 8-9 8-3A8 8 0 0 1-8-3C-7-7-4-7 0-15Z"/>
+              <title>环境光源</title>
+            </g>;
+          })}
+          {board.labels.map(label=><text key={label.id} x={label.position.x} y={label.position.y-26}
+            className="raised-terrain-label" pointerEvents="none">{label.text}</text>)}
+          {place && shownRoute && action?.form==="move" && <polyline className={"combat-route-line"+(selectedRoute?"":" preview")} points={[place,...shownRoute.path].map((point,index)=>{
+            const flight=index>0 && altitude!=="" ? Number(altitude) : active?.altitude;
+            const c=board.at(point,flight);
+            return `${c.x},${c.y}`;
+          }).join(" ")}/>}
+          {aimLine && aimTo && <line className="combat-aim-line" x1={board.at(place!,active?.altitude).x} y1={board.at(place!,active?.altitude).y} x2={board.at(aimTo).x} y2={board.at(aimTo).y}/>}
           {[ground && action?.form!=="move" ? {p:ground, k:"primary"} : null, secondPoint ? {p:secondPoint, k:"secondary"} : null].filter(Boolean).map(m=>{
-            const c=center(m!.p);
+            const c=board.at(m!.p);
             return <g key={m!.k} className={"combat-reticle "+m!.k} transform={`translate(${c.x},${c.y})`} pointerEvents="none">
               <circle r={14}/><path d="M-20 0h9M11 0h9M0-20v9M0 11v9"/>
             </g>;
           })}
-          {selectedRoute && action?.form==="move" && (()=>{const c=center(selectedRoute.destination);return <g className="combat-reticle move" transform={`translate(${c.x},${c.y})`} pointerEvents="none"><circle r={14}/><path d="M-20 0h9M11 0h9M0-20v9M0 11v9"/></g>;})()}
+          {selectedRoute && action?.form==="move" && (()=>{const c=board.at(selectedRoute.destination);return <g className="combat-reticle move" transform={`translate(${c.x},${c.y})`} pointerEvents="none"><circle r={14}/><path d="M-20 0h9M11 0h9M0-20v9M0 11v9"/></g>;})()}
           {state.objects.filter(obj=>!obj.carried_by&&!obj.map_obstacle).map(obj=>{
-            const c=center(obj.position);
+            const c=board.at(obj.position);
             return <g key={obj.id} className={"combat-object"+(obj.id===objectId||targets.includes(obj.id)?" selected":"")} onClick={()=>pickObject(obj)}>
               <rect x={c.x-9} y={c.y-9} width={18} height={18} rx={3}/><title>{obj.name}</title>
             </g>;
           })}
           {state.units.filter(unit=>!unit.banished&&!unit.dead && (unit.visible || unit.controlled)).map(unit=>{
-            const c=center(unit.position), pct=unit.max_hp?Math.max(0,Math.min(1,unit.hp/unit.max_hp)):0;
+            const c=board.at(unit.position,unit.altitude), pct=unit.max_hp?Math.max(0,Math.min(1,unit.hp/unit.max_hp)):0;
             const motion = tokenFx[unit.id];
-            const toward = motion?.toward ? {x:center(motion.toward).x-c.x, y:center(motion.toward).y-c.y} : {x:0,y:0};
+            const toward = motion?.toward ? {x:board.at(motion.toward).x-c.x, y:board.at(motion.toward).y-c.y} : {x:0,y:0};
             const len = Math.hypot(toward.x,toward.y)||1;
             return <g key={unit.id} className={unitClass(unit)} style={{transform:`translate(${c.x}px,${c.y}px)`}}
                 role="button" tabIndex={0} aria-label={`${unit.name} ${unit.hp} 生命值`} onClick={()=>selectUnit(unit)}
                 onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectUnit(unit);}}}>
               <g key={motion ? `${fx?.id}:${motion.kind}` : "still"} className={motion ? "fx-"+motion.kind : undefined}
                  style={motion ? {animationDelay:`${motion.delay}ms`, ["--dx" as string]:`${toward.x/len*14}px`, ["--dy" as string]:`${toward.y/len*14}px`} : undefined}>
+                <ellipse className="token-base" cy={11} rx={21} ry={9}/>
                 <circle className="token-ring" r={21}/>
                 <circle className="token-hp" r={21} strokeDasharray={`${pct*132} 132`} transform="rotate(-90)"/>
                 <circle className="token-body" r={17}/>
@@ -618,7 +661,7 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn}:{
               <title>{unit.name} · {unit.hp}/{unit.max_hp} HP{unit.altitude ?` · 高度 ${unit.altitude} 尺`:""}</title>
             </g>;
           })}
-          {fx && <FxLayer key={fx.id} batch={fx}/>}
+          {fx && <FxLayer key={fx.id} batch={fx} board={board}/>}
         </BattleMapViewport>
         {state.lighting && <div className="combat-lighting-key" aria-label="地面光照图例">
           {Object.entries(LIGHT_LABEL).map(([level, label]) => <span key={level}>
@@ -792,13 +835,13 @@ const ELEMENT_COLORS:Record<string,string> = {
   force:"#d7a8ff", psychic:"#ff9de3", acid:"#a8ef6c", poison:"#7fd16a", heal:"#8ff0a4", physical:"#ffe2c8", arcane:"#e6c6ff",
   slashing:"#ffe2c8", piercing:"#ffe2c8", bludgeoning:"#ffe2c8",
 };
-function FxLayer({batch}:{batch:FxBatch}) {
+function FxLayer({batch,board}:{batch:FxBatch;board:ReturnType<typeof raisedBoard>}) {
   return <g className="combat-fx" pointerEvents="none">
     {batch.items.map((item,i)=>{
       const style = {animationDelay:`${item.delay}ms`, color:"element" in item ? ELEMENT_COLORS[item.element] ?? ELEMENT_COLORS.arcane : undefined};
-      if (item.kind==="area") return <g key={i} className="fx-area" style={style}>{item.cells.map(cell=><polygon key={pointKey(cell)} points={polygon(cell,2)}/>)}</g>;
+      if (item.kind==="area") return <g key={i} className="fx-area" style={style}>{item.cells.map(cell=><polygon key={pointKey(cell)} points={board.polygon(cell,2)}/>)}</g>;
       if (item.kind==="projectile") {
-        const a=center(item.from), b=center(item.to), dx=b.x-a.x, dy=b.y-a.y, angle=Math.atan2(dy,dx)*180/Math.PI;
+        const a=board.at(item.from), b=board.at(item.to), dx=b.x-a.x, dy=b.y-a.y, angle=Math.atan2(dy,dx)*180/Math.PI;
         return <g key={i} transform={`translate(${a.x},${a.y})`}>
           <g className={"fx-projectile "+item.style} style={{...style, ["--tx" as string]:`${dx}px`, ["--ty" as string]:`${dy}px`}}>
             <g transform={`rotate(${angle})`}>{item.style==="arrow"
@@ -807,11 +850,11 @@ function FxLayer({batch}:{batch:FxBatch}) {
           </g>
         </g>;
       }
-      const c = center("at" in item ? item.at : {x:0,y:0});
+      const c = board.at("at" in item ? item.at : {x:0,y:0});
       if (item.kind==="impact") return <g key={i} transform={`translate(${c.x},${c.y})`}><g className={"fx-impact"+(item.strong?" strong":"")} style={style}>
         <circle r={20}/>{Array.from({length:8},(_,k)=><path key={k} d="M0-14v-9" transform={`rotate(${k*45})`}/>)}</g></g>;
       if (item.kind==="slash") {
-        const from=center(item.from), angle=Math.atan2(c.y-from.y,c.x-from.x)*180/Math.PI;
+        const from=board.at(item.from), angle=Math.atan2(c.y-from.y,c.x-from.x)*180/Math.PI;
         return <g key={i} transform={`translate(${c.x},${c.y}) rotate(${angle+90})`}><path className="fx-slash" style={style} d="M-18-14Q0 6 18-14"/></g>;
       }
       if (item.kind==="heal") return <g key={i} transform={`translate(${c.x},${c.y})`}><g className="fx-heal" style={{...style,color:ELEMENT_COLORS.heal}}>
