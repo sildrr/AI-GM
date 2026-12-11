@@ -17,6 +17,10 @@ type StoryRoom = {
 };
 type ImageStatus = {status:"missing"|"generating"|"ready"|"failed"|"fallback"; url?:string};
 
+const classPortraits = import.meta.glob<string>("./assets/story/companions/*.webp", {
+  eager: true, query: "?url", import: "default",
+});
+
 const locationKey = (location?:Location) => JSON.stringify([location?.location ?? "",location?.plane ?? ""]);
 
 export function StoryStage({room,events,onHistory,renderText}:{
@@ -33,7 +37,7 @@ export function StoryStage({room,events,onHistory,renderText}:{
   const [reading,setReading] = useState<{scene:string;seq:number}>();
   const [art,setArt] = useState<{scene:string;data:ImageStatus}>();
   const [brokenBackground,setBrokenBackground] = useState("");
-  const [brokenPortrait,setBrokenPortrait] = useState("");
+  const [brokenPortraits,setBrokenPortraits] = useState<ReadonlySet<string>>(()=>new Set());
   const shown = reading?.scene===sceneKey ? lines.findIndex(line=>line.seq===reading.seq) : -1;
   const index = shown>=0 ? shown : lines.length-1;
   const event = lines[index];
@@ -70,8 +74,13 @@ export function StoryStage({room,events,onHistory,renderText}:{
   const image=room.story_preview ? inn : artState?.url;
   const actor=event?.kind==="action" ? event : undefined;
   const character=actor && room.characters.find(row=>row.id===actor.character_id);
-  const companion=actor?.controller==="ai" && companionName(actor.companion_id);
-  const portrait=companion ? `/story-portraits/${encodeURIComponent(actor!.companion_id!)}.webp` : room.story_preview && actor ? ranger : "";
+  const companionId=actor?.controller==="ai" && companionName(actor.companion_id) ? actor.companion_id : undefined;
+  const classId=character?.dnd?.class_id;
+  const choices=companionId ? [
+    classPortraits[`./assets/story/companions/${companionId}-${classId}.webp`],
+    `/story-portraits/${encodeURIComponent(companionId)}.webp`,
+  ] : room.story_preview && actor ? [ranger] : [];
+  const portrait=choices.find(url=>url && !brokenPortraits.has(url));
   const speaker=actor?.actor ?? (event?.kind==="coc_clue" ? "KP 私有线索" : room.ruleset==="coc7" ? "KP 旁白" : "DM 旁白");
   function browse(next:number) {
     setReading(next===lines.length-1 ? undefined : {scene:sceneKey,seq:lines[next].seq});
@@ -86,7 +95,7 @@ export function StoryStage({room,events,onHistory,renderText}:{
       {artState?.status==="failed" && <span className="narrative-art-status" role="status">背景暂不可用</span>}
     </header>
     {actor && <div className="narrative-figure" aria-hidden="true">
-      {portrait && brokenPortrait!==portrait ? <img src={portrait} alt="" onError={()=>setBrokenPortrait(portrait)}/>
+      {portrait ? <img src={portrait} alt="" onError={()=>setBrokenPortraits(previous=>new Set([...previous,portrait]))}/>
         : <Portrait name={actor.actor} classId={character?.dnd?.class_id} size="lg" />}
     </div>}
     <div className="narrative-dialogue">
