@@ -424,6 +424,43 @@ test("story distinguishes the AI performer from the character and the human take
   expect(container.querySelector('#event-4 [aria-label="真人玩家头像"]')).not.toBeNull();
 });
 
+test("a prepared party is confirmed above the stage before the host can generate opening narration", async () => {
+  snapshot.party_setup = true;
+  snapshot.party_confirmed = false;
+  snapshot.characters[0].dnd = {configured:true};
+  const oldFetch = vi.mocked(fetch).getMockImplementation()!;
+  const requests: string[] = [];
+  vi.mocked(fetch).mockImplementation(async (url,options)=>{
+    if (String(url).endsWith("/dnd/command")) {
+      requests.push(JSON.parse(String(options?.body)).command.op);
+      snapshot.party_confirmed = true;
+    } else if (String(url).endsWith("/turn")) {
+      requests.push("turn");
+      snapshot.events.push(event(2,"narration",intro));
+    }
+    return oldFetch(url,options);
+  });
+  await render();
+
+  const stage = container.querySelector(".narrative-stage")!;
+  const preparation = container.querySelector(".story-preparation")!;
+  expect(preparation.compareDocumentPosition(stage) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(container.querySelector(".story-opening")).toBeNull();
+  const confirmation = preparation.querySelector<HTMLButtonElement>("button.primary")!;
+  expect(confirmation.textContent).toContain("确认队伍");
+  expect(confirmation.disabled).toBe(false);
+  await act(async()=>confirmation.click());
+  expect(requests).toEqual(["confirm_party"]);
+  expect(container.querySelector(".story-preparation")).toBeNull();
+
+  const start = container.querySelector<HTMLButtonElement>(".story-opening button")!;
+  expect(start.disabled).toBe(false);
+  expect(start.compareDocumentPosition(stage) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  await act(async()=>start.click());
+  expect(requests).toEqual(["confirm_party","turn"]);
+  expect(container.querySelector(".narrative-copy")?.textContent).toContain(intro);
+});
+
 test("initial scene shows background and waits for DM opening before enabling actions", async () => {
   await render();
   expect(container.querySelector(".narrative-copy")?.textContent).toContain("公开背景");

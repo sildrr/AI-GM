@@ -338,6 +338,7 @@ export function App() {
   const followFeed = useRef(true);
   const [unseenStory, setUnseenStory] = useState(false);
   const storyEvents = room?.events.filter(event => event.operation !== "exploration_ruling") ?? [];
+  const preparingParty = !!room?.party_setup && !room.party_confirmed;
   const hasNarration =
     storyEvents.some((event) => event.kind === "narration");
   const latestStorySeq = storyEvents.at(-1)?.seq ?? 0;
@@ -1431,33 +1432,32 @@ export function App() {
                 </div>}
                 {channel === "chat" && <ChatLog chat={chat} />}
                 {channel === "story" && <PendingLevelUps room={room} onChange={() => load(room.id)} />}
+                {preparingParty && (
+                  <div className="story-preparation" aria-label="开场准备">
+                    <PartyPreparation room={room} onChange={() => load(room.id)} />
+                  </div>
+                )}
                 {channel === "story" && <>
+                  {isCoc && cocWaiting && <section className="coc-panel">
+                    <h3>等待调查员建卡</h3>
+                    {room.characters.filter(c => !c.coc?.configured).map(c => <button className="secondary" key={c.id} onClick={() => {setFocus(c); setPage("sheet");}}>{c.name} · 角色卡</button>)}
+                  </section>}
+                  {!preparingParty && !hasNarration && !room.busy && (
+                    <div className="feed-empty story-opening">
+                      <Hourglass size={20} />
+                      {room.is_host ? (
+                        <button
+                          className="primary"
+                          disabled={pending || room.paused || tableBusy || !!cocWaiting || (!!room.coc_pending && !room.coc_review) || !!room.pending_checks?.length || !!room.character_creation_ids?.length || !!room.pending_level_ups?.length}
+                          onClick={() => act(() => api(apiRoot + "/turn", {}))}
+                        >
+                          <Play size={15} />
+                          {room.error ? "重试开场" : "生成开场"}
+                        </button>
+                      ) : <span>等待主持者生成开场</span>}
+                    </div>
+                  )}
                   <StoryStage key={room.id} room={room} events={storyEvents} onHistory={() => setPage("story-history")} renderText={renderEmphasis} />
-                  {room.party_setup && !room.party_confirmed && <PartyPreparation room={room} onChange={() => load(room.id)} />}
-                    {isCoc && cocWaiting && <section className="coc-panel">
-                      <h3>等待调查员建卡</h3>
-                      {room.characters.filter(c => !c.coc?.configured).map(c => <button className="secondary" key={c.id} onClick={() => {setFocus(c); setPage("sheet");}}>{c.name} · 角色卡</button>)}
-                    </section>}
-                    {!hasNarration && !room.busy && (
-                      <div className="feed-empty">
-                        <Hourglass size={20} />
-                        {room.is_host ? (
-                          <button
-                            className="primary"
-                            disabled={pending || room.paused || tableBusy || !!cocWaiting || (!!room.coc_pending && !room.coc_review) || !!(room.party_setup && !room.party_confirmed) || !!room.pending_checks?.length || !!room.character_creation_ids?.length || !!room.pending_level_ups?.length}
-                            onClick={() =>
-                              act(() => api(apiRoot + "/turn", {}))
-                            }
-                          >
-                            <Play size={15} />
-                            {room.error ? "重试开场" : "生成开场"}
-                          </button>
-                        ) : (
-                          <span>等待主持者生成开场</span>
-                        )}
-                      </div>
-                    )}
-
                   {!!room.pending_checks?.length && <PendingChecks room={room} checks={room.pending_checks} onChange={() => load(room.id)} />}
                   {room.busy && <p className="story-stage-status" role="status">{modelRetries.some(retry => retry.status === "waiting")
                     ? "等待模型恢复，每 5 分钟重试一次" : (room.activity || "DM 正在回应") + "…"}</p>}

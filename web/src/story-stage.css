@@ -78,3 +78,15 @@
   .story-workspace .topbar .breadcrumb { flex-basis:100%; }
   .story-workspace .topbar .top-actions { margin-left:0; width:100%; }
 }
+.story-workspace .story-preparation,
+.story-workspace .story-opening {
+  flex:none;
+  margin:0 0 12px;
+  padding:12px 16px;
+  border:1px solid #895d44;
+  border-radius:10px;
+  background:linear-gradient(145deg,#2c2019,#181211);
+}
+.story-workspace .story-preparation > .rule-form { margin:0; }
+.story-workspace .story-opening { min-height:0; flex-direction:row; }
+.story-workspace.coc-theme .story-opening { border-color:#625476; background:#272135; }
