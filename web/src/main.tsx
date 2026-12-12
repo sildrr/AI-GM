@@ -1,3 +1,4 @@
+import { investigatorPortrait } from "./coc-portraits";
 import { StoryStage } from "./story-stage";
 import {CocCheck, CocInvestigator, CocKeeper, type CocCatalog, type CocPending, type CocConflict, type Investigator} from "./coc";
 import {RuleState} from "./rule-state";
@@ -96,6 +97,7 @@ function modelRetryLabel(status: ModelRetryStatus) {
   return status.status === "testing" ? "正在测试" : "正在重试连接";
 }
 type Character = {
+  portrait_occupation?: string;
   portrait_style?: "male" | "female";
   id: string;
   name: string;
@@ -1785,7 +1787,7 @@ export function App() {
                     <strong>{live.ac}</strong>
                   </div>}
                 </div>
-                {room && isDnd && !!live.dnd?.class_id && live.can_control && <label className="story-portrait-picker">
+                {room && ((isDnd && !!live.dnd?.class_id) || (isCoc && !!investigatorPortrait(live,room.coc_catalog))) && live.can_control && <label className="story-portrait-picker">
                   通用立绘
                   <select aria-label="通用立绘" value={live.portrait_style ?? "default"} disabled={pending}
                     onChange={e=>{

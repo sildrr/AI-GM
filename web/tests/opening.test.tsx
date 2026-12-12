@@ -281,13 +281,17 @@ test("choosing a CoC occupation loads editable skill values and preserves the in
     return previous(url, options);
   });
   await render();
-  await act(async () => [...container.querySelectorAll("button")].find(b => b.textContent?.trim() === "艾林 · 角色卡")!.click());
+  const button = (label:string) => [...container.querySelectorAll("button")].find(b => b.textContent?.trim() === label);
+  if (!button("艾林 · 角色卡")) await act(async () => (button("队伍与主持") ?? button("队伍"))!.click());
+  await act(async () => button("艾林 · 角色卡")!.click());
   const form = container.querySelector<HTMLFormElement>("form.coc-panel")!;
   const preset = form.querySelector("select")!;
   await act(async () => {
     preset.value = "doctor";
     preset.dispatchEvent(new Event("change", {bubbles:true}));
   });
+  expect(button("女性款")!.querySelector("img")!.src).toContain("doctor-female.webp");
+  await act(async () => button("女性款")!.click());
   const skill = form.querySelector<HTMLInputElement>('input[aria-label="医学"]')!;
   expect(skill.value).toBe("70");
   expect(form.querySelector("textarea")!.value).toBe("记得每位患者的名字。");
@@ -296,7 +300,7 @@ test("choosing a CoC occupation loads editable skill values and preserves the in
     skill.dispatchEvent(new Event("input", {bubbles:true}));
   });
   await act(async () => form.dispatchEvent(new Event("submit", {bubbles:true, cancelable:true})));
-  expect(submissions).toEqual([expect.objectContaining({occupation:"医生", skills:{medicine:65}, persona:"记得每位患者的名字。"})]);
+  expect(submissions).toEqual([expect.objectContaining({occupation:"医生", portrait_occupation:"doctor", portrait_style:"female", skills:{medicine:65}, persona:"记得每位患者的名字。"})]);
 });
 
 test("the lucky decision stays on the narrative page and submits the selected choice", async () => {

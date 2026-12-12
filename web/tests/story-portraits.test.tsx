@@ -95,3 +95,33 @@ test("NPC dialogue pages retain narration, switch portraits and clear them on re
     expect(area.textContent).toContain("雨停了");
   } finally {await act(async()=>root.unmount());}
 });
+
+test("CoC matches old and renamed investigators and only shows NPCs on public narration", async () => {
+  (globalThis as typeof globalThis & {IS_REACT_ACT_ENVIRONMENT:boolean}).IS_REACT_ACT_ENVIRONMENT=true;
+  const area=document.createElement("div");
+  const root=createRoot(area);
+  const hero={id:"pc",name:"林",role:"记者",portrait_occupation:"",portrait_style:undefined as "female"|undefined};
+  const room={id:"c",name:"钟楼",round:1,premise:"",is_host:true,dm_profile:"demo",ruleset:"coc7",
+    coc_catalog:{occupations:[{id:"journalist",name:"记者"}]},characters:[hero]};
+  const render=(kind:string)=>act(async()=>root.render(<StoryStage room={room}
+    events={[{seq:1,kind,text:"下午好。",actor:"林",character_id:"pc",controller:"human",
+      npc_lines:[{line:0,portrait:"librarian",name:"管理员"}]}]} onHistory={()=>{}} renderText={text=>text}/>));
+  const portrait=()=>area.querySelector(".narrative-figure img")?.getAttribute("src");
+  try {
+    await render("action");
+    expect(portrait()).toContain("journalist-male.webp");
+    hero.role="地方报记者";
+    hero.portrait_occupation="journalist";
+    hero.portrait_style="female";
+    await render("action");
+    expect(portrait()).toContain("journalist-female.webp");
+    await render("narration");
+    expect(portrait()).toContain("coc/npcs/librarian.webp");
+    expect(area.textContent).toContain("管理员");
+    await render("coc_clue");
+    expect(portrait()).toBeUndefined();
+    expect(area.textContent).toContain("KP 私有线索");
+  } finally {
+    await act(async()=>root.unmount());
+  }
+});

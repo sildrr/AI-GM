@@ -1,3 +1,4 @@
+import {investigatorImage} from "./coc-portraits";
 import {useState, type FormEvent} from "react";
 import {requestId} from "./request-id";
 
@@ -29,6 +30,7 @@ export function CocInvestigator({actor, catalog = EMPTY_CATALOG, disabled, send}
 }) {
   const sheet = actor.coc;
   const starter = catalog.occupations.find(row => row.id === "journalist");
+  const [portraitStyle, setPortraitStyle] = useState<"male" | "female">("male");
   const [presetId, setPresetId] = useState(starter?.id ?? "");
   const [occupation, setOccupation] = useState(starter?.name ?? "调查员");
   const [attributes, setAttributes] = useState(starter?.attributes ?? sheet?.attributes ?? {});
@@ -67,7 +69,8 @@ export function CocInvestigator({actor, catalog = EMPTY_CATALOG, disabled, send}
   }
   async function confirm(event: FormEvent) {
     event.preventDefault();
-    await send("/coc/investigators/" + actor.id, {occupation: occupation.trim(), attributes, skills, luck, persona}, "PUT");
+    await send("/coc/investigators/" + actor.id, {occupation: occupation.trim(), portrait_occupation: presetId,
+      portrait_style: preset && actor.can_control ? portraitStyle : undefined, attributes, skills, luck, persona}, "PUT");
   }
   return <form className="coc-panel" onSubmit={confirm}>
     <h3>创建调查员</h3>
@@ -75,6 +78,13 @@ export function CocInvestigator({actor, catalog = EMPTY_CATALOG, disabled, send}
       <option value="">自定义</option>
       {catalog.occupations.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
     </select></label>
+    {preset && actor.can_control && <div className="coc-portraits" role="group" aria-label="调查员立绘">
+      {(["male", "female"] as const).map(style => <button key={style} type="button"
+        aria-pressed={portraitStyle === style} onClick={() => setPortraitStyle(style)}>
+        <img src={investigatorImage(preset.id, style)} alt="" />
+        {style === "male" ? "男性款" : "女性款"}
+      </button>)}
+    </div>}
     <label>职业名称<input required maxLength={80} value={occupation} onChange={e => setOccupation(e.target.value)} /></label>
     <div className="coc-fields">
       {Object.entries(catalog.attributes).map(([key, label]) => <label key={key}>{label}

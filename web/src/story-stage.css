@@ -97,3 +97,11 @@
 .story-workspace.coc-theme .story-opening { border-color:#625476; background:#272135; }
 .story-portrait-picker { display:grid; gap:6px; margin:12px 0; max-width:260px; }
 .story-auto-progress { color:#ddbc99; font-size:13px; padding:4px 0; }
+
+.coc-portraits { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.coc-portraits button {
+  display:grid; justify-items:center; gap:5px; padding:6px; border:1px solid #645776;
+  background:radial-gradient(ellipse at bottom,#374c4c,#242036); color:#eee6d6;
+}
+.coc-portraits button[aria-pressed="true"] { border-color:#96e3c2; box-shadow:inset 0 0 0 1px #96e3c2; color:#acf3d4; }
+.coc-portraits img { height:clamp(86px,15vh,144px); max-width:100%; object-fit:contain; }

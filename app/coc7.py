@@ -6,7 +6,8 @@ from typing import Annotated, Literal
 
 from pydantic import Field, TypeAdapter
 
-from . import knowledge, models, rules, scene_visual
+from . import knowledge, models, rules, scene_visual, story_npcs
+from .coc_occupations import OCCUPATIONS
 from .rule_contract import Contract
 from .store import emit, uid
 
@@ -39,6 +40,8 @@ DEMO_NOTES = """原创短模组《钟楼底下的回声》。门房的登记簿�
 
 
 class Build(Contract):
+    portrait_style: Literal["male", "female"] | None = None
+    portrait_occupation: str = Field(default="", max_length=40)
     occupation: str = Field(min_length=1, max_length=80)
     attributes: dict[str, int]
     skills: dict[str, int]
@@ -174,6 +177,12 @@ def build(c, data):
         raise ValueError("技能须在 0–99，且必须来自技能表")
     if data.skills.get("mythos", 0):
         raise ValueError("初始克苏鲁神话为 0")
+    if data.portrait_occupation and not any(data.portrait_occupation == key for key, *_ in OCCUPATIONS):
+        raise ValueError("无效的调查员立绘职业")
+    if data.portrait_style:
+        c["portrait_style"] = data.portrait_style
+    if data.portrait_occupation:
+        c["portrait_occupation"] = data.portrait_occupation
     a = data.attributes
     skills = base_skills(a) | data.skills
     c["max_hp"] = c["hp"] = (a["con"] + a["siz"]) // 10
@@ -493,9 +502,10 @@ def advance(room):
 
 
 def commit(room, text):
+    text, cues = story_npcs.dialogue(text[:16000], story_npcs.COC_ROLES)
     if not text.strip():
         raise models.ModelError("KP 未返回有效叙述")
-    emit(room, "narration", text[:16000], "KP", round=room["round"], character_id=current(room))
+    emit(room, "narration", text, "KP", round=room["round"], character_id=current(room), **cues)
     advance(room)
     room["round"] += 1
     room.pop("coc_checkpoint", None)
@@ -585,7 +595,7 @@ async def run(engine, rid, job):
         "\n开场或队伍抵达新的公开地点时，用 coc_resolve 的 set_scene 操作登记 location，"
         '例如 {"command":{"op":"set_scene","location":"钟楼门房"}}。同一地点继续调查时沿用当前场景。'
         "分头行动时，不要把只有部分调查员知道的位置或线索登记为全队场景。"
-    ) + scene_visual.GUIDANCE
+    ) + scene_visual.GUIDANCE + story_npcs.COC_GUIDANCE
     if room.get("scene_visual"):
         prompt += "\n当前背景画面（资料）：" + json.dumps(room["scene_visual"], ensure_ascii=False)
     if location := (room.get("story_location") or {}).get("location"):

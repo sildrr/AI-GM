@@ -1,3 +1,4 @@
+import { investigatorPortrait, investigatorImage, keeperImage, type OccupationCatalog } from "./coc-portraits";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BookOpen, ChevronLeft, ChevronRight, Feather } from "lucide-react";
 import { companionName, Portrait } from "./ui";
@@ -15,7 +16,8 @@ type StoryEvent = {
 type StoryRoom = {
   id:string; name:string; round:number; premise:string; is_host:boolean; dm_profile:string;
   scene_art_key?:string; story_location?:Location; story_preview?:boolean; ruleset?:string;
-  characters:{id:string; name:string; portrait_style?:"male"|"female"; dnd?:{class_id?:string}}[];
+  coc_catalog?:OccupationCatalog;
+  characters:{id:string; name:string; role?:string; portrait_occupation?:string; portrait_style?:"male"|"female"; dnd?:{class_id?:string}}[];
 };
 type ImageStatus = {key?:string;status:"missing"|"generating"|"ready"|"failed"|"fallback"; url?:string};
 
@@ -124,10 +126,15 @@ export function StoryStage({room,events,onHistory,renderText}:{
   const companionId=actor?.controller==="ai" && companionName(actor.companion_id) ? actor.companion_id : undefined;
   const classId=character?.dnd?.class_id;
   const playerStyle=character?.portrait_style ?? (room.story_preview ? "female" : "male");
-  const playerPortrait=actor?.controller==="human" && classId
+  const isCoc=room.ruleset==="coc7";
+  const occupation=isCoc && character && investigatorPortrait(character,room.coc_catalog);
+  const playerPortrait=actor?.controller==="human" && occupation
+    ? investigatorImage(occupation,playerStyle)
+    : actor?.controller==="human" && !isCoc && classId
     ? playerPortraits[`./assets/story/players/${classId}-${playerStyle}.webp`] : undefined;
   const npc=event?.npc;
-  const choices=npc ? [npcPortraits[`./assets/story/npcs/${npc.portrait}.webp`]] : companionId ? [
+  const choices=npc ? [isCoc ? keeperImage(npc.portrait)
+    : npcPortraits[`./assets/story/npcs/${npc.portrait}.webp`]] : companionId ? [
     classPortraits[`./assets/story/companions/${companionId}-${classId}.webp`],
     `/story-portraits/${encodeURIComponent(companionId)}.webp`,
   ] : [playerPortrait];
