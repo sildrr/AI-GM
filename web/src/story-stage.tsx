@@ -14,10 +14,10 @@ type StoryEvent = {
 };
 type StoryRoom = {
   id:string; name:string; round:number; premise:string; is_host:boolean; dm_profile:string;
-  story_location?:Location; story_preview?:boolean; ruleset?:string;
+  scene_art_key?:string; story_location?:Location; story_preview?:boolean; ruleset?:string;
   characters:{id:string; name:string; portrait_style?:"male"|"female"; dnd?:{class_id?:string}}[];
 };
-type ImageStatus = {status:"missing"|"generating"|"ready"|"failed"|"fallback"; url?:string};
+type ImageStatus = {key?:string;status:"missing"|"generating"|"ready"|"failed"|"fallback"; url?:string};
 
 const classPortraits = import.meta.glob<string>("./assets/story/companions/*.webp", {
   eager: true, query: "?url", import: "default",
@@ -58,6 +58,7 @@ export function StoryStage({room,events,onHistory,renderText}:{
   room:StoryRoom; events:StoryEvent[]; onHistory:()=>void; renderText:(text:string)=>ReactNode;
 }) {
   const sceneKey = locationKey(room.story_location);
+  const artKey = room.scene_art_key ?? sceneKey;
   const entries = events.filter(event=>["narration","action","coc_clue"].includes(event.kind));
   let boundary=-1;
   for(let i=entries.length-1;i>=0;i--) {
@@ -66,7 +67,7 @@ export function StoryStage({room,events,onHistory,renderText}:{
   }
   const lines = (boundary>=0 ? entries.slice(boundary+1) : entries).flatMap(dialoguePages);
   const [reading,setReading] = useState<{scene:string;key:string;follow?:number}>();
-  const [art,setArt] = useState<{scene:string;data:ImageStatus}>();
+  const [art,setArt] = useState<{scene:string;key:string;data:ImageStatus}>();
   const [brokenBackground,setBrokenBackground] = useState("");
   const [brokenPortraits,setBrokenPortraits] = useState<ReadonlySet<string>>(()=>new Set());
   const shown = reading?.scene===sceneKey && (!reading.follow || reading.follow===lines.at(-1)?.seq) ? lines.findIndex(line=>line.key===reading.key) : -1;
@@ -80,29 +81,36 @@ export function StoryStage({room,events,onHistory,renderText}:{
     const controller = new AbortController();
     const endpoint = `/api/rooms/${room.id}/scene-art`;
     let timer:ReturnType<typeof setTimeout>;
+    function update(data:ImageStatus) {
+      setArt(previous=>({
+        scene:sceneKey,key:artKey,
+        data:{...data,url:data.url ?? (previous?.scene===sceneKey ? previous.data.url : undefined)},
+      }));
+    }
     async function poll() {
       try {
         const status = await fetch(endpoint,{signal:controller.signal});
         if (!status.ok) return;
         let data:ImageStatus=await status.json();
+        if(controller.signal.aborted || (room.scene_art_key && data.key && data.key!==room.scene_art_key)) return;
         if(data.status==="missing" && room.is_host) {
-          const response=await fetch(endpoint,{method:"POST",signal:controller.signal});
+          const response=await fetch(data.key ? endpoint+"?expected_key="+encodeURIComponent(data.key) : endpoint,{method:"POST",signal:controller.signal});
           if (!response.ok) return;
           data=await response.json();
         }
         if(controller.signal.aborted) return;
-        setArt({scene:sceneKey,data});
+        update(data);
         if(data.status==="generating" || (data.status==="missing" && !room.is_host)) timer=setTimeout(poll,4000);
       } catch {
-        if(!controller.signal.aborted) setArt({scene:sceneKey,data:{status:"failed"}});
+        if(!controller.signal.aborted) update({status:"failed"});
       }
     }
     void poll();
     return ()=>{controller.abort();clearTimeout(timer);};
-  },[room.id,room.dm_profile,room.story_preview,room.is_host,initialized,sceneKey]);
+  },[room.id,room.dm_profile,room.story_preview,room.is_host,initialized,sceneKey,artKey,room.scene_art_key]);
 
-  const artState=art?.scene===sceneKey ? art.data : undefined;
-  const image=room.story_preview ? inn : artState?.url;
+  const artState=art?.key===artKey ? art.data : undefined;
+  const image=room.story_preview ? inn : art?.scene===sceneKey ? art.data.url : undefined;
   const actor=event?.kind==="action" ? event : undefined;
   const character=actor && room.characters.find(row=>row.id===actor.character_id);
   const companionId=actor?.controller==="ai" && companionName(actor.companion_id) ? actor.companion_id : undefined;

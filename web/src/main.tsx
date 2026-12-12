@@ -142,6 +142,7 @@ type GameEvent = {
 };
 type SceneCheckpoint = {event_seq: number; scene_round: number; text: string};
 type Room = {
+  scene_art_key?:string;
   story_location?: {location?:string;plane?:string};
   story_preview?: boolean;
   table_rest?: TableRestState | null;

@@ -18,6 +18,7 @@ from . import (
     model_retry,
     rules_content,
     scene_settlement,
+    scene_visual,
     story_focus,
     story_memory,
     story_npcs,
@@ -151,6 +152,8 @@ def context_data(room, character=None, *, scene_only=False, companion_turn=False
         "角色": [{key: c[key] for key in character_fields} for c in room["characters"]],
         "当前场景": room.get("story_location", {}),
     }
+    if character is None and room.get("scene_visual"):
+        info["当前背景画面"] = room["scene_visual"]
     if clock := world_clock.view(room):
         info["世界时间"] = clock["label"]
     if focused := story_focus.current(room):
@@ -1145,7 +1148,7 @@ class Engine:
                     "请求检定或豁免时，visible_to 可列出确实能看见检定者且在场的队友 ID（预兆用）。"
                 )
             if room.get("ruleset") == dnd.RULESET:
-                system += story_rulings.PROMPT + ("\n开场或队伍实际抵达新地点时，用既有 scene 变化记录公开地点及位面。地点用简短、稳定的名称，同一地点继续对话或推进行动时无需重填。地点名不要写秘密或潜在遭遇。")
+                system += story_rulings.PROMPT + ("\n开场或队伍实际抵达新地点时，用既有 scene 变化记录公开地点及位面。地点用简短、稳定的名称，同一地点继续对话或推进行动时无需重填。地点名不要写秘密或潜在遭遇。") + scene_visual.GUIDANCE
                 system += "\n玩家正式施放剧情法术或发动剧情职业能力时，使用主界面的剧情能力裁定。普通行动中提到法术意图时，可请玩家提交该入口，不能自行扣除法术位。"
                 system += "\n" + story_powers.MATERIAL_POLICY
             opening_instruction = (

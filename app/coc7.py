@@ -6,7 +6,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, TypeAdapter
 
-from . import knowledge, models, rules
+from . import knowledge, models, rules, scene_visual
 from .rule_contract import Contract
 from .store import emit, uid
 
@@ -114,7 +114,7 @@ class Time(Contract):
     reason: str = Field(min_length=1, max_length=600)
 
 
-class Scene(Contract):
+class Scene(scene_visual.Visual):
     op: Literal["set_scene"]
     location: str = Field(min_length=1, max_length=120)
 
@@ -351,10 +351,7 @@ def execute(room, command):
     cmd = command.model_dump()
     op = cmd["op"]
     if op == "set_scene":
-        location = cmd["location"].strip()
-        if not location:
-            raise ValueError("需要提供公开地点")
-        room["story_location"] = {"location": location, "plane": ""}
+        scene_visual.register(room, command, "")
         return {"story_location": room["story_location"]}
     if op == "growth":
         return grow(room, cmd["reason"])
@@ -588,7 +585,9 @@ async def run(engine, rid, job):
         "\n开场或队伍抵达新的公开地点时，用 coc_resolve 的 set_scene 操作登记 location，"
         '例如 {"command":{"op":"set_scene","location":"钟楼门房"}}。同一地点继续调查时沿用当前场景。'
         "分头行动时，不要把只有部分调查员知道的位置或线索登记为全队场景。"
-    )
+    ) + scene_visual.GUIDANCE
+    if room.get("scene_visual"):
+        prompt += "\n当前背景画面（资料）：" + json.dumps(room["scene_visual"], ensure_ascii=False)
     if location := (room.get("story_location") or {}).get("location"):
         prompt += "\n当前公开地点（资料）：" + location
     if room.get("adventure"):
@@ -727,6 +726,9 @@ def restore(fresh, original):
     import math
 
     fresh.update(ruleset=RULESET, rules_version="7")
+    if location := (original.get("story_location") or {}).get("location"):
+        scene_visual.register(fresh, Scene(op="set_scene", location=location), "")
+        scene_visual.restore(fresh, original)
     for c in fresh["characters"]:
         s = c["coc"]
         if not s["configured"]:

@@ -209,12 +209,14 @@ class Store:
 
 
 def public_room(room, member):
-    from . import story_focus, world_clock
+    from . import story_focus, world_clock, scene_art
 
     result = copy.deepcopy({
-        k: v for k, v in room.items() if k not in {"combat_v2", "companion_chat", "story_memory"}
+        k: v for k, v in room.items() if k not in {"combat_v2", "companion_chat", "story_memory", "scene_redraws"}
     })
     host = member == room["host"]
+    if place := scene_art.scene(room):
+        result["scene_art_key"] = scene_art.cache_key(place)
     result.pop("world_clock_offset", None)
     result["world_clock"] = world_clock.view(room)
     result.pop("story_focus", None)

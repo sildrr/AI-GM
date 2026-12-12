@@ -8,6 +8,7 @@ import copy, hashlib, json
 from typing import Annotated, Literal, Union
 from pydantic import Field
 from .rule_contract import Contract
+from . import scene_visual
 from .rule_protocol import StateId
 
 Amount = Annotated[int, Field(ge=-10000, le=10000)]
@@ -70,7 +71,7 @@ class Clock(Contract):
     seconds: Annotated[int, Field(ge=0, le=31536000)]
 
 
-class Scene(Contract):
+class Scene(scene_visual.Visual):
     type: Literal["scene"]
     location: Annotated[str, Field(min_length=1, max_length=500)]
     plane: Annotated[str, Field(min_length=1, max_length=160)] = "material"
@@ -154,6 +155,11 @@ def _apply(room, args, *, publish_narration=True):
         raise ValueError("非战斗裁定仅用于D&D剧情阶段；战斗必须由服务器规则结算")
     ruling = Ruling.model_validate(args)
     data = ruling.model_dump(mode="json")
+    # Keep legacy ruling digests stable while distinguishing explicit visual updates.
+    for change, row in zip(ruling.changes, data["changes"]):
+        if isinstance(change, Scene):
+            for key in scene_visual.Visual.model_fields.keys() - change.model_fields_set:
+                row.pop(key)
     digest = hashlib.sha256(
         json.dumps(data, sort_keys=True, ensure_ascii=False).encode()
     ).hexdigest()
@@ -287,9 +293,7 @@ def _apply(room, args, *, publish_narration=True):
                 emit(draft, "world_fact", change.text, "DM", audience=change.audience)
                 value = dict(recorded=True)
             elif isinstance(change, Scene):
-                draft["story_location"] = dict(
-                    location=change.location, plane=change.plane
-                )
+                scene_visual.register(draft, change, change.plane)
                 value = copy.deepcopy(draft["story_location"])
             results.append(
                 dict(type=change.type, actor_id=c["id"] if c else None, result=value)
@@ -361,6 +365,7 @@ def restore(fresh, original):
     fresh["story_location"] = copy.deepcopy(original.get("story_location", {}))
     if fresh["story_location"]:
         Scene.model_validate(dict(type="scene", **fresh["story_location"]))
+    scene_visual.restore(fresh, original)
     # Replay identifiers survive export/import, so repeated rulings remain idempotent.
     ledger = copy.deepcopy(original.get("exploration_rulings", {}))
     if not isinstance(ledger, dict) or len(ledger) > 10000:
