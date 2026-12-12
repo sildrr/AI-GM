@@ -20,6 +20,7 @@ from . import (
     scene_settlement,
     story_focus,
     story_memory,
+    story_npcs,
     world_clock,
 )
 from .battle_director import (
@@ -572,6 +573,8 @@ class Engine:
             instruction += "正文写到当前场景停下，等待玩家在界面确认升级，省略升级流程说明。"
         else:
             instruction += "用场景内的变化或可行动的局面收尾，把选择交回玩家。"
+        if live.get("ruleset") == dnd.RULESET:
+            instruction += story_npcs.GUIDANCE
         final = await self.complete(
             room_id, "scene_narration", profile,
             (transcript if transcript is not None else messages) + [dict(
@@ -711,7 +714,8 @@ class Engine:
                     text = await self.prepare_aftermath(room, run, profile, messages)
                 if text is None:
                     return
-            if not isinstance(text, str) or not text.strip():
+            text, cues = story_npcs.dialogue((text or "")[:16000])
+            if not text.strip():
                 raise models.ModelError("DM未返回有效战后叙述，战果已保存，请重试。")
             with self.store.edit(rid) as live:
                 if (
@@ -732,6 +736,7 @@ class Engine:
                     "DM",
                     round=live["round"],
                     battle_result=result,
+                    **cues,
                 )
                 live["combat"]["story_status"] = "done"
                 settled = scene_settlement.settled_scene(live)
@@ -1329,12 +1334,13 @@ class Engine:
                     emit(room, "error", text)
 
     async def commit_dm(self, room_id, run, text):
-        if not isinstance(text, str) or not text.strip():
+        text, cues = story_npcs.dialogue(text[:16000] if isinstance(text, str) else "")
+        if not text.strip():
             raise models.ModelError("DM 未返回有效叙述。")
         with self.store.edit(room_id) as room:
             if not self.valid(room, run):
                 return
-            event = emit(room, "narration", text[:16000], "DM", round=room["round"])
+            event = emit(room, "narration", text, "DM", round=room["round"], **cues)
             chat_job = None
             if room.pop("chat_scene_end_round", None) == room["round"] and not dnd.active(room):
                 chat_job = companion_chat.reserve_milestone(

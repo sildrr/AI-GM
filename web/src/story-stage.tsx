@@ -2,11 +2,13 @@ import { useEffect, useState, type ReactNode } from "react";
 import { BookOpen, ChevronLeft, ChevronRight, Feather } from "lucide-react";
 import { companionName, Portrait } from "./ui";
 import inn from "./assets/story/raven-inn.webp";
-import ranger from "./assets/story/ranger.webp";
+
 import "./story-stage.css";
 
 type Location = {location?:string; plane?:string};
+type Cue = {line:number; portrait:string; name:string};
 type StoryEvent = {
+  npc_lines?:Cue[];
   seq:number; kind:string; text:string; actor:string; character_id?:string;
   controller?:string; companion_id?:string; story_location?:Location; round?:number;
 };
@@ -25,6 +27,31 @@ const playerPortraits = import.meta.glob<string>("./assets/story/players/*.webp"
   eager: true, query: "?url", import: "default",
 });
 
+const npcPortraits = import.meta.glob<string>("./assets/story/npcs/*.webp", {
+  eager:true, query:"?url", import:"default",
+});
+
+function dialoguePages(event:StoryEvent) {
+  const parts:{text:string;npc?:Cue}[]=[];
+  if(event.kind==="narration" && event.npc_lines?.length) {
+    const cues=new Map(event.npc_lines.map(cue=>[cue.line,cue]));
+    const rows=event.text.split("\n");
+    let start=0;
+    for(let i=0;i<rows.length;i++) {
+      const npc=cues.get(i);
+      if(!npc) continue;
+      const before=rows.slice(start,i).join("\n").trim();
+      if(before) parts.push({text:before});
+      parts.push({text:rows[i],npc});
+      start=i+1;
+    }
+    const tail=rows.slice(start).join("\n").trim();
+    if(tail) parts.push({text:tail});
+  }
+  if(!parts.length) parts.push({text:event.text});
+  return parts.map((part,page)=>({...event,...part,page,count:parts.length,key:event.seq+"-"+page}));
+}
+
 const locationKey = (location?:Location) => JSON.stringify([location?.location ?? "",location?.plane ?? ""]);
 
 export function StoryStage({room,events,onHistory,renderText}:{
@@ -37,13 +64,13 @@ export function StoryStage({room,events,onHistory,renderText}:{
     const place=entries[i].story_location;
     if(place && locationKey(place)!==sceneKey) {boundary=i;break;}
   }
-  const lines = boundary>=0 ? entries.slice(boundary+1) : entries;
-  const [reading,setReading] = useState<{scene:string;seq:number}>();
+  const lines = (boundary>=0 ? entries.slice(boundary+1) : entries).flatMap(dialoguePages);
+  const [reading,setReading] = useState<{scene:string;key:string;follow?:number}>();
   const [art,setArt] = useState<{scene:string;data:ImageStatus}>();
   const [brokenBackground,setBrokenBackground] = useState("");
   const [brokenPortraits,setBrokenPortraits] = useState<ReadonlySet<string>>(()=>new Set());
-  const shown = reading?.scene===sceneKey ? lines.findIndex(line=>line.seq===reading.seq) : -1;
-  const index = shown>=0 ? shown : lines.length-1;
+  const shown = reading?.scene===sceneKey && (!reading.follow || reading.follow===lines.at(-1)?.seq) ? lines.findIndex(line=>line.key===reading.key) : -1;
+  const index = shown>=0 ? shown : lines.length-(lines.at(-1)?.count ?? 1);
   const event = lines[index];
   const location = room.story_location?.location || room.name;
   const initialized = entries.some(line=>line.kind==="narration");
@@ -80,17 +107,18 @@ export function StoryStage({room,events,onHistory,renderText}:{
   const character=actor && room.characters.find(row=>row.id===actor.character_id);
   const companionId=actor?.controller==="ai" && companionName(actor.companion_id) ? actor.companion_id : undefined;
   const classId=character?.dnd?.class_id;
-  const playerStyle=character?.portrait_style ?? "male";
-  const playerPortrait=actor?.controller==="human" && classId && (!room.story_preview || character?.portrait_style)
+  const playerStyle=character?.portrait_style ?? (room.story_preview ? "female" : "male");
+  const playerPortrait=actor?.controller==="human" && classId
     ? playerPortraits[`./assets/story/players/${classId}-${playerStyle}.webp`] : undefined;
-  const choices=companionId ? [
+  const npc=event?.npc;
+  const choices=npc ? [npcPortraits[`./assets/story/npcs/${npc.portrait}.webp`]] : companionId ? [
     classPortraits[`./assets/story/companions/${companionId}-${classId}.webp`],
     `/story-portraits/${encodeURIComponent(companionId)}.webp`,
-  ] : [playerPortrait, room.story_preview && actor ? ranger : undefined];
+  ] : [playerPortrait];
   const portrait=choices.find(url=>url && !brokenPortraits.has(url));
-  const speaker=actor?.actor ?? (event?.kind==="coc_clue" ? "KP 私有线索" : room.ruleset==="coc7" ? "KP 旁白" : "DM 旁白");
+  const speaker=npc?.name ?? actor?.actor ?? (event?.kind==="coc_clue" ? "KP 私有线索" : room.ruleset==="coc7" ? "KP 旁白" : "DM 旁白");
   function browse(next:number) {
-    setReading(next===lines.length-1 ? undefined : {scene:sceneKey,seq:lines[next].seq});
+    setReading({scene:sceneKey,key:lines[next].key,follow:next===lines.length-1 ? lines[next].seq : undefined});
   }
 
   return <section className="narrative-stage" aria-label="叙事场景">
@@ -101,21 +129,21 @@ export function StoryStage({room,events,onHistory,renderText}:{
       {artState?.status==="generating" && <span className="narrative-art-status" role="status">绘制场景中…</span>}
       {artState?.status==="failed" && <span className="narrative-art-status" role="status">背景暂不可用</span>}
     </header>
-    {actor && <div className="narrative-figure" aria-hidden="true">
+    {(actor || (npc && portrait)) && <div className="narrative-figure" aria-hidden="true">
       {portrait ? <img src={portrait} alt="" onError={()=>setBrokenPortraits(previous=>new Set([...previous,portrait]))}/>
-        : <Portrait name={actor.actor} classId={character?.dnd?.class_id} size="lg" />}
+        : <Portrait name={speaker} classId={character?.dnd?.class_id} size="lg" />}
     </div>}
     <div className="narrative-dialogue">
       <strong className="narrative-speaker">{event ? speaker : "战役背景"}</strong>
-      <div key={event?.seq} className="narrative-copy" tabIndex={0} aria-live="polite">
+      <div key={event?.key} className="narrative-copy" tabIndex={0} aria-live="polite">
         {renderText(event?.text || room.premise)}
       </div>
       <nav className="narrative-controls" aria-label="阅读进度">
         <button type="button" title="冒险记录" aria-label="查看冒险记录" onClick={onHistory}><BookOpen size={16}/></button>
-        <span/>
+        <span>{event?.count>1 && `本幕 ${event.page+1} / ${event.count}`}</span>
         <button type="button" disabled={index<=0} aria-label="上一段" onClick={()=>browse(index-1)}><ChevronLeft size={18}/></button>
-        <button type="button" disabled={index<0||index>=lines.length-1} aria-label="下一段" onClick={()=>browse(index+1)}><ChevronRight size={18}/></button>
-        {shown>=0 && <button type="button" onClick={()=>setReading(undefined)}>回到最新</button>}
+        <button type="button" disabled={index<0||index>=lines.length-1} aria-label="下一段" onClick={()=>browse(index+1)}>{event && event.page+1<event.count ? "下一段 ›" : <ChevronRight size={18}/>}</button>
+        {shown>=0 && event?.seq!==lines.at(-1)?.seq && <button type="button" onClick={()=>setReading(undefined)}>回到最新</button>}
       </nav>
     </div>
   </section>;

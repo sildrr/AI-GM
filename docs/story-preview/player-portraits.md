@@ -18,3 +18,7 @@
 | 游荡者 | [查看](../../web/src/assets/story/players/rogue-male.webp) | [查看](../../web/src/assets/story/players/rogue-female.webp) |
 
 素材由 ImageGen 为本地叙事预览制作。人类面孔和服装为这套通用素材设计，延续 [AI 队友职业立绘](companion-portraits.webp) 的笔触、构图和暖色轮廓光。
+
+## 通用 NPC
+
+[查看 6 张 NPC 立绘](story-npcs.webp)。D&D 最终叙述中，DM 可在独立对白行前加 `[[npc:guard|城门卫兵]]`。服务端移除标记，并把行号、立绘 ID 和公开称呼写入同一条叙事事件的 `npc_lines`。前端用上一段、下一段切换。没有匹配立绘时按普通旁白处理。可用 ID 和外观以 `app/story_npcs.py` 的 ROLES 为准。

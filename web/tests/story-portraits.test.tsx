@@ -72,3 +72,26 @@ test("a human character gets a default class portrait and can switch to the othe
     area.remove();
   }
 });
+
+test("NPC dialogue pages retain narration, switch portraits and clear them on return",async()=>{
+  (globalThis as typeof globalThis & {IS_REACT_ACT_ENVIRONMENT:boolean}).IS_REACT_ACT_ENVIRONMENT=true;
+  const area=document.createElement("div");
+  const root=createRoot(area);
+  const room={id:"a",name:"城门",round:2,premise:"",is_host:true,dm_profile:"demo",characters:[]};
+  const entry={seq:2,kind:"narration",actor:"DM",text:"门开了。\n请留步！\n我认识他们。\n雨停了。",
+    npc_lines:[{line:1,portrait:"guard",name:"守卫"},{line:2,portrait:"merchant",name:"安娜"}]};
+  const next=()=>act(async()=>area.querySelector<HTMLButtonElement>('[aria-label="下一段"]')!.click());
+  const portrait=()=>area.querySelector(".narrative-figure img")?.getAttribute("src");
+  try {
+    await act(async()=>root.render(<StoryStage room={room} events={[entry]} onHistory={()=>{}} renderText={text=>text}/>));
+    expect(area.textContent).toContain("门开了");
+    await next();
+    expect(portrait()).toContain("guard.webp");
+    expect(area.textContent).toContain("守卫");
+    await next();
+    expect(portrait()).toContain("merchant.webp");
+    await next();
+    expect(portrait()).toBeUndefined();
+    expect(area.textContent).toContain("雨停了");
+  } finally {await act(async()=>root.unmount());}
+});
