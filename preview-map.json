@@ -1,0 +1,225 @@
+{
+  "opening": "狭窄的入口通往一座被火堆照亮的洞室。石阶连接前方十尺高的岩台，守卫在台上巡逻。",
+  "map": {
+    "width": 9,
+    "height": 9,
+    "cell_size_ft": 5,
+    "regions": [
+      {
+        "id": "passage",
+        "name": "吊桥来路与窄口",
+        "elevation_ft": 0,
+        "runs": [
+          [
+            0,
+            0,
+            9
+          ],
+          [
+            1,
+            0,
+            9
+          ],
+          [
+            2,
+            0,
+            9
+          ]
+        ]
+      },
+      {
+        "id": "hearth",
+        "name": "下层洞室",
+        "elevation_ft": 0,
+        "runs": [
+          [
+            3,
+            0,
+            9
+          ],
+          [
+            4,
+            0,
+            9
+          ],
+          [
+            5,
+            0,
+            9
+          ]
+        ]
+      },
+      {
+        "id": "ledge",
+        "name": "十尺高岩台",
+        "elevation_ft": 10,
+        "runs": [
+          [
+            6,
+            0,
+            9
+          ],
+          [
+            7,
+            0,
+            9
+          ],
+          [
+            8,
+            0,
+            9
+          ]
+        ]
+      }
+    ],
+    "transitions": [
+      {
+        "kind": "stairs",
+        "regions": [
+          "hearth",
+          "ledge"
+        ]
+      }
+    ],
+    "obstacles": [
+      {
+        "id": "mouth-left",
+        "name": "窄口西壁",
+        "kind": "wall",
+        "from": {
+          "x": 0,
+          "y": 13.6
+        },
+        "to": {
+          "x": 18.8,
+          "y": 13.6
+        },
+        "height_ft": 20
+      },
+      {
+        "id": "mouth-right",
+        "name": "窄口东侧凸岩",
+        "kind": "wall",
+        "from": {
+          "x": 24.8,
+          "y": 13.6
+        },
+        "to": {
+          "x": 47.5,
+          "y": 13.6
+        },
+        "height_ft": 20
+      },
+      {
+        "id": "shelf-west",
+        "name": "岩台石崖西段",
+        "kind": "wall",
+        "from": {
+          "x": 0,
+          "y": 26.7
+        },
+        "to": {
+          "x": 28.8,
+          "y": 26.7
+        },
+        "height_ft": 10
+      },
+      {
+        "id": "shelf-east",
+        "name": "岩台石崖东段",
+        "kind": "wall",
+        "from": {
+          "x": 35.2,
+          "y": 26.7
+        },
+        "to": {
+          "x": 47.5,
+          "y": 26.7
+        },
+        "height_ft": 10
+      },
+      {
+        "id": "corner",
+        "name": "窄口旁的岩角",
+        "kind": "wall",
+        "from": {
+          "x": 18.8,
+          "y": 13.6
+        },
+        "to": {
+          "x": 17,
+          "y": 10
+        },
+        "height_ft": 20
+      }
+    ],
+    "illumination": "darkness",
+    "light_sources": [
+      {
+        "position": {
+          "x": 2,
+          "y": 4
+        },
+        "bright_ft": 10,
+        "dim_ft": 25
+      },
+      {
+        "position": {
+          "x": 5,
+          "y": 7
+        },
+        "bright_ft": 0,
+        "dim_ft": 10
+      }
+    ]
+  },
+  "enemies": [
+    {
+      "ref": "den-investigator",
+      "name": "循声而来的地精",
+      "creature_type": "fey",
+      "size": 1,
+      "hp": 10,
+      "ac": 15,
+      "str": 8,
+      "dex": 15,
+      "con": 10,
+      "int": 10,
+      "wis": 8,
+      "cha": 8,
+      "speed": 30,
+      "darkvision": 60,
+      "attack_bonus": 4,
+      "damage": "1d6+2",
+      "damage_type": "slashing",
+      "range": [
+        5,
+        5
+      ]
+    },
+    {
+      "ref": "den-hostage-guard",
+      "name": "岩台上的地精守卫",
+      "creature_type": "fey",
+      "size": 1,
+      "hp": 12,
+      "ac": 15,
+      "str": 8,
+      "dex": 15,
+      "con": 10,
+      "int": 10,
+      "wis": 8,
+      "cha": 8,
+      "speed": 30,
+      "darkvision": 60,
+      "attack_bonus": 4,
+      "damage": "1d6+2",
+      "damage_type": "slashing",
+      "range": [
+        5,
+        5
+      ],
+      "model_controlled": true
+    }
+  ]
+}

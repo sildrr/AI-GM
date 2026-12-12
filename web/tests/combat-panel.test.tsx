@@ -62,8 +62,13 @@ async function click(text:string) {
   await act(async()=>button.click());
 }
 async function tile(name:string) {
-  const button=container.querySelector<HTMLButtonElement>(`.action-tile[aria-label="${name}"]`)!;
-  await act(async()=>button.click());
+  const findAction=()=>container.querySelector<HTMLButtonElement>(`.action-tile[aria-label="${name}"]`);
+  if (!findAction()) {
+    const category=name==="攻击" ? "攻击" : "法术";
+    const tab=container.querySelector<HTMLButtonElement>(`.action-tabs [aria-label="切换到${category}"]`)!;
+    await act(async()=>tab.click());
+  }
+  await act(async()=>findAction()!.click());
 }
 async function hex(x:number,y:number) {
   const cell=container.querySelector(`polygon[aria-label^="坐标 ${x}, ${y} "]`)!;
@@ -238,4 +243,101 @@ test("initiative log identifies the surprised combatant and shows both dice", as
   expect(log).toContain("卫兵 · 先攻 d20 → 17");
   expect(log).toContain("卫兵 · 先攻 d20 → 6");
   expect(log).not.toContain("游侠 · 先攻 19 · 受突袭");
+});
+
+test("raised tiles, stair edges, tokens and a route share the oblique projection", async () => {
+  snapshot.map.regions = [
+    {id:"floor", name:"下层", elevation_ft:0, runs:[[0,0,4],[1,0,4]]},
+    {id:"ledge", name:"岩台", elevation_ft:10, runs:[[2,0,4],[3,0,4]]},
+  ];
+  snapshot.map.stair_edges = [{from:{x:0,y:1},to:{x:0,y:2}}];
+  await render();
+  await tile("移动");
+  await hex(0,2);
+  const route = container.querySelector(".combat-route-line")!.getAttribute("points")!.split(" ");
+  expect(Number(route[2].split(",")[1])).toBeLessThan(Number(route[1].split(",")[1]));
+  expect(container.querySelectorAll(".raised-stair")).toHaveLength(1);
+  expect(container.querySelector('[aria-label^="坐标 0, 2"]')?.getAttribute("aria-label")).toContain("高度 10 尺");
+  expect(container.textContent).toContain("岩台 · +10 尺");
+  await confirm();
+  expect(submitted().intent.path).toEqual([{x:0,y:1},{x:0,y:2}]);
+});
+
+test("contiguous legal crossings share a staircase, with a separate staircase beyond a blocked stretch", async () => {
+  snapshot.map.width = 6;
+  snapshot.map.regions = [
+    {id:"floor",name:"低地",elevation_ft:0,runs:[[0,0,6],[1,0,6]]},
+    {id:"ledge",name:"台地",elevation_ft:10,runs:[[2,0,6],[3,0,6]]},
+  ];
+  snapshot.map.stair_edges = [
+    {from:{x:0,y:1},to:{x:0,y:2}}, {from:{x:0,y:1},to:{x:1,y:2}},
+    {from:{x:4,y:1},to:{x:5,y:2}},
+  ];
+  await render();
+  expect(container.querySelectorAll(".raised-stair")).toHaveLength(2);
+  const toggle=container.querySelector<HTMLButtonElement>('[aria-label="显示地格与标高"]')!;
+  await act(async()=>toggle.click());
+  expect(container.querySelectorAll(".raised-terrain-label")).toHaveLength(0);
+  await hex(0,2);
+  await confirm();
+  expect(submitted().intent.path).toEqual(snapshot.reachable[0].path);
+});
+
+test("projects a temporary bridge footprint and updates it when the object expires", async () => {
+  snapshot.map.blocked_ground = [{x:0,y:2},{x:1,y:2}];
+  snapshot.objects = [{id:"bridge",name:"临时桥",position:{x:0,y:2},cells:snapshot.map.blocked_ground,
+    condition:"intact",display_kind:"bridge",interactions:[]}];
+  await render();
+  expect(container.querySelectorAll(".combat-object.bridge polygon")).toHaveLength(2);
+  snapshot.objects = [];
+  await render(2);
+  expect(container.querySelectorAll(".combat-object.bridge")).toHaveLength(0);
+});
+
+test("updates an angled door while retaining its window and the original grid", async () => {
+  const angled={from:{x:4,y:5},to:{x:11,y:10},height_ft:8};
+  snapshot.map.obstacles=[
+    {...angled,id:"door",name:"斜墙门",kind:"door",is_open:false},
+    {...angled,id:"window",name:"斜墙窗",kind:"window",is_open:false},
+  ];
+  await render();
+  expect(container.querySelector(".raised-obstacle.door polygon")).not.toBeNull();
+  expect(container.querySelectorAll(".combat-tile")).toHaveLength(16);
+  snapshot.map.obstacles[0].is_open=true;
+  await render(2);
+  expect(container.querySelector(".raised-obstacle.door.open polygon")).toBeNull();
+  expect(container.querySelector(".raised-obstacle.window polygon")).not.toBeNull();
+  expect(container.querySelectorAll(".combat-tile")).toHaveLength(16);
+});
+
+test("keeps concealed enemies off the board and cannot locate a concealed turn", async () => {
+  snapshot.units[1].visible=false;
+  snapshot.current_id="foe";
+  snapshot.can_act=false;
+  await render();
+  expect(container.querySelector('[aria-label="卫兵 12 生命值"]')).toBeNull();
+  expect(container.textContent).not.toContain("定位当前单位");
+});
+
+test("rotates the map without changing the selected route sent to the server", async () => {
+  await render();
+  await tile("移动");
+  await hex(0,2);
+  const routePoints=()=>container.querySelector(".combat-route-line")?.getAttribute("points");
+  const before=routePoints();
+  expect(before).toBeTruthy();
+
+  const button=(label:string)=>container.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!;
+  await act(async()=>button("向右旋转视角").click());
+  expect(button("重置视角").textContent).toBe("45°");
+  expect(routePoints()).not.toBe(before);
+  await act(async()=>button("向左旋转视角").click());
+  expect(routePoints()).toBe(before);
+  await act(async()=>button("向左旋转视角").click());
+  expect(button("重置视角").textContent).toBe("315°");
+  await act(async()=>button("重置视角").click());
+  expect(routePoints()).toBe(before);
+  await act(async()=>button("向右旋转视角").click());
+  await confirm();
+  expect(submitted().intent.path).toEqual([{x:0,y:1},{x:0,y:2}]);
 });

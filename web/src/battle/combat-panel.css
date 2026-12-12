@@ -288,3 +288,200 @@
 /* The panel lives inside the app modal; opt out of its form-label spacing. */
 .combat-panel label { margin:0; }
 .combat-panel .combat-check input { margin:0; width:15px; height:15px; }
+
+/* Oblique tabletop surface. Textures never intercept an action or hide the grid. */
+.combat-map-surface { background:radial-gradient(ellipse at 48% 50%,#251f26,#09090f 74%); }
+.tile-texture { opacity:.22; mix-blend-mode:soft-light; }
+.combat-riser polygon:first-child { stroke:#433a36; stroke-width:.75; }
+.rock-texture { opacity:.42; mix-blend-mode:multiply; }
+.combat-tile { stroke:#797178; stroke-width:1.05; }
+.combat-tile.light-bright { fill:#8c6745; }
+.combat-tile.light-bright.region-1 { fill:#8a6444; }
+.combat-tile.light-bright.region-2 { fill:#8b754e; }
+.combat-tile.light-dim { fill:#4a4055; }
+.combat-tile.light-dark { fill:#272b3a; }
+.combat-tile.reachable { fill:#29505d; stroke:#6a949a; }
+.combat-tile.in-range:not(.reachable):not(.chosen):not(.area-preview) { stroke:#ae946d; stroke-width:1.6; }
+.combat-tile.route { fill:#24586a; stroke:#8fd6e8; }
+.combat-tile.area-preview { fill:#65419a; stroke:#d3b4ff; }
+.combat-tile.chosen { fill:#ad583a; stroke:#ffc29d; }
+.raised-obstacle polygon { fill:#4e4346a6; stroke:#827569; stroke-width:1; }
+.raised-obstacle polyline { fill:none; stroke:#b29a83; stroke-width:2; stroke-linecap:round; }
+.raised-obstacle.door polygon { fill:#946425e0; }
+.raised-obstacle.window polygon { fill:#59748133; stroke-dasharray:4 3; }
+.raised-obstacle.open polyline { stroke:#7bc78b; stroke-dasharray:4 4; }
+.raised-stair polygon { fill:#b0a18c; stroke:#352a25; stroke-width:1.5; }
+.raised-stair polyline { fill:none; stroke:#544741; stroke-width:2.5; }
+.raised-light { color:#ffab50; }
+.raised-light path { fill:#ffd997; stroke:#f58546; stroke-width:2; }
+.raised-terrain-label { fill:#f8e2bf; stroke:#211917; stroke-width:5; paint-order:stroke; text-anchor:middle; font-size:13px; font-weight:700; }
+.combat-unit .token-base { fill:#152126; stroke:#6099aa; stroke-width:2; }
+.combat-unit.enemy .token-base { fill:#2d1717; stroke:#b26557; }
+
+@media (min-width: 900px) { .combat-map-viewport { max-height:62vh; } }
+
+/* Give the battlefield the full viewport in the isolated preview. */
+.modal-backdrop:has(.tactical-modal):has(.combat-panel) {
+  padding:0;
+  background:#0c0b10;
+  backdrop-filter:none;
+}
+.modal.tactical-modal:has(.combat-panel) {
+  width:100%;
+  max-height:100dvh;
+  height:100dvh;
+  padding:10px;
+  border-radius:0;
+}
+.modal.tactical-modal:has(.combat-panel)::before { display:none; }
+.combat-panel { padding:10px; }
+.combat-heading { margin:0 45px 10px 0; }
+.combat-heading h2 { letter-spacing:.055em; }
+.combat-layout { gap:12px; grid-template-columns:minmax(0,1fr) minmax(210px,250px); }
+.combat-map-viewport {
+  background:radial-gradient(ellipse at 46% 47%,#2d2530 0%,#17151e 48%,#0d0d15 76%);
+}
+.combat-map-surface { background:transparent; }
+.combat-map-viewport:not(.zoomed) { min-height:360px; max-height:70dvh; }
+.combat-tile { stroke:#aaa098; stroke-opacity:.6; }
+.combat-tile.light-bright, .combat-tile.light-bright.region-1, .combat-tile.light-bright.region-2 { fill:#907044; }
+.combat-tile.light-dim { fill:#544854; }
+.combat-tile.light-dark { fill:#333a4c; }
+.combat-tile.reachable { fill:#38535c; stroke:#93b9bf; }
+.combat-tile.route { fill:#396879; stroke:#b3ebf3; }
+.combat-tile.area-preview { fill:#65419a; stroke:#d3b4ff; }
+.combat-tile.chosen { fill:#ad583a; stroke:#ffc29d; }
+.tile-texture { opacity:.53; }
+.rock-texture { opacity:.58; }
+.rock-lip { fill:none; stroke:#d2ad84; stroke-width:1.7; stroke-opacity:.65; }
+.raised-obstacle polygon { fill:#433a4090; }
+.raised-stair .stair-top { fill:#b4a38c; stroke:#766656; stroke-width:.8; }
+.raised-stair .stair-riser { fill:#514240; stroke:#332d38; stroke-width:.65; }
+.raised-terrain-label { font-size:14px; stroke:#24212b; }
+.token-shadow { fill:#101019b8; }
+.token-post { fill:#6b7f83; }
+.token-shine { pointer-events:none; }
+.combat-unit.enemy .token-post { fill:#925e50; }
+.combat-initiative .combat-order { display:grid; gap:5px; margin:7px 0 0; padding:0; overflow:visible; }
+.combat-initiative .combat-order li { padding:5px 7px 7px; }
+.combat-initiative h3 { color:#d2a581; }
+@media(max-width:850px) {
+  .combat-layout { grid-template-columns:minmax(0,1fr); }
+  .combat-map-viewport:not(.zoomed) { min-height:220px; max-height:54dvh; }
+  .combat-initiative .combat-order { display:flex; overflow:auto; }
+}
+
+/* Materials and tactical ink share the same projected surface. */
+.combat-map-viewport {
+  background:radial-gradient(ellipse at 52% 45%,#1c1a1b,#09090a 76%);
+}
+
+.combat-tile { fill:transparent; fill-opacity:0; stroke:#aaa39c; stroke-width:.75; stroke-opacity:.59; }
+.terrain-light { fill:#403d3a; opacity:.16; }
+.terrain-light.bright { fill:#fb9e41; opacity:.48; mix-blend-mode:screen; }
+.terrain-light.dim { fill:#805696; opacity:.26; }
+.terrain-light.dark { fill:#151b30; opacity:.56; }
+.combat-tile.gap { fill:#08090e; fill-opacity:.94; stroke:#555665; }
+.combat-tile.reachable { fill:#1f8795; fill-opacity:.1; stroke:#9bbec2; }
+.combat-tile.route-preview,.combat-tile.route,.combat-tile.chosen {
+  fill:#28cddf; fill-opacity:.23; stroke:#73f2ff; stroke-opacity:1;
+}
+.combat-tile.area-preview { fill:#714eb6; fill-opacity:.55; stroke:#e0c5ff; }
+.combat-tile:focus-visible { outline:none; stroke:#fcde9e; stroke-width:2; stroke-opacity:1; }
+.hide-grid .combat-tile:not(:is(.reachable,.route,.route-preview,.chosen,.area-preview,.zone,:focus-visible)) { stroke:none; }
+.combat-riser polygon:first-child { stroke:none; }
+.cliff-light { fill:#151722; opacity:.22; }
+.cliff-light.bright { fill:#ff922f; opacity:.36; mix-blend-mode:screen; }
+.cliff-light.dim { fill:#523e61; opacity:.21; }
+.rock-lip { stroke:#b19f86; stroke-width:1.2; stroke-opacity:.48; }
+.cave-rim polygon { stroke:#231d1c; stroke-width:.65; }
+.cave-rim polygon:last-child { filter:brightness(.7); }
+.cave-rim.front polygon:last-child { filter:brightness(.84); }
+.raised-obstacle.wall polygon { stroke:none; fill:#403832; }
+.raised-obstacle.wall polyline { stroke:#81746b; stroke-width:1.15; }
+.raised-obstacle.door polygon { fill:#5a3825; stroke:#b78455; }
+.raised-obstacle.window polygon { fill:#34576440; stroke:#9eacb2; }
+.raised-stair .stair-top { stroke:#aea292; stroke-width:.72; filter:brightness(1.28); }
+.raised-stair .stair-riser { fill:#564c41; stroke:#2a2421; }
+.raised-stair g:nth-child(3n) .stair-riser { fill:#635547; }
+.raised-light.dim { color:#9d8dce; }
+.combat-route-line { stroke:#57efff; stroke-width:2.35; }
+.board-route-mark { fill:#6deeff; }
+.board-route-mark rect { fill:#101820; stroke:#5bcbd6; }
+.board-route-mark text { text-anchor:middle; font-size:10px; font-weight:700; }
+.combat-heading > div:first-child { display:flex; gap:13px; align-items:center; }
+.combat-heading h2 { margin:0; font-family:"Songti SC", "Noto Serif SC", serif; font-size:clamp(16px,2vw,26px); color:#f7c89e; }
+.combat-initiative .combat-order li b { order:1; margin-left:auto; flex:none; border-radius:5px; color:#f8e5cf; background:#221814; box-shadow:inset 0 0 0 1px #8a5e42; }
+.combat-initiative .combat-order li.current { background:linear-gradient(95deg,#39251c,#221915); }
+.combat-initiative h3 { font:700 19px "Songti SC","Noto Serif SC",serif; color:#f7c89e; }
+.combat-initiative .combat-order li > span { min-width:0; }
+.combat-initiative .combat-order li > span > small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.combat-actionbar { display:grid; gap:6px; }
+.action-tabs { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; }
+.combat-panel .action-tabs button { min-height:41px; padding:3px; border:1px solid #744a34; background:linear-gradient(180deg,#2a2019,#17120f); color:#f0c5a4; border-radius:7px; font-size:14px; }
+.combat-panel .action-tabs button[aria-pressed="true"] { border-color:#ffae74; background:#203439; color:#94f4ff; box-shadow:inset 0 0 13px #42c4dc2a; }
+.combat-panel .action-tabs button:disabled { opacity:.51; }
+.combat-actionbar .action-tiles { flex-wrap:nowrap; overflow-x:auto; padding:0 0 2px; }
+.combat-actionbar .action-tile { min-height:38px; flex:none; max-width:180px; }
+.combat-actionbar .action-tile svg { width:15px; height:15px; }
+.combat-buttons { position:sticky; bottom:0; z-index:2; background:var(--cb-panel); }
+@media(max-width:850px) {
+  .combat-panel,.modal.tactical-modal:has(.combat-panel) { padding:5px; }
+  .combat-heading > div:first-child { gap:5px; }
+  .combat-heading h2 svg,.combat-heading-status .turn-chip { display:none; }
+  .combat-map-viewport:not(.zoomed) { max-height:44dvh; min-height:210px; }
+  .combat-controls { gap:8px; padding:7px; grid-template-columns:minmax(0,1fr); }
+  .combat-initiative .combat-order li { min-width:114px; }
+  .combat-layout { gap:8px; }
+  .combat-map-toolbar { padding:4px; }
+  .combat-map-toolbar button { min-height:30px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .combat-route-line,.combat-reticle > *,.combat-unit .token-ring { animation:none; }
+  .combat-unit { transition:none; }
+}
+.miniature .mini-hp-track { fill:#100e0e; }
+.miniature .mini-hp { fill:#7ae3f0; }
+.combat-unit.enemy .miniature .mini-hp { fill:#ed775e; }
+.combat-unit.current .token-base { fill:#254b58; stroke:#76f5ff; stroke-width:2.5; filter:drop-shadow(0 0 4px #46eeff); }
+.combat-unit .miniature image { filter:drop-shadow(0 2px 1px #000b); }
+.combat-unit.down .miniature image { opacity:.55; transform:rotate(-65deg); }
+.combat-unit:focus-visible { outline:none; }
+.combat-unit:focus-visible .token-base { stroke:#fff0a2; stroke-width:3; }
+.air-anchor { stroke:#a8d4eb; stroke-dasharray:2 3; opacity:.8; pointer-events:none; }
+.initiative-mini { width:31px; height:31px; flex:none; object-fit:contain; border:1px solid #815941; border-radius:50%; background:#2b201d; }
+.combat-map-viewport:not(.zoomed) { max-height:calc(100dvh - 287px); }
+.combat-actionbar .action-tile { min-width:80px; }
+.combat-layout:has(.combat-decision) .combat-decision { order:-1; }
+@media(max-width:850px) {
+  .combat-map-viewport:not(.zoomed) { max-height:33dvh; }
+  .combat-initiative { order:-3; }
+  .combat-composer,.combat-layout:has(.combat-decision) .combat-decision { order:-2; }
+  .combat-buttons { bottom:env(safe-area-inset-bottom); }
+}
+.combat-object.bridge polygon { fill:#675139; stroke:#c9a77d; stroke-width:2; }
+.combat-object.door polygon { fill:#564032; stroke:#ad805c; }
+.combat-object.barrier rect { fill:#514941; stroke:#a7968a; }
+.combat-object.selected polygon,.combat-object:focus-visible polygon { stroke:#ffb65e; stroke-width:2.5; }
+.cliff-light.bright { opacity:.24; }
+.raised-light image { filter:drop-shadow(0 0 7px #ff932985); }
+
+.combat-panel .combat-back { white-space:nowrap; }
+.terrain-callout path { fill:none; stroke:#e4b791; stroke-width:1; }
+.terrain-callout circle { fill:#f4c8a5; }
+.terrain-callout .raised-terrain-label { font-size:12px; stroke-width:4px; }
+.combat-actionbar .action-tile { padding:3px 8px; }
+.combat-tile.matte { fill:var(--matte-ground,#49423d); fill-opacity:1; transition:none; }
+.combat-tile.matte.light-bright { --matte-ground:#805e40; }
+.combat-tile.matte.light-dim { --matte-ground:#514756; }
+.combat-tile.matte.light-dark { --matte-ground:#303640; }
+.combat-tile.matte.gap { --matte-ground:#0b0a10; }
+.combat-tile.matte.route,.combat-tile.matte.route-preview,.combat-tile.matte.chosen {
+  --matte-ground:#316872;
+}
+.combat-tile.matte.area-preview { --matte-ground:#684d8d; }
+.raised-obstacle.stone-wall .stone-crest { filter:brightness(1.21); stroke:#201a17; stroke-width:.7; }
+.raised-obstacle.stone-wall .stone-end { filter:brightness(.68); }
+.combat-map-toolbar button[aria-pressed="true"] { color:#f4c59c; background:#3a2b21; }
+.combat-camera-rotation { display:inline-flex; align-items:center; gap:2px; padding-inline:4px; border-inline:1px solid var(--cb-edge); }
+.combat-camera-rotation button:nth-child(2) { min-width:43px; font-variant-numeric:tabular-nums; }

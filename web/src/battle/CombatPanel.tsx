@@ -1,11 +1,16 @@
-import { useEffect, useRef, useState, type ComponentType } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ComponentType } from "react";
 import {
   ArrowLeft, ArrowUpFromLine, Biohazard, Brain, Check, Crosshair, Dices, Droplet, EyeOff, Flame,
   FlaskConical, Footprints, Hand, HandHelping, HeartPulse, Package, ScrollText, Search, Shield,
   ShieldHalf, SkipForward, Skull, Snowflake, Sparkles, Star, Sun, Sword, Swords, Undo2, WandSparkles,
   Waves, Wind, X, Zap,
 } from "lucide-react";
-import { center, extent, polygon } from "./hex";
+import { center } from "./hex";
+import { raisedBoard, points, type RaisedMap } from "./raised-board";
+import stoneTexture from "./assets/cave-stone.webp";
+import cliffTexture from "./assets/cave-cliff.webp";
+import campfireSprite from "./assets/campfire.webp";
+import { caveMiniatures } from "./miniatures";
 import { BattleMapViewport } from "./BattleMapViewport";
 import { buildFx, type FxBatch } from "./fx";
 import { Pips, ResourceGrid, SlotTrack, type Recovery } from "../resources";
@@ -22,7 +27,7 @@ type Unit = {
   companion_id?:string;
   human?:boolean;
 };
-type ObjectView = {id:string; name:string; position:Point; cells:Point[]; condition:string; carried_by?:string; map_obstacle:boolean; interactions:string[];interaction_labels?:Record<string,string>};
+type ObjectView = {id:string; name:string; position:Point; cells:Point[]; condition:string; carried_by?:string; map_obstacle:boolean; display_kind?:string; interactions:string[];interaction_labels?:Record<string,string>};
 type Route = {destination:Point; path:Point[]; cost:number; opportunity:string[]};
 type WeaponUse = {use:string; two_handed:boolean; reach:number; normal_reach?:number; targets:string[]};
 type Weapon = {id:string; name:string; mode:string; reach:number; normal_reach?:number; targets:string[]; variants?:WeaponUse[]};
@@ -38,8 +43,7 @@ type Snapshot = {
   encounter_id:string; revision:number; active:boolean; paused:boolean; busy:boolean; error:string;
   phase:string; round:number; current_id:string; focus_id:string; control_source:string;
   can_act:boolean; host_takeover?:boolean; can_fly?:boolean; metamagic?:string[]; driver:"human"|"companion"|"dm"; outcome_label?:string;
-  map:{width:number;height:number;regions:{id:string;name:string;elevation_ft:number;runs:number[][]}[];
-    blocked_ground?:Point[]; obstacles:{id:string;kind:string;name:string;is_open:boolean;from:Point;to:Point}[]};
+  map:RaisedMap & {light_sources?:{position:Point; bright_ft:number; dim_ft:number}[]};
   lighting?:LightLevel[][];
   order:string[]; units:Unit[]; objects:ObjectView[]; zones:{id:string;label:string;cells:Point[];center?:Point}[];
   actions:Action[]; weapons:Weapon[]; reachable:Route[]; events:RuleEvent[];
@@ -117,12 +121,12 @@ function costOf(action:Action):Cost|undefined {
   if (action.form==="attack"||action.form==="utility"||action.form==="movement") return "action";
   return undefined;
 }
-const GROUPS:[string,(a:Action)=>boolean][] = [
-  ["移动", a=>a.form==="move"||a.form==="movement"],
-  ["攻击", a=>a.form==="attack"],
-  ["法术", a=>a.form==="cast"],
-  ["动作", a=>a.form==="utility"],
-  ["能力与物品", a=>a.form==="ability"],
+const GROUPS:[string,Icon,(a:Action)=>boolean][] = [
+  ["移动", Footprints, a=>a.form==="move"||a.form==="movement"],
+  ["攻击", Swords, a=>a.form==="attack"],
+  ["法术", Flame, a=>a.form==="cast"&&!a.items?.length],
+  ["动作", Hand, a=>(a.form==="utility"||a.form==="ability")&&!a.items?.length],
+  ["物品", Package, a=>!!a.items?.length],
 ];
 /** Range in feet as shown to the player: "120 feet" → 120, "Touch" → 5, "Self" → 0. */
 function feet(range?:string) {
@@ -191,11 +195,17 @@ async function request<T>(path:string, body?:unknown, signal?:AbortSignal):Promi
 
 type AimMode = "unit"|"point"|"secondary"|"area";
 
-export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn}:{
-  roomId:string; roomRevision:number; isHost:boolean; onChange:()=>void; onReturn:()=>void;
+export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn, title, cave = false}:{
+  roomId:string; roomRevision:number; isHost:boolean; onChange:()=>void; onReturn:()=>void; title?:string; cave?:boolean;
 }) {
   const root = `/api/rooms/${roomId}`;
   const [state,setState] = useState<Snapshot>();
+  const map=state?.map;
+  const [rotation,setRotation] = useState(0);
+  const board=useMemo(()=>map ? raisedBoard(map,cave,rotation) : undefined,[map,cave,rotation]);
+  const [showGrid,setShowGrid] = useState(true);
+  const [cutWalls,setCutWalls] = useState(true);
+  const paintId = useId().replace(/:/g,"");
   const [error,setError] = useState("");
   const [submitting,setSubmitting] = useState(false);
   const [actionId,setActionId] = useState("");
@@ -236,6 +246,7 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn}:{
   const [lunarBonus,setLunarBonus] = useState(true);
   const [fx,setFx] = useState<FxBatch & {id:number}>();
   const requestSequence = useRef(0);
+  const lastMap = useRef<{fingerprint:string;map:Snapshot["map"]} | undefined>(undefined);
   const busy = useRef(false);
   const seenRevision = useRef<number | undefined>(undefined);
   const fxTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -244,7 +255,11 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn}:{
   async function refresh(signal?:AbortSignal) {
     const latest = ++requestSequence.current;
     const data = await request<Snapshot>(root+"/combat-v2", undefined, signal);
-    if (latest === requestSequence.current) setState(data);
+    if (latest !== requestSequence.current) return;
+    const fingerprint=JSON.stringify(data.map);
+    if (lastMap.current?.fingerprint === fingerprint) data.map=lastMap.current.map;
+    else lastMap.current={fingerprint,map:data.map};
+    setState(data);
   }
   useEffect(() => {
     const abort = new AbortController();
@@ -355,7 +370,7 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn}:{
       busy.current=false; setSubmitting(false);
     }
   }
-  if (!state) return <div className="combat-loading">{error || "正在读取战场…"}</div>;
+  if (!state || !board) return <div className="combat-loading">{error || "正在读取战场…"}</div>;
 
   const units = new Map(state.units.map(unit=>[unit.id,unit]));
   const labels = tokenLabels(state.units);
@@ -385,9 +400,10 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn}:{
   const possible = new Set(routes.map(row=>pointKey(row.destination)));
   const zoneCells = new Set(state.zones.flatMap(zone=>zone.cells.map(pointKey)));
   const groundGaps = new Set(state.map.blocked_ground?.map(pointKey));
+  // Keep a full-size tactical board responsive when hundreds of cells are visible.
+  const detailedFloor = state.map.width * state.map.height <= 400;
   const currentPreview = previewRequest && areaPreview?.key === previewRequest ? areaPreview : undefined;
   const previewCells = new Set(currentPreview?.cells.map(pointKey));
-  const board = extent(state.map);
   const reactions = decision?.rule_id==="core.opportunity_attack";
   const allowed = !submitting && state.can_act && !!decision;
   const range = (action?.form === "attack" ? selectedUse?.reach ?? weapon?.reach : feet(action?.range)) ?? 0;
@@ -531,12 +547,21 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn}:{
   const tokenFx = fx?.tokens ?? {};
   const aimLine = ready && casting && place && (ground || (aim==="unit" && targets[0] && units.get(targets[0])));
   const aimTo = ground ?? (targets[0] ? units.get(targets[0])?.position : undefined);
+  const presentedUnits = state.units.filter(unit=>!unit.banished&&!unit.dead && (unit.visible || unit.controlled));
+  const wallAnchors = cutWalls ? [
+    ...presentedUnits.map(unit=>board.at(unit.position,unit.altitude)),
+    ...shownRoute?.path.map(point=>board.at(point,altitude!==""?Number(altitude):actor?.altitude)) ?? [],
+    ...(ground ? [board.at(ground)] : []),
+    ...state.map.stair_edges?.flatMap(edge=>[board.at(edge.from),board.at(edge.to)]) ?? [],
+    ...state.map.light_sources?.map(source=>board.at(source.position)) ?? [],
+  ] : [];
+  const walls = wallAnchors.length ? board.drawWalls(wallAnchors) : board.walls;
 
   return <section className={"combat-panel el-"+element}>
     <header className="combat-heading">
       <div>
         <button className="combat-back" type="button" onClick={onReturn}><ArrowLeft size={16}/>返回剧情</button>
-        <h2><Swords size={22}/> {state.phase==="rescue" ? "战场救援" : "战场"}</h2>
+        <h2><Swords size={22}/> {state.phase==="rescue" ? "战场救援" : title || "战场"}</h2>
       </div>
       <div className="combat-heading-status">
         <span className="round-chip">第 <b>{state.round}</b> 轮</span>
@@ -550,75 +575,181 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn}:{
     </p>}
     {(error || state.error) && <p className="inline-error" role="alert">{error || state.error}</p>}
     {isHost && state.error && state.active && <button type="button" onClick={()=>send({},root+"/battle/retry")} disabled={submitting}>重试自动战斗</button>}
-    <ol className="combat-order" aria-label="先攻顺序">
-      {state.order.map(id=>units.get(id)).filter((u):u is Unit=>!!u).map(unit=>
-       <li key={unit.id} className={`${unit.side==="party"?"party":"enemy"} ${unit.id===state.current_id?"current":""} ${unit.dead||unit.banished?"removed":""} ${targets.includes(unit.id)?"selected":""}`}
-         onClick={()=>selectUnit(unit)}>
-        <b>{unit.initiative}</b>
-        {(unit.human || unit.companion_id) && <Portrait name={unit.name} companionId={unit.companion_id} human={unit.human} size="sm" circle />}
-        <span>{unit.name}<small>{unit.banished?"离场":unit.dead?"死亡":unit.hp===0?(unit.stable?"已稳定":"濒死"):`${unit.hp}/${unit.max_hp}`}{companionName(unit.companion_id) && ` · 由 ${companionName(unit.companion_id)} 饰演`}</small></span>
-        <i className="order-hp"><i style={{width:`${unit.max_hp?Math.max(0,Math.min(100,unit.hp/unit.max_hp*100)):0}%`}}/></i>
-       </li>)}
-    </ol>
     {state.end_conditions.length>0 && <ul className="combat-objectives">{state.end_conditions.map(rule=><li key={rule.id}>{rule.description}</li>)}</ul>}
     <div className="combat-layout">
       <div className="combat-board-wrap">
         <BattleMapViewport key={state.encounter_id} width={board.width} height={board.height}
-          focus={active && center(active.position)} onLeave={()=>setHover(undefined)}>
+          focus={active && (active.visible || active.controlled) ? board.at(active.position, active.altitude) : undefined}
+          rotation={rotation} onRotate={setRotation}
+          rotationFocus={ground ? board.at(ground) : undefined}
+          cutWalls={cutWalls} onToggleWalls={board.walls.some(wall=>wall.cap) ? ()=>setCutWalls(value=>!value) : undefined}
+          showGrid={showGrid} onToggleGrid={()=>setShowGrid(value=>!value)} onLeave={()=>setHover(undefined)}>
           <defs>
-            <radialGradient id="cb-glow"><stop offset="0" stopColor="currentColor" stopOpacity=".9"/><stop offset="1" stopColor="currentColor" stopOpacity="0"/></radialGradient>
+            {[...new Set(state.map.regions.map(region=>region.elevation_ft))].map(z=>
+              <pattern key={z} id={`${paintId}-stone-${z}`} patternUnits="userSpaceOnUse" width="230" height="230" patternTransform={board.floorTransform(z)}>
+                <rect width="230" height="230" fill="#645948"/>
+                <image href={stoneTexture} width="230" height="230"/>
+              </pattern>
+            )}
+            <pattern id={`${paintId}-cliff`} patternUnits="userSpaceOnUse" width="156" height="156">
+              <rect width="156" height="156" fill="#423a35"/>
+              <image href={cliffTexture} width="156" height="156"/>
+            </pattern>
+            <linearGradient id={`${paintId}-depth`} x2="0%" y2="100%">
+              <stop stopColor="#221a16" stopOpacity=".08"/><stop offset=".72" stopColor="#161017" stopOpacity=".37"/>
+              <stop offset="1" stopColor="#08080d" stopOpacity=".85"/>
+            </linearGradient>
+            <linearGradient id="token-metal" x1="0%" x2="10%" y1="0%" y2="100%">
+              <stop offset="0%" stopColor="#fff4d6" stopOpacity=".31"/>
+              <stop offset="100%" stopColor="#090c18" stopOpacity=".35"/>
+            </linearGradient>
+            <radialGradient id={`${paintId}-glow`}><stop offset="0" stopColor="currentColor" stopOpacity=".9"/><stop offset="1" stopColor="currentColor" stopOpacity="0"/></radialGradient>
           </defs>
-          {state.map.regions.flatMap((region,index)=>region.runs.flatMap(([y,x,n])=>Array.from({length:n},(_,i)=>{
-            const p={x:x+i,y}, key=pointKey(p);
+          {board.tiles.flatMap(tile=>tile.rim.filter(edge=>!edge.front).map(edge=>
+            <g key={`rim:${pointKey(tile.position)}:${edge.index}`} className="cave-rim" pointerEvents="none">
+              <polygon points={edge.face} fill={`url(#${paintId}-cliff)`}/>
+              <polygon points={edge.cap} fill={`url(#${paintId}-stone-${tile.region.elevation_ft})`}/>
+            </g>
+          ))}
+          {board.tiles.map(tile=>{
+            const {position:p,region,index} = tile, key=pointKey(p);
             const light = state.lighting?.[p.y]?.[p.x];
             const chosenPoint = key===pointKey(ground)||key===pointKey(secondPoint)||area.some(item=>pointKey(item)===key);
             const inRange = range && actor && Math.hypot((center(p).x-center(actor.position).x)/10,
               (center(p).y-center(actor.position).y)/10, region.elevation_ft-actorHeight-actor.altitude) <= range+0.00001;
             const enabled = ready && !!action && (action.form==="move" ? possible.has(key) : (casting || action.form==="utility") && aim!=="unit");
-            return <polygon key={key} points={polygon(p,1)} className={`combat-tile region-${index%5} ${light ? "light-"+light : ""} ${region.elevation_ft?"raised":""} ${groundGaps.has(key)?"gap":""} ${zoneCells.has(key)?"zone":""} ${inRange?"in-range":""} ${action?.form==="move"&&possible.has(key)?"reachable":""} ${routeCells.has(key)?(selectedRoute?"route":"route-preview"):""} ${previewCells.has(key)?"area-preview":""} ${chosenPoint?"chosen":""} ${enabled?"pickable":""}`}
-              role={enabled?"button":undefined} tabIndex={enabled&&chosenPoint?0:undefined} aria-label={`坐标 ${p.x}, ${p.y} · ${region.name} · 高度 ${region.elevation_ft} 尺${light ? " · "+LIGHT_LABEL[light] : ""}${previewCells.has(key)?" · 法术范围":""}`}
+            const top = tile.top;
+            return <g key={key}>
+              {tile.faces.map(face=><g key={face.index} className="combat-riser" aria-hidden="true" pointerEvents="none">
+                <polygon points={face.polygon} fill={`url(#${paintId}-cliff)`}/>
+                <polygon points={face.polygon} fill={`url(#${paintId}-depth)`}/>
+                <polygon points={face.polygon} className={`cliff-light ${face.lower ? state.lighting?.[face.lower.y]?.[face.lower.x] ?? "" : ""}`}/>
+                <polyline points={face.lip} className="rock-lip"/>
+              </g>)}
+              {detailedFloor && !groundGaps.has(key) && <polygon points={top} fill={`url(#${paintId}-stone-${region.elevation_ft})`} className="board-stone" aria-hidden="true" pointerEvents="none"/>}
+              {detailedFloor && !groundGaps.has(key) && <polygon points={top} className={`terrain-light ${light ?? ""}`} aria-hidden="true" pointerEvents="none"/>}
+              <polygon points={top} className={`combat-tile ${detailedFloor?"":"matte"} region-${index%5} ${light ? "light-"+light : ""} ${region.elevation_ft?"raised":""} ${groundGaps.has(key)?"gap":""} ${zoneCells.has(key)?"zone":""} ${inRange?"in-range":""} ${action?.form==="move"&&possible.has(key)?"reachable":""} ${routeCells.has(key)?(selectedRoute?"route":"route-preview"):""} ${previewCells.has(key)?"area-preview":""} ${chosenPoint?"chosen":""} ${enabled?"pickable":""}`}
+              role={enabled?"button":undefined} tabIndex={enabled?0:undefined} aria-label={`坐标 ${p.x}, ${p.y} · ${region.name} · 高度 ${region.elevation_ft} 尺${light ? " · "+LIGHT_LABEL[light] : ""}${previewCells.has(key)?" · 法术范围":""}`}
               onClick={()=>pickPoint(p)} onMouseEnter={()=>enabled&&setHover(p)}
               onKeyDown={e=>{ if(e.key==="Enter" || e.key===" ") { e.preventDefault();pickPoint(p); } }}>
               <title>{region.name} · {p.x},{p.y} · {region.elevation_ft} 尺{light ? " · "+LIGHT_LABEL[light] : ""}</title>
-            </polygon>;
-          })))}
-          {state.map.obstacles.map(obstacle=><line key={obstacle.id} x1={10*obstacle.from.x} y1={10*obstacle.from.y} x2={10*obstacle.to.x} y2={10*obstacle.to.y}
-            className={`combat-obstacle ${obstacle.kind} ${obstacle.is_open?"open":""}`}><title>{obstacle.name}</title></line>)}
-          {place && shownRoute && action?.form==="move" && <polyline className={"combat-route-line"+(selectedRoute?"":" preview")} points={[place,...shownRoute.path].map(point=>{const c=center(point);return `${c.x},${c.y}`;}).join(" ")}/>}
-          {aimLine && aimTo && <line className="combat-aim-line" x1={center(place!).x} y1={center(place!).y} x2={center(aimTo).x} y2={center(aimTo).y}/>}
+              </polygon>
+
+            </g>;
+          })}
+          {board.stairways.map(stairway=><g key={stairway.id} className="raised-stair" pointerEvents="none">
+            {stairway.steps.map(step=><g key={step.top}>
+              <polygon points={step.riser} className="stair-riser"/>
+              <polygon points={step.top} className="stair-top" style={{fill:`url(#${paintId}-stone-${stairway.zStart})`}}/>
+            </g>)}
+            <title>楼梯 · {stairway.zStart} 尺至 {stairway.zEnd} 尺</title>
+          </g>)}
+          {board.tiles.flatMap(tile=>tile.rim.filter(edge=>edge.front).map(edge=>
+            <g key={`rim:${pointKey(tile.position)}:${edge.index}`} className="cave-rim front" pointerEvents="none">
+              <polygon points={edge.face} fill={`url(#${paintId}-cliff)`}/>
+              <polygon points={edge.cap} fill={`url(#${paintId}-stone-${tile.region.elevation_ft})`}/>
+            </g>
+          ))}
+          {state.map.light_sources?.map((source,i)=>{
+            const p=board.at(source.position);
+            const campfire=cave && source.position.x===2 && source.position.y===4 && source.bright_ft>0;
+            return <g key={i} className={`raised-light ${source.bright_ft ? "bright" : "dim"}`} transform={`translate(${p.x},${p.y})`} pointerEvents="none">
+              <ellipse rx={campfire?38:17} ry={campfire?23:11} fill={`url(#${paintId}-glow)`}/>
+              {campfire && <image href={campfireSprite} width={43} height={48} x={-21.5} y={-39} preserveAspectRatio="xMidYMax meet"/>}
+              <title>{campfire?"篝火":"环境光源"}</title>
+            </g>;
+          })}
+          {showGrid && board.labels.map(label=><g key={label.id} className="terrain-callout" pointerEvents="none"
+            transform={`translate(${label.position.x},${label.position.y})`}>
+            <path d="M0 0L-10 -17H-21"/><circle r={2.5}/>
+            <text x={-21} y={-24} className="raised-terrain-label">{label.text}</text>
+          </g>)}
+          {place && shownRoute && action?.form==="move" && <polyline className={"combat-route-line"+(selectedRoute?"":" preview")} points={[place,...shownRoute.path].map((point,index)=>{
+            const flight=index>0 && altitude!=="" ? Number(altitude) : active?.altitude;
+            const c=board.at(point,flight);
+            return `${c.x},${c.y}`;
+          }).join(" ")}/>}
+          {aimLine && aimTo && <line className="combat-aim-line" x1={board.at(place!,active?.altitude).x} y1={board.at(place!,active?.altitude).y} x2={board.at(aimTo, ground ? 0 : units.get(targets[0])?.altitude).x} y2={board.at(aimTo, ground ? 0 : units.get(targets[0])?.altitude).y}/>}
           {[ground && action?.form!=="move" ? {p:ground, k:"primary"} : null, secondPoint ? {p:secondPoint, k:"secondary"} : null].filter(Boolean).map(m=>{
-            const c=center(m!.p);
+            const c=board.at(m!.p);
             return <g key={m!.k} className={"combat-reticle "+m!.k} transform={`translate(${c.x},${c.y})`} pointerEvents="none">
               <circle r={14}/><path d="M-20 0h9M11 0h9M0-20v9M0 11v9"/>
             </g>;
           })}
-          {selectedRoute && action?.form==="move" && (()=>{const c=center(selectedRoute.destination);return <g className="combat-reticle move" transform={`translate(${c.x},${c.y})`} pointerEvents="none"><circle r={14}/><path d="M-20 0h9M11 0h9M0-20v9M0 11v9"/></g>;})()}
-          {state.objects.filter(obj=>!obj.carried_by&&!obj.map_obstacle).map(obj=>{
-            const c=center(obj.position);
-            return <g key={obj.id} className={"combat-object"+(obj.id===objectId||targets.includes(obj.id)?" selected":"")} onClick={()=>pickObject(obj)}>
-              <rect x={c.x-9} y={c.y-9} width={18} height={18} rx={3}/><title>{obj.name}</title>
+          {shownRoute && action?.form==="move" && [place,...shownRoute.path].filter((p):p is Point=>!!p).map((point,index)=>{
+            const c=board.at(point,index>0 && altitude!=="" ? Number(altitude) : active?.altitude);
+            const end=index===shownRoute.path.length;
+            return <g key={pointKey(point)} className="board-route-mark" transform={`translate(${c.x},${c.y})`} pointerEvents="none">
+              <circle r={end?5:2.6}/>
+              {end && <g transform="translate(0 -21)">
+                <rect x={-23} y={-10} width={46} height={18} rx={3}/>
+                <text y={3}>{shownRoute.cost} 尺</text>
+              </g>}
             </g>;
           })}
-          {state.units.filter(unit=>!unit.banished&&!unit.dead && (unit.visible || unit.controlled)).map(unit=>{
-            const c=center(unit.position), pct=unit.max_hp?Math.max(0,Math.min(1,unit.hp/unit.max_hp)):0;
+          {[
+          ...walls.map(({wall,depth,bottom,crest,face,cap,end,cut})=>({
+            depth, node:<g key={wall.id} className={`raised-obstacle ${wall.kind} ${cap?"stone-wall":""} ${cut?"cutaway":""} ${wall.is_open?"open":""}`} pointerEvents="none">
+              {!wall.is_open && <polygon points={face}/>}
+              {!wall.is_open && wall.kind==="wall" && <>
+                <polygon points={face} style={{fill:`url(#${paintId}-cliff)`}}/>
+                <polygon points={face} style={{fill:`url(#${paintId}-depth)`}}/>
+              </>}
+              {end && <polygon points={end} className="stone-end" style={{fill:`url(#${paintId}-cliff)`}}/>}
+              {cap && <polygon className="stone-crest" points={cap} style={{fill:`url(#${paintId}-cliff)`}}/>}
+              {!cap && <polyline points={points(wall.is_open ? bottom : crest)}/>}
+              <title>{wall.name}</title>
+            </g>,
+          })),
+          ...state.objects.filter(obj=>!obj.carried_by&&!obj.map_obstacle).map(obj=>{
+            const c=board.at(obj.position);
+            const open=obj.condition==="open";
+            const footprint=obj.cells.length ? obj.cells : [obj.position];
+            const floor=obj.display_kind==="bridge" || (obj.display_kind==="door" && open);
+            return {depth:board.depth(obj.position), node:<g key={obj.id} className={`combat-object ${obj.display_kind ?? "object"}${obj.id===objectId||targets.includes(obj.id)?" selected":""}`}
+              role="button" tabIndex={0} aria-label={obj.name} onClick={()=>action?.form==="move" ? pickPoint(obj.position) : pickObject(obj)}
+              onKeyDown={event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();if(action?.form==="move")pickPoint(obj.position);else pickObject(obj);}}}>
+              {floor ? footprint.map(p=><polygon key={pointKey(p)} points={board.polygon(p,3)}
+                onClick={event=>{if(action?.form==="move"){event.stopPropagation();pickPoint(p);}}}/>
+              ) : <rect x={c.x-9} y={c.y-14} width={18} height={21} rx={3}/>}
+              <title>{obj.name}</title>
+            </g>};
+          }),
+          ...state.units.filter(unit=>!unit.banished&&!unit.dead && (unit.visible || unit.controlled)).map(unit=>{
+            const c=board.at(unit.position,unit.altitude), pct=unit.max_hp?Math.max(0,Math.min(1,unit.hp/unit.max_hp)):0;
             const motion = tokenFx[unit.id];
-            const toward = motion?.toward ? {x:center(motion.toward).x-c.x, y:center(motion.toward).y-c.y} : {x:0,y:0};
+            const portrait = cave ? caveMiniatures[unit.name] : undefined;
+            const toward = motion?.toward ? {x:board.at(motion.toward).x-c.x, y:board.at(motion.toward).y-c.y} : {x:0,y:0};
             const len = Math.hypot(toward.x,toward.y)||1;
-            return <g key={unit.id} className={unitClass(unit)} style={{transform:`translate(${c.x}px,${c.y}px)`}}
+            const anchor = board.at(unit.position);
+            return {depth:board.depth(unit.position), node:<g key={unit.id} className={unitClass(unit)} style={{transform:`translate(${c.x}px,${c.y}px)`}}
                 role="button" tabIndex={0} aria-label={`${unit.name} ${unit.hp} 生命值`} onClick={()=>selectUnit(unit)}
                 onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectUnit(unit);}}}>
               <g key={motion ? `${fx?.id}:${motion.kind}` : "still"} className={motion ? "fx-"+motion.kind : undefined}
                  style={motion ? {animationDelay:`${motion.delay}ms`, ["--dx" as string]:`${toward.x/len*14}px`, ["--dy" as string]:`${toward.y/len*14}px`} : undefined}>
-                <circle className="token-ring" r={21}/>
-                <circle className="token-hp" r={21} strokeDasharray={`${pct*132} 132`} transform="rotate(-90)"/>
-                <circle className="token-body" r={17}/>
-                <text y={4}>{labels.get(unit.id)}</text>
-                {unit.altitude>0&&<text className="combat-alt" y={-25}>↑{unit.altitude}</text>}
+                {unit.altitude>0 && <line className="air-anchor" x1={0} y1={5} x2={anchor.x-c.x} y2={anchor.y-c.y}/>}
+                <ellipse className="token-shadow" cy={4} rx={24} ry={9} transform={`translate(${anchor.x-c.x} ${anchor.y-c.y})`}/>
+                <ellipse className="token-base" cy={2} rx={20} ry={8}/>
+                {portrait && <g className="miniature">
+                  <ellipse className="token-ring" cy={2} rx={20} ry={8}/>
+                  <image href={portrait} x={-28} y={-55} width={56} height={56} preserveAspectRatio="xMidYMax meet"/>
+                  <rect className="mini-hp-track" x={-12} y={12} width={24} height={3.5} rx={1.75}/>
+                  <rect className="mini-hp" x={-12} y={12} width={24*pct} height={3.5} rx={1.75}/>
+                </g>}
+                {!portrait && <g transform="translate(0 -17)">
+                  <circle className="token-ring" r={19}/>
+                  <circle className="token-hp" r={19} strokeDasharray={`${pct*119.4} 119.4`} transform="rotate(-90)"/>
+                  <circle className="token-body" r={15}/>
+                  <circle className="token-shine" r={14} fill="url(#token-metal)"/>
+                  <text y={4}>{labels.get(unit.id)}</text>
+                </g>}
+                {unit.altitude>0&&<text className="combat-alt" y={portrait?-57:-25}>↑{unit.altitude}</text>}
               </g>
               <title>{unit.name} · {unit.hp}/{unit.max_hp} HP{unit.altitude ?` · 高度 ${unit.altitude} 尺`:""}</title>
-            </g>;
-          })}
-          {fx && <FxLayer key={fx.id} batch={fx}/>}
+            </g>};
+          }),
+          ].sort((a,b)=>a.depth-b.depth).map(item=>item.node)}
+          {fx && <FxLayer key={fx.id} batch={fx} board={board} paintId={paintId}/>}
         </BattleMapViewport>
         {state.lighting && <div className="combat-lighting-key" aria-label="地面光照图例">
           {Object.entries(LIGHT_LABEL).map(([level, label]) => <span key={level}>
@@ -636,6 +767,20 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn}:{
         {state.can_act && !decision && <ActionBar actions={state.actions} selected={actionId} disabled={submitting} onPick={a=>reset(a)} slots={state.spell_slots}/>}
       </div>
       <div className="combat-controls">
+        <section className="combat-initiative">
+          <h3>先攻顺序</h3>
+    <ol className="combat-order" aria-label="先攻顺序">
+      {state.order.map(id=>units.get(id)).filter((u):u is Unit=>!!u).map(unit=>
+       <li key={unit.id} className={`${unit.side==="party"?"party":"enemy"} ${unit.id===state.current_id?"current":""} ${unit.dead||unit.banished?"removed":""} ${targets.includes(unit.id)?"selected":""}`}
+         onClick={()=>selectUnit(unit)}>
+        <b>{unit.initiative}</b>
+        {unit.human || unit.companion_id ? <Portrait name={unit.name} companionId={unit.companion_id} human={unit.human} size="sm" circle />
+          : cave && caveMiniatures[unit.name] && <img className="initiative-mini" src={caveMiniatures[unit.name]} alt=""/>}
+        <span>{unit.name}<small>{unit.banished?"离场":unit.dead?"死亡":unit.hp===0?(unit.stable?"已稳定":"濒死"):`${unit.hp}/${unit.max_hp}`}{companionName(unit.companion_id) && ` · 由 ${companionName(unit.companion_id)} 饰演`}</small></span>
+        <i className="order-hp"><i style={{width:`${unit.max_hp?Math.max(0,Math.min(100,unit.hp/unit.max_hp*100)):0}%`}}/></i>
+       </li>)}
+    </ol>
+        </section>
         <div className="combat-unit-summary">
           <div><h3>{actor?.name}</h3><small>{actor?.hp}/{actor?.max_hp} HP{actor?.temp_hp ?` · 临时 ${actor.temp_hp}`:""}</small></div>
           <span className="summary-hp"><i style={{width:`${actor?.max_hp?Math.max(0,Math.min(100,actor.hp/actor.max_hp*100)):0}%`}}/></span>
@@ -742,13 +887,17 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn}:{
 }
 
 function ActionBar({actions,selected,disabled,onPick,slots}:{actions:Action[];selected:string;disabled:boolean;onPick:(a:Action)=>void;slots:Record<string,number>}) {
+  const [category,setCategory] = useState<number>();
+  const groups = GROUPS.map(([, ,test])=>actions.filter(test));
+  const selectedGroup = groups.findIndex(rows=>rows.some(action=>action.id===selected));
+  const activeGroup = category !== undefined && groups[category].length ? category : selectedGroup >= 0 ? selectedGroup : groups.findIndex(rows=>rows.length);
   return <nav className="combat-actionbar" aria-label="行动">
-    {GROUPS.map(([label,test])=>{
-      const rows = actions.filter(test);
-      if (!rows.length) return null;
-      return <div className="action-group" key={label}>
-        <span className="action-group-label">{label}</span>
-        <div className="action-tiles">{rows.map(a=>{
+    <div className="action-tabs" role="group" aria-label="行动分类">
+      {GROUPS.map(([label,Icon],index)=><button key={label} type="button"
+        aria-label={`切换到${label}`} aria-pressed={activeGroup===index} disabled={disabled || !groups[index].length}
+        onClick={()=>setCategory(index)}><Icon size={17}/>{label}</button>)}
+    </div>
+    <div className="action-tiles">{(groups[activeGroup] ?? []).map(a=>{
           const Icon = iconFor(a), cost = costOf(a);
           const noSlot = !!a.rank && !a.slots.some(rank=>(slots[String(rank)] ?? 0)>0) && !a.feat_payments?.length;
           return <button type="button" key={a.id} aria-label={a.name} aria-pressed={a.id===selected} disabled={disabled}
@@ -759,9 +908,7 @@ function ActionBar({actions,selected,disabled,onPick,slots}:{actions:Action[];se
             {cost && cost!=="free" && <i className={"cost-pip "+cost} aria-hidden="true"/>}
             {a.form==="cast" && <em>{a.rank ? a.rank+"环" : "戏法"}</em>}
           </button>;
-        })}</div>
-      </div>;
-    })}
+    })}</div>
   </nav>;
 }
 
@@ -792,26 +939,26 @@ const ELEMENT_COLORS:Record<string,string> = {
   force:"#d7a8ff", psychic:"#ff9de3", acid:"#a8ef6c", poison:"#7fd16a", heal:"#8ff0a4", physical:"#ffe2c8", arcane:"#e6c6ff",
   slashing:"#ffe2c8", piercing:"#ffe2c8", bludgeoning:"#ffe2c8",
 };
-function FxLayer({batch}:{batch:FxBatch}) {
+function FxLayer({batch,board,paintId}:{batch:FxBatch;board:ReturnType<typeof raisedBoard>;paintId:string}) {
   return <g className="combat-fx" pointerEvents="none">
     {batch.items.map((item,i)=>{
       const style = {animationDelay:`${item.delay}ms`, color:"element" in item ? ELEMENT_COLORS[item.element] ?? ELEMENT_COLORS.arcane : undefined};
-      if (item.kind==="area") return <g key={i} className="fx-area" style={style}>{item.cells.map(cell=><polygon key={pointKey(cell)} points={polygon(cell,2)}/>)}</g>;
+      if (item.kind==="area") return <g key={i} className="fx-area" style={style}>{item.cells.map(cell=><polygon key={pointKey(cell)} points={board.polygon(cell,2)}/>)}</g>;
       if (item.kind==="projectile") {
-        const a=center(item.from), b=center(item.to), dx=b.x-a.x, dy=b.y-a.y, angle=Math.atan2(dy,dx)*180/Math.PI;
+        const a=board.at(item.from), b=board.at(item.to), dx=b.x-a.x, dy=b.y-a.y, angle=Math.atan2(dy,dx)*180/Math.PI;
         return <g key={i} transform={`translate(${a.x},${a.y})`}>
           <g className={"fx-projectile "+item.style} style={{...style, ["--tx" as string]:`${dx}px`, ["--ty" as string]:`${dy}px`}}>
             <g transform={`rotate(${angle})`}>{item.style==="arrow"
               ? <><path d="M-16 0h22" className="shaft"/><path d="M6-4l6 4-6 4z" className="head"/></>
-              : <><path d="M-26 0h22" className="trail"/><circle r={6} className="core"/><circle r={13} fill="url(#cb-glow)"/></>}</g>
+              : <><path d="M-26 0h22" className="trail"/><circle r={6} className="core"/><circle r={13} fill={`url(#${paintId}-glow)`}/></>}</g>
           </g>
         </g>;
       }
-      const c = center("at" in item ? item.at : {x:0,y:0});
+      const c = board.at("at" in item ? item.at : {x:0,y:0});
       if (item.kind==="impact") return <g key={i} transform={`translate(${c.x},${c.y})`}><g className={"fx-impact"+(item.strong?" strong":"")} style={style}>
         <circle r={20}/>{Array.from({length:8},(_,k)=><path key={k} d="M0-14v-9" transform={`rotate(${k*45})`}/>)}</g></g>;
       if (item.kind==="slash") {
-        const from=center(item.from), angle=Math.atan2(c.y-from.y,c.x-from.x)*180/Math.PI;
+        const from=board.at(item.from), angle=Math.atan2(c.y-from.y,c.x-from.x)*180/Math.PI;
         return <g key={i} transform={`translate(${c.x},${c.y}) rotate(${angle+90})`}><path className="fx-slash" style={style} d="M-18-14Q0 6 18-14"/></g>;
       }
       if (item.kind==="heal") return <g key={i} transform={`translate(${c.x},${c.y})`}><g className="fx-heal" style={{...style,color:ELEMENT_COLORS.heal}}>
