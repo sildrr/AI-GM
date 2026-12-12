@@ -75,14 +75,17 @@ def prompt_for(place):
 
 
 async def generate(profile, place):
-    prompt = prompt_for(place)
+    return await request_image(profile, prompt_for(place), "1024x1024")
+
+
+async def request_image(profile, prompt, size):
     timeout = profile.get("timeout_seconds", 300)
     async with asyncio.timeout(timeout):
         async with httpx.AsyncClient(timeout=httpx.Timeout(timeout, connect=15), follow_redirects=False) as client:
             response = await client.post(
                 profile["base_url"].rstrip("/") + "/images/generations",
                 headers={"Authorization": "Bearer " + profile["api_key"]},
-                json={"model": profile["model"], "size": "1024x1024", "n": 1, "prompt": prompt},
+                json={"model": profile["model"], "size": size, "n": 1, "prompt": prompt},
             )
             response.raise_for_status()
             if response.headers.get("content-type", "").startswith("image/"):

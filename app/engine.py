@@ -24,6 +24,7 @@ from . import (
     story_memory,
     encounter_xp,
     story_npcs,
+    npc_art,
     world_clock,
 )
 from .battle_director import (
@@ -359,6 +360,7 @@ class Engine:
         self.store = store
         self.model_failover = ModelFailover(store)
         self.tasks = set()
+        self.portraits = npc_art.Portraits(store)
         self.waiting_models = {}
         self.battles = BattleDirector(store, self.resume_after_battle, complete=self.complete,
                                       on_story_check=self.resume_story_check)
@@ -581,7 +583,7 @@ class Engine:
         else:
             instruction += "用场景内的变化或可行动的局面收尾，把选择交回玩家。"
         if live.get("ruleset") == dnd.RULESET:
-            instruction += "本阶段没有检定工具，禁止新增口头掷骰请求。需要下一步决定时描述眼前情境。" + story_npcs.GUIDANCE
+            instruction += "本阶段没有检定工具，禁止新增口头掷骰请求。需要下一步决定时描述眼前情境。" + story_npcs.guidance(live)
         final = await self.complete(
             room_id, "scene_narration", profile,
             (transcript if transcript is not None else messages) + [dict(
@@ -733,7 +735,7 @@ class Engine:
                     text = await self.prepare_aftermath(room, run, profile, messages)
                 if text is None:
                     return
-            text, cues = story_npcs.dialogue((text or "")[:16000])
+            text, cues = story_npcs.dialogue((text or "")[:16000], room=room)
             if not text.strip():
                 raise models.ModelError("DM未返回有效战后叙述，战果已保存，请重试。")
             with self.store.edit(rid) as live:
@@ -763,6 +765,7 @@ class Engine:
                 story_focus.set_current(live, settled["receipt"].get("focus_actor_ids", []) if settled else [])
                 live.pop("dm_checkpoint", None)
                 live.pop("tool_results", None)
+            self.portraits.enqueue(live, cues)
             self.continue_ai_focus(live)
         except asyncio.CancelledError:
             raise
@@ -949,6 +952,7 @@ class Engine:
         for t in list(self.tasks):
             t.cancel()
         await asyncio.gather(*self.tasks, return_exceptions=True)
+        await self.portraits.close()
 
     def valid(self, room, run):
         return room["run_id"] == run and room["busy"] and not room["paused"]
@@ -1363,12 +1367,12 @@ class Engine:
                     emit(room, "error", text)
 
     async def commit_dm(self, room_id, run, text):
-        text, cues = story_npcs.dialogue(text[:16000] if isinstance(text, str) else "")
-        if not text.strip():
-            raise models.ModelError("DM 未返回有效叙述。")
         with self.store.edit(room_id) as room:
             if not self.valid(room, run):
                 return
+            text, cues = story_npcs.dialogue(text[:16000] if isinstance(text, str) else "", room=room)
+            if not text.strip():
+                raise models.ModelError("DM 未返回有效叙述。")
             event = emit(room, "narration", text, "DM", round=room["round"], **cues)
             chat_job = None
             if room.pop("chat_scene_end_round", None) == room["round"] and not dnd.active(room):
@@ -1385,6 +1389,7 @@ class Engine:
             room.pop("tool_results", None)
             review = story_check_recovery.source(room)
 
+        self.portraits.enqueue(room, cues)
         if review:
             # Let the completed scene commit its branch checkpoint before the next job.
             with self.store.edit(room_id) as live:

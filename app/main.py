@@ -306,6 +306,7 @@ def create_app(data_dir=None, battle_lab=None):
 
     from . import scene_art
     app.include_router(scene_art.router(store, actor, room_for))
+    app.include_router(engine.portraits.router(actor, room_for))
 
     def ensure_profile(key):
         if key == scene_art.PROFILE_ID:

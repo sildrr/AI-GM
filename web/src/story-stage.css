@@ -137,3 +137,8 @@
   position:fixed; z-index:48; right:14px; top:28dvh; display:flex; gap:6px; align-items:center;
   background:#301e15; border:1px solid #be8c57; border-radius:20px; padding:10px 14px; color:#ffdaa1;
 }
+
+/* Feather opaque provider backgrounds at the edge of the sprite. */
+.narrative-figure > img.generated-npc {
+  mask-image:radial-gradient(ellipse 50% 58% at 50% 51%,#000 70%,transparent 100%);
+}

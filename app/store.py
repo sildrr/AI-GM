@@ -298,6 +298,13 @@ def public_room(room, member):
         or e["audience"] == member
         or e["audience"] in {f"character:{c}" for c in owned}
     ]
+    # Clients only need a portrait key, never the visual brief used by the model.
+    for i, event in enumerate(result["events"]):
+        if isinstance(event.get("npc_lines"), list):
+            result["events"][i] = event | {"npc_lines": [
+                {k: v for k, v in cue.items() if k != "appearance"}
+                for cue in event["npc_lines"] if isinstance(cue, dict)
+            ]}
     if not host:
         result.pop("gm_notes", None)
         result.pop("invites", None)

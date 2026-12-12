@@ -7,7 +7,7 @@ import inn from "./assets/story/raven-inn.webp";
 import "./story-stage.css";
 
 type Location = {location?:string; plane?:string};
-type Cue = {line:number; portrait:string; name:string};
+type Cue = {art_key?:string; line:number; portrait:string; name:string};
 type StoryEvent = {
   npc_lines?:Cue[]; description?:string; power_name?:string; operation?:string;
   seq:number; kind:string; text:string; actor:string; character_id?:string;
@@ -32,6 +32,37 @@ const playerPortraits = import.meta.glob<string>("./assets/story/players/*.webp"
 const npcPortraits = import.meta.glob<string>("./assets/story/npcs/*.webp", {
   eager:true, query:"?url", import:"default",
 });
+
+function useNpcPortrait(roomId:string, key?:string) {
+  const [ready,setReady]=useState<Record<string,string>>({});
+  const path=key && /^[a-f0-9]{32}$/.test(key) ? `/api/rooms/${roomId}/npc-art/${key}` : undefined;
+  const cached=path && ready[path];
+  useEffect(()=>{
+    if(!path || cached) return;
+    const endpoint=path;
+    const controller=new AbortController();
+    let timer:ReturnType<typeof setTimeout>;
+    async function load() {
+      try {
+        const result=await fetch(endpoint,{signal:controller.signal});
+        if(!result.ok) return;
+        const data:ImageStatus=await result.json();
+        if(controller.signal.aborted) return;
+        if(data.status==="generating") timer=setTimeout(load,3000);
+        if(data.status==="ready" && data.url) {
+          const url=data.url;
+          const picture=new Image();
+          picture.src=url;
+          if(picture.decode) await picture.decode();
+          if(!controller.signal.aborted) setReady(old=>({...old,[endpoint]:url}));
+        }
+      } catch { /* Keep the local portrait or speaker label. */ }
+    }
+    void load();
+    return ()=>{controller.abort();clearTimeout(timer)};
+  },[path,cached]);
+  return cached;
+}
 
 function dialoguePages(event:StoryEvent) {
   const parts:{text:string;npc?:Cue}[]=[];
@@ -146,7 +177,8 @@ export function StoryStage({room,events,onHistory,renderText}:{
     : control==="human" && !isCoc && classId
     ? playerPortraits[`./assets/story/players/${classId}-${playerStyle}.webp`] : undefined;
   const npc=event?.npc;
-  const choices=npc ? [isCoc ? keeperImage(npc.portrait)
+  const generated=useNpcPortrait(room.id,isCoc ? undefined : npc?.art_key);
+  const choices=npc ? [generated, isCoc ? keeperImage(npc.portrait)
     : npcPortraits[`./assets/story/npcs/${npc.portrait}.webp`]] : companionId ? [
     isCoc ? (occupation ? companionImage(companionId,occupation) : undefined)
       : classPortraits[`./assets/story/companions/${companionId}-${classId}.webp`],
@@ -176,7 +208,7 @@ export function StoryStage({room,events,onHistory,renderText}:{
       {artState?.status==="failed" && <span className="narrative-art-status" role="status">背景暂不可用</span>}
     </header>
     {(actor || (npc && portrait)) && <div className="narrative-figure" aria-hidden="true">
-      {portrait ? <img src={portrait} alt="" onError={()=>setBrokenPortraits(previous=>new Set([...previous,portrait]))}/>
+      {portrait ? <img className={portrait===generated ? "generated-npc" : undefined} src={portrait} alt="" onError={()=>setBrokenPortraits(previous=>new Set([...previous,portrait]))}/>
         : <Portrait name={speaker} classId={character?.dnd?.class_id} size="lg" />}
     </div>}
     <div className="narrative-dialogue">

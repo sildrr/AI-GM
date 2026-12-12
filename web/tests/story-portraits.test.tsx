@@ -1,7 +1,7 @@
 import {CocInvestigator} from "../src/coc";
 import React,{act} from "react";
 import {createRoot} from "react-dom/client";
-import {expect,test} from "vitest";
+import {expect,test,vi} from "vitest";
 import {StoryStage} from "../src/story-stage";
 
 test("selects the speaking companion's portrait by class and keeps the AI art out of human and DM turns",async()=>{
@@ -177,4 +177,36 @@ test("CoC AI creation previews the selected occupation", async()=>{
   } finally {
     await act(async()=>root.unmount());
   }
+});
+
+test("generated NPC portrait replaces its fallback only on the matching page and is reused",async()=>{
+  (globalThis as any).IS_REACT_ACT_ENVIRONMENT=true;
+  const area=document.createElement("div");
+  const root=createRoot(area);
+  const key="a".repeat(32);
+  const url=`/api/rooms/a/npc-art/${key}/image`;
+  const room={id:"a",name:"商店",round:2,premise:"",is_host:false,dm_profile:"dm",characters:[]};
+  let finish!:()=>void;
+  const pending=new Promise<void>(resolve=>{finish=resolve});
+  const fetcher=vi.fn(async (path:string)=>{
+    if(path.includes("npc-art")) await pending;
+    return {ok:true,json:async()=>path.includes("npc-art")?{status:"ready",url}:{status:"fallback"}};
+  });
+  vi.stubGlobal("fetch",fetcher);
+  const cue={portrait:"innkeeper",name:"巴森",art_key:key};
+  const entry={seq:2,kind:"narration",actor:"DM",text:"你好。\n门开了。\n再见。",
+    npc_lines:[{line:0,...cue},{line:2,...cue}]};
+  const next=()=>act(async()=>area.querySelector<HTMLButtonElement>('[aria-label="下一段"]')!.click());
+  const portrait=()=>area.querySelector(".narrative-figure img")?.getAttribute("src");
+  try {
+    await act(async()=>root.render(<StoryStage room={room} events={[entry]} onHistory={()=>{}} renderText={text=>text}/>));
+    expect(portrait()).toContain("innkeeper.webp");
+    await act(async()=>finish());
+    expect(portrait()).toBe(url);
+    await next();
+    expect(portrait()).toBeUndefined();
+    await next();
+    expect(portrait()).toBe(url);
+    expect(fetcher.mock.calls.filter(([path])=>path.includes("npc-art"))).toHaveLength(1);
+  } finally {await act(async()=>root.unmount());vi.unstubAllGlobals();}
 });
