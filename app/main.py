@@ -874,6 +874,9 @@ def create_app(data_dir=None, battle_lab=None):
                 raise HTTPException(409, "控制权已经变化，请刷新后重试。")
             c["control_version"] += 1
             c["mode"] = data.mode
+            for check in room.get("pending_checks", []):
+                if check["actor_id"] == cid and ("scene_round" in check or "power_id" in check):
+                    check["automatic"] = data.mode == "ai"
             c["handoff"] = data.handoff if data.mode == "ai" else ""
             if data.profile_id:
                 c["profile_id"] = data.profile_id

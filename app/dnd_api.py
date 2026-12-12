@@ -324,7 +324,11 @@ def router(store, actor, room_for, engine):
 
                 if combat_v2_active(room):
                     raise HTTPException(409, "新版战斗中请使用新版战斗结算")
-                if room.get("rest_vote") or room.get("story_power"):
+                power = room.get("story_power")
+                if room.get("rest_vote") or (power and not (
+                    op == "resolve_check" and power["status"] == "checking"
+                    and (session_flow.find_check(room, cmd.get("check_id")) or {}).get("power_id") == power["id"]
+                )):
                     raise HTTPException(409, "请先完成休息投票或剧情能力裁定")
                 if not room.get("battle_lab") and (
                     op == "rest" or (op == "prepare" and (not room.get("party_setup") or room.get("party_confirmed")))

@@ -401,7 +401,8 @@ class BattleDirector:
                     from .session_flow import find_check, resolve_check
 
                     with self.store.edit(rid) as live:
-                        if find_check(live, automatic["id"]) and not rule_pending(live):
+                        check = find_check(live, automatic["id"])
+                        if check and check.get("automatic") and not rule_pending(live) and not live["paused"] and not live["busy"]:
                             resolve_check(live, automatic["id"])
                     if self.on_story_check:
                         self.on_story_check(rid)

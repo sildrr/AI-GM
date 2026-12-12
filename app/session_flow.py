@@ -72,16 +72,21 @@ def execute_requested(room, command):
     room["pending_checks"] = [
         item for item in room["pending_checks"] if item["id"] != identifier
     ]
-    if "scene_round" in request:
+    if "scene_round" in request or "power_id" in request:
         for event in room["events"][first_event:]:
             if (
                 event.get("operation") == "check"
                 and event.get("character_id") == request["actor_id"]
             ):
                 event.update(
-                    check_id=identifier, scene_round=request["scene_round"], label=request["label"]
+                    check_id=identifier, label=request["label"],
+                    **{key: request[key] for key in ("scene_round", "power_id", "power_name") if key in request}
                 )
                 break
+    if "power_id" in request:
+        from .story_powers import accept_check
+
+        accept_check(room, request, result)
     return result
 
 

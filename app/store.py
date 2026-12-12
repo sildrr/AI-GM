@@ -31,7 +31,7 @@ def emit(room, kind, text, actor="系统", audience="public", **extra):
         at=now(),
         **extra,
     )
-    if kind in {"narration", "action", "coc_clue"} and room.get("story_location"):
+    if kind in {"narration", "action", "story_power", "coc_clue"} and room.get("story_location"):
         event["story_location"] = dict(room["story_location"])
     room["events"].append(event)
     return event
@@ -262,6 +262,10 @@ def public_room(room, member):
 
     result["table_rest"] = party_rest.public(room, member)
     result["story_power"] = story_powers.public(room, member)
+    from .story_check_recovery import source
+
+    if event := source(room):
+        result["unissued_check"] = event["seq"]
     result.pop("rest_vote", None)
     result.pop("story_illusions", None)
     from . import scene_illusions

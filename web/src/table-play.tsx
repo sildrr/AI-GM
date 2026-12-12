@@ -70,7 +70,7 @@ export type StoryPowerState = {
   id: string;
   name: string;
   actor_id: string;
-  status: "ruling" | "narration";
+  status: "ruling" | "checking" | "narration";
   can_retry: boolean;
   can_cancel: boolean;
 };
@@ -110,7 +110,7 @@ export function TableDock({ roomId, rest, job, children }: {
       aria-expanded={!collapsed} onClick={toggle}>
       <span>队伍休息与角色能力</span>
       {rest.vote && <span className="table-dock-badge">{rest.vote.ready ? "等待队友确认" : "休息待确认"}</span>}
-      {job && <span className="table-dock-badge">{job.name} · {job.status === "ruling" ? "待裁定" : "待叙述"}</span>}
+      {job && <span className="table-dock-badge">{job.name} · {job.status === "checking" ? "等待检定" : job.status === "ruling" ? "待裁定" : "待叙述"}</span>}
       <span className="table-dock-command">{collapsed ? "展开" : "收起"}{collapsed ? <ChevronUp size={15} /> : <ChevronDown size={15} />}</span>
     </button>
     <div className="table-play" id={panelId} hidden={collapsed}>{children}</div>
@@ -386,7 +386,7 @@ export function TableProfilePanel({ actor, job, busy, pending, canUse, send, err
   const selected = spell ? { kind: "spell" as const, value: spell } : feature ? { kind: "feature" as const, value: feature } : null;
   return <section className="table-profile" aria-label="主界面角色能力">
     {job && <div className="table-confirm" role="status">
-      <strong>{job.name}</strong> · {busy
+      <strong>{job.name}</strong> · {job.status === "checking" ? "等待检定" : busy
         ? (job.status === "ruling" ? "DM 正在裁定" : "DM 正在叙述")
         : (job.status === "ruling" ? "裁定待重试" : "资源与骰点已保存，叙述待重试")}
       {!busy && error && <p className="table-muted">{error}</p>}

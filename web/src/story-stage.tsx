@@ -9,7 +9,7 @@ import "./story-stage.css";
 type Location = {location?:string; plane?:string};
 type Cue = {line:number; portrait:string; name:string};
 type StoryEvent = {
-  npc_lines?:Cue[];
+  npc_lines?:Cue[]; description?:string; power_name?:string; operation?:string;
   seq:number; kind:string; text:string; actor:string; character_id?:string;
   controller?:string; companion_id?:string; story_location?:Location; round?:number;
 };
@@ -61,14 +61,24 @@ export function StoryStage({room,events,onHistory,renderText}:{
 }) {
   const sceneKey = locationKey(room.story_location);
   const artKey = room.scene_art_key ?? sceneKey;
-  const entries = events.filter(event=>["narration","action","coc_clue"].includes(event.kind));
+  const entries = events.filter(event=>["narration","action","story_power","coc_clue"].includes(event.kind));
   let boundary=-1;
   for(let i=entries.length-1;i>=0;i--) {
     const place=entries[i].story_location;
     if(place && locationKey(place)!==sceneKey) {boundary=i;break;}
   }
   const lines = (boundary>=0 ? entries.slice(boundary+1) : entries).flatMap(dialoguePages);
-  const [reading,setReading] = useState<{scene:string;key:string;follow?:number}>();
+  const [reading,setReading] = useState<{scene:string;key:string;follow?:number}|undefined>(()=>
+    lines.at(-1)?.kind==="story_power" ? {scene:sceneKey,key:lines.at(-1)!.key} : undefined);
+  // A single poll can contain both the declaration and the DM reply.
+  // Hold the first unread cast until the reader advances, even across later events.
+  const latest=lines.at(-1)?.seq ?? 0;
+  const received=useRef(latest);
+  useEffect(()=>{
+    const cast=lines.find(line=>line.seq>received.current && line.kind==="story_power");
+    received.current=latest;
+    if(cast) setReading(old=>old?.scene===sceneKey && !old.follow ? old : {scene:sceneKey,key:cast.key});
+  },[latest,sceneKey]);
   const [art,setArt] = useState<{key:string;data:ImageStatus}>();
   const [displayed,setDisplayed] = useState<{room:string;url:string}>();
   const pendingImage = useRef<HTMLImageElement>(null);
@@ -121,17 +131,19 @@ export function StoryStage({room,events,onHistory,renderText}:{
       if(pendingImage.current===element) setArt({key:artKey,data:{status:"failed"}});
     }
   }
-  const actor=event?.kind==="action" ? event : undefined;
+  const casting=event?.kind==="story_power";
+  const actor=event?.kind==="action" || casting ? event : undefined;
   const character=actor && room.characters.find(row=>row.id===actor.character_id);
   const isCoc=room.ruleset==="coc7";
-  const performer=actor?.companion_id ?? (isCoc ? character?.companion_id : undefined);
-  const companionId=actor?.controller==="ai" && companionName(performer) ? performer : undefined;
+  const control=actor?.controller ?? (casting ? "human" : undefined);
+  const performer=actor?.companion_id ?? (isCoc || casting ? character?.companion_id : undefined);
+  const companionId=control==="ai" && companionName(performer) ? performer : undefined;
   const classId=character?.dnd?.class_id;
   const playerStyle=character?.portrait_style ?? (room.story_preview ? "female" : "male");
   const occupation=isCoc && character && investigatorPortrait(character,room.coc_catalog);
-  const playerPortrait=actor?.controller==="human" && occupation
+  const playerPortrait=control==="human" && occupation
     ? investigatorImage(occupation,playerStyle)
-    : actor?.controller==="human" && !isCoc && classId
+    : control==="human" && !isCoc && classId
     ? playerPortraits[`./assets/story/players/${classId}-${playerStyle}.webp`] : undefined;
   const npc=event?.npc;
   const choices=npc ? [isCoc ? keeperImage(npc.portrait)
@@ -142,6 +154,10 @@ export function StoryStage({room,events,onHistory,renderText}:{
   ] : [playerPortrait];
   const portrait=choices.find(url=>url && !brokenPortraits.has(url));
   const speaker=npc?.name ?? actor?.actor ?? (event?.kind==="coc_clue" ? "KP 私有线索" : room.ruleset==="coc7" ? "KP 旁白" : "DM 旁白");
+  const declaration=casting && (event.power_name ?? event.text.match(/尝试使用([^：]+)：/)?.[1]);
+  const copy=casting ? event.description ?? event.text.replace(/^.*?尝试使用[^：]+：/,"") : event?.text;
+  const nextLabel=casting && lines[index+1]?.operation==="story_power" ? "查看裁定 ›"
+    : event && (event.page+1<event.count || event.operation==="story_power" && index<lines.length-1) ? "下一段 ›" : null;
   function browse(next:number) {
     setReading({scene:sceneKey,key:lines[next].key,follow:next===lines.length-1 ? lines[next].seq : undefined});
   }
@@ -164,15 +180,15 @@ export function StoryStage({room,events,onHistory,renderText}:{
         : <Portrait name={speaker} classId={character?.dnd?.class_id} size="lg" />}
     </div>}
     <div className="narrative-dialogue">
-      <strong className="narrative-speaker">{event ? speaker : "战役背景"}</strong>
+      <strong className="narrative-speaker">{event ? speaker + (declaration ? " · " + declaration : "") : "战役背景"}</strong>
       <div key={event?.key} className="narrative-copy" tabIndex={0} aria-live="polite">
-        {renderText(event?.text || room.premise)}
+        {renderText(copy || room.premise)}
       </div>
       <nav className="narrative-controls" aria-label="阅读进度">
         <button type="button" title="冒险记录" aria-label="查看冒险记录" onClick={onHistory}><BookOpen size={16}/></button>
         <span>{event?.count>1 && `本幕 ${event.page+1} / ${event.count}`}</span>
         <button type="button" disabled={index<=0} aria-label="上一段" onClick={()=>browse(index-1)}><ChevronLeft size={18}/></button>
-        <button type="button" disabled={index<0||index>=lines.length-1} aria-label="下一段" onClick={()=>browse(index+1)}>{event && event.page+1<event.count ? "下一段 ›" : <ChevronRight size={18}/>}</button>
+        <button type="button" disabled={index<0||index>=lines.length-1} aria-label="下一段" onClick={()=>browse(index+1)}>{nextLabel ?? <ChevronRight size={18}/>}</button>
         {shown>=0 && event?.seq!==lines.at(-1)?.seq && <button type="button" onClick={()=>setReading(undefined)}>回到最新</button>}
       </nav>
     </div>

@@ -323,7 +323,7 @@ test("the lucky decision stays on the narrative page and submits the selected ch
     return previous(url, options);
   });
   await render();
-  const card = container.querySelector(".main-shell > .story-rule-decision")!;
+  const card = container.querySelector(".story-rolls > .story-rule-decision")!;
   const choices = [...card.querySelectorAll("button")];
   expect(choices.map(b => b.textContent)).toEqual(["使用幸运", "不使用"]);
   expect(container.querySelector('[aria-label="叙事场景"]')).not.toBeNull();
@@ -693,4 +693,61 @@ test.each(["legacy", "combat-v2.1"])("main app opens the %s map and returns to s
   await update();
   expect(container.querySelector('.narrative-copy')?.textContent).toContain('战斗结束，山路重新安静下来。');
   expect(container.querySelector('.tactical-modal')).toBeNull();
+});
+
+test("the story roll overlay confirms a spell check and shows its receipt without opening history",async()=>{
+  snapshot.events.push(event(2,"narration",intro));
+  await render();
+  snapshot.pending_checks=[{id:"check-1",actor_id:"pc",label:"驯兽检定",power_id:"spell",power_name:"动物交谈"}];
+  snapshot.events.push({...event(3,"check_request","检定"),check_id:"check-1"});
+  await update();
+  const card=()=>container.querySelector(".story-rolls");
+  expect(card()?.textContent).toContain("艾林 · 动物交谈 · 驯兽检定");
+  expect(card()?.textContent).not.toContain("取消请求");
+  await act(async()=>card()!.querySelector<HTMLButtonElement>('[aria-label="收起待处理检定"]')!.click());
+  expect(card()).toBeNull();
+  await act(async()=>container.querySelector<HTMLButtonElement>(".roll-reopen")!.click());
+  const original=vi.mocked(fetch).getMockImplementation()!;
+  const calls:any[]=[];
+  vi.mocked(fetch).mockImplementation(async(url,options)=>{
+    if(String(url).endsWith("/dnd/command")){
+      calls.push(JSON.parse(String(options?.body)).command);
+      snapshot.pending_checks=[];
+      snapshot.events.push({...event(4,"rules","通过"),label:"驯兽检定",actor:"艾林",
+        operation:"check",result:{natural:10,rolls:[[10]],total:15,dc:12,success:true}});
+      snapshot.events.push({...event(5,"rules","动物交谈 · 用途通过"),
+        operation:"story_power_ruling",result:{slot:{rank:1,remaining:1}}});
+    }
+    return original(url,options);
+  });
+  await act(async()=>card()!.querySelector<HTMLButtonElement>(".primary")!.click());
+  expect(calls).toEqual([{op:"resolve_check",check_id:"check-1"}]);
+  expect(card()?.textContent).toContain("d20 [10]+ 5 =15/ DC 12成功");
+  expect(card()?.textContent).toContain("1 环法术位 −1 · 剩余 1");
+  await act(async()=>card()!.querySelector<HTMLButtonElement>('[aria-label="收起结算结果"]')!.click());
+  expect(card()).toBeNull();
+});
+
+test("a story cast retains the speaker portrait before the DM reply even in a single update",async()=>{
+  snapshot.events.push(event(2,"narration",intro));
+  snapshot.characters[0].dnd={class_id:"cleric"};
+  await render();
+  snapshot.events.push({...event(3,"story_power","Claude 尝试使用神导术：我轻声祈祷。"),
+    character_id:"pc",actor:"Claude",controller:"ai",companion_id:"claude"},
+    {...event(4,"narration","肩头微微发暖。"),operation:"story_power"},event(5,"narration","马车继续前进。"));
+  await update();
+  const stage=()=>container.querySelector(".narrative-stage")!;
+  expect(stage().textContent).toContain("Claude · 神导术");
+  expect(stage().textContent).toContain("我轻声祈祷。");
+  expect(stage().querySelector<HTMLImageElement>(".narrative-figure img")?.src).toContain("claude-cleric");
+  const next=()=>act(async()=>stage().querySelector<HTMLButtonElement>('[aria-label="下一段"]')!.click());
+  await next();
+  expect(stage().textContent).toContain("DM 旁白");
+  expect(stage().textContent).toContain("肩头微微发暖");
+  expect(stage().querySelector(".narrative-figure")).toBeNull();
+  await next();
+  snapshot.events.push({...event(6,"story_power","艾林 尝试使用光亮术：点亮石头。"),actor:"艾林",character_id:"pc"});
+  await update();
+  expect(stage().textContent).toContain("艾林 · 光亮术");
+  expect(stage().querySelector<HTMLImageElement>(".narrative-figure img")?.src).toContain("cleric-male");
 });

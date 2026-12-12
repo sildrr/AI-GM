@@ -689,6 +689,9 @@ def d20(
     if story_check is not None:
         stealth_bonus = story_checks.stealth_bonus(room, c, story_check, skill)
         bonus += stealth_bonus
+        power = room.get("story_power") or {}
+        if power.get("dispel") and power["actor_id"] == c["id"]:
+            bonus += power["breaker_bonus"]
         if pending["replacement"] is None:
             pending["replacement"], advantage = story_checks.before(room, c, story_check, advantage)
     raw = (
@@ -727,6 +730,8 @@ def d20(
     if "original_natural" in raw:
         result.update(original_natural=raw["original_natural"], original_rolls=raw["original_rolls"],
                       heroic_inspiration_reroll=True)
+    if rule_mods.get("guidance_bonus"):
+        result["guidance_bonus"] = rule_mods["guidance_bonus"]
     if stealth_bonus:
         result["pass_without_trace_bonus"] = stealth_bonus
     if kind == "save" and not result["success"] and room:
@@ -2523,6 +2528,7 @@ def _execute(room, command):
         label = (
             cat.SKILLS[skill][1] if skill in cat.SKILLS else cat.ABILITIES[ability]
         ) + ("豁免" if command.get("kind") == "save" else "检定")
+        r["notation"] = label
         text = f"{c['name']} {label}：{r['total']} / DC {r['dc']} → {'成功' if r['success'] else '失败'}"
     elif op == "start_combat":
         r = start_combat(room, command.get("enemies", []))

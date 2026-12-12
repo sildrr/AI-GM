@@ -1,3 +1,4 @@
+import { StoryRolls } from "./story-rolls";
 import { investigatorPortrait } from "./coc-portraits";
 import { StoryStage } from "./story-stage";
 import {CocCheck, CocInvestigator, CocKeeper, type CocCatalog, type CocPending, type CocConflict, type Investigator} from "./coc";
@@ -138,6 +139,7 @@ type GameEvent = {
     notation?: string; rolls?: unknown; total?: number; dc?: number; success?: boolean;
     original_rolls?: unknown;
     heroic_inspiration_reroll?: boolean;
+    guidance_bonus?: number;
     pass_without_trace_bonus?: number;
     check_adjustments?: { name: string; roll: { total: number } }[];
   };
@@ -155,6 +157,7 @@ type Room = {
   party_setup?: boolean;
   party_confirmed?: boolean;
   pending_checks?: PendingCheck[];
+  unissued_check?: number;
   pending_level_ups?: string[];
   story_focus_actor_ids?: string[];
   story_expected_actor_ids?: string[];
@@ -1431,9 +1434,18 @@ export function App() {
               <span>DEX 顺序：{room.coc_conflict.order.map(id => room.characters.find(c => c.id === id)?.name).join(" → ")}</span>
             </section>}
             {isCoc && <CocCheck key={room.coc_pending?.can_answer ? room.coc_pending.id : "waiting"} check={room.coc_pending} disabled={pending || room.busy || room.paused} send={cocSend} />}
-            {room.rule_windows?.[0]?.check_id && (
-              <RuleDecisions key={room.rule_windows[0].id} room={room} onChange={() => load(room.id)} />
-            )}
+            {isDnd && <StoryRolls key={room.id} events={storyEvents}
+              pendingKey={room.rule_windows?.[0]?.id ?? (room.pending_checks?.length
+                ? room.pending_checks.map(c=>c.id).join(",") : String(room.unissued_check))}>
+              {room.rule_windows?.[0]?.check_id
+                ? <RuleDecisions key={room.rule_windows[0].id} room={room} onChange={() => load(room.id)} />
+                : room.pending_checks?.length ? <PendingChecks room={room} checks={room.pending_checks} onChange={() => load(room.id)} />
+                : room.unissued_check && <div className="rule-form-row">
+                    <span>旁白提到了检定，尚无掷骰请求。</span>
+                    <button className="primary" disabled={pending || room.busy || room.paused}
+                      onClick={()=>tableSend("/review-check",{seq:room.unissued_check})}>请 DM 补发检定</button>
+                  </div>}
+            </StoryRolls>}
             <div className="game-grid mobile-story">
               <main className="story-panel">
                 {!room.rule_windows?.[0]?.check_id && (
@@ -1472,7 +1484,6 @@ export function App() {
                     </div>
                   )}
                   <StoryStage key={room.id} room={room} events={storyEvents} onHistory={() => setPage("story-history")} renderText={renderEmphasis} />
-                  {!!room.pending_checks?.length && <PendingChecks room={room} checks={room.pending_checks} onChange={() => load(room.id)} />}
                   {room.busy && <p className="story-stage-status" role="status">{modelRetries.some(retry => retry.status === "waiting")
                     ? "等待模型恢复，每 5 分钟重试一次" : (room.activity || "DM 正在回应") + "…"}</p>}
                   {room.error && !room.busy && <p className="inline-error" role="alert">{room.error}</p>}
@@ -2020,7 +2031,7 @@ function EventView({
         <p className="preserve">{renderEmphasis(e.text)}</p>
       </article>
     );
-  if (e.kind === "rules")
+  if (e.kind === "rules" && e.operation !== "check")
     return (
       <article className="rule-event" id={"event-" + e.seq}>
         <div>
@@ -2033,7 +2044,7 @@ function EventView({
         <p>{e.text}</p>
       </article>
     );
-  if (e.kind === "dice") {
+  if (e.kind === "dice" || e.operation === "check") {
     const r = e.result;
     const rolled = flatRolls(r?.rolls);
     const d20 = /^1?d20\b/i.test(r?.notation || "") && !rolled.includes(",");
@@ -2049,6 +2060,7 @@ function EventView({
             <code>{r.notation}</code>
             {rolled && <span className="rolled">[{rolled}]</span>}
             {r.heroic_inspiration_reroll && <span>英勇激励重掷（原骰 {flatRolls(r.original_rolls)}）</span>}
+            {r.guidance_bonus && <span>神导术 +{r.guidance_bonus}</span>}
             {r.pass_without_trace_bonus && <span>行动无踪 +{r.pass_without_trace_bonus}</span>}
             {r.check_adjustments?.map((adjustment) => (
               <span key={adjustment.name}>{adjustment.name} +{adjustment.roll.total}</span>
@@ -2064,7 +2076,7 @@ function EventView({
     );
   }
   const narrative = e.kind === "narration",
-    action = e.kind === "action";
+    action = e.kind === "action" || e.kind === "story_power";
   if (!narrative && !action)
     return (
       <div className="system-event" id={"event-" + e.seq}>

@@ -1191,7 +1191,7 @@ export function PendingLevelUps({ room, onChange }: Props) {
   </section>;
 }
 
-export type PendingCheck = { id: string; actor_id: string; label: string };
+export type PendingCheck = { power_id?: string; power_name?: string; automatic?: boolean; id: string; actor_id: string; label: string };
 
 export function PendingChecks({ room, onChange, checks = room.pending_checks, event }: Props & {
   checks?: PendingCheck[];
@@ -1208,9 +1208,9 @@ export function PendingChecks({ room, onChange, checks = room.pending_checks, ev
       const character = [...room.characters, ...(room.combat?.enemies || [])].find((character: C) => character.id === check.actor_id);
       const canRoll = character && ((character.can_control && character.mode === "human") || character.can_manage_ai || (room.is_host && !character.owner));
       return <div className="rule-form-row" key={check.id}>
-        {!event && <span>{character?.name || "角色"} · {check.label}</span>}
-        {waitingForChoice ? <span>{choice.check_id === check.id && choice.can_answer ? "请在上方完成规则选择" : "等待规则选择"}</span> : canRoll ? <button className="primary" disabled={cmd.busy || room.busy || room.paused} onClick={() => cmd.run({ op: "resolve_check", check_id: check.id })}>确认掷骰</button> : <span>等待角色掷骰</span>}
-        {room.is_host && <button className="secondary" disabled={cmd.busy || room.busy || waitingForChoice} onClick={() => cmd.run({ op: "cancel_check", check_id: check.id })}>取消请求</button>}
+        {!event && <span>{[character?.name || "角色",check.power_name,check.label].filter(Boolean).join(" · ")}</span>}
+        {waitingForChoice ? <span>{choice.check_id === check.id && choice.can_answer ? "请在上方完成规则选择" : "等待规则选择"}</span> : check.automatic && character?.mode === "ai" ? <span>AI 正在掷骰</span> : canRoll ? <button className="primary" disabled={cmd.busy || room.busy || room.paused} onClick={() => cmd.run({ op: "resolve_check", check_id: check.id })}>确认掷骰</button> : <span>等待角色掷骰</span>}
+        {room.is_host && !check.power_id && <button className="secondary" disabled={cmd.busy || room.busy || waitingForChoice} onClick={() => cmd.run({ op: "cancel_check", check_id: check.id })}>取消请求</button>}
       </div>;
     })}
     <Feedback state={cmd} />

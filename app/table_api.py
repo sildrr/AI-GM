@@ -58,6 +58,10 @@ class Power(Request):
     description: str = Field(min_length=1, max_length=4000)
 
 
+class Review(Request):
+    seq: int
+
+
 class Resume(Request):
     job_id: Identifier
 
@@ -144,6 +148,23 @@ def router(store, actor, room_for, engine):
         room.update(run_id=run, busy=True, error="", activity=activity)
         return run
 
+    @r.post("/review-check")
+    async def review_check(rid: str, data: Review, member=Depends(actor)):
+        from . import story_check_recovery as recovery
+
+        def apply(room):
+            nonlocal event
+            event = recovery.source(room)
+            if not event or data.seq != event["seq"]:
+                raise ValueError("本次检定已处理或剧情已经改变")
+            return recovery.reserve(room)
+
+        event = None
+        result, run = mutate(rid, member, "review-check", data, apply)
+        if run:
+            engine.launch_check_review(rid, run, event)
+        return result
+
     @r.post("/story-power")
     async def use_power(rid: str, data: Power, member=Depends(actor)):
         def apply(room):
@@ -162,6 +183,8 @@ def router(store, actor, room_for, engine):
     async def retry(rid: str, data: Resume, member=Depends(actor)):
         def apply(room):
             job = get_job(room, member, data.job_id)
+            if job["status"] == "checking":
+                raise ValueError("请先完成剧情检定")
             if job["status"] == "ruling" and not job.get("ai_turn"):
                 story_powers.controller(room, job, job["member"])
             return launch(room, "DM 正在继续剧情能力结算")

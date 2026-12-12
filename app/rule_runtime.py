@@ -2317,6 +2317,8 @@ def d20_modifiers(c, ability, kind, skill=None):
                 count = integer(evaluate(modifier.dice.count, ctx), 1, 100)
                 value += rules.roll(f"{count}d{modifier.dice.sides}")["total"]
             output["bonus"] += integer_signed(value)
+            if e["definition_id"] == "spell.guidance":
+                output["guidance_bonus"] = value
         if e.get("legacy_effect_type"):
             output["suppressed_native"].add(e["legacy_effect_type"])
         output["sources"].append(e["definition_id"])
