@@ -1,0 +1,83 @@
+{
+  "lost-mine-of-phandelver": {
+    "gundren": "甘德伦·寻岩者|甘德伦|冈德伦|甘德伦·岩寻者|Gundren Rockseeker|Gundren",
+    "sildar": "修达·霍温特|修达|西尔达|西尔达·霍温特|西尔达·霍尔温特|西尔达·霍温特尔|Sildar Hallwinter|Sildar",
+    "barthen": "艾尔玛·巴森|巴森|埃尔玛·巴森|埃尔马·巴森|巴森老板|Elmar Barthen|Barthen",
+    "toblen": "托布伦·石丘|托布伦|托布兰·石丘|Toblen Stonehill|Toblen",
+    "daran": "达朗·埃德玛|达朗|达兰·埃德玛斯|Daran Edermath|Daran",
+    "garaele": "加莉尔修女|加莉尔|嘉瑞尔修女|Sister Garaele|Garaele",
+    "harbin": "哈宾·威斯特|哈宾|镇长哈宾|哈宾镇长|Harbin Wester|Harbin",
+    "iarno": "伊阿诺·阿布雷克|伊阿诺|伊何诺|玻璃手杖|玻璃杖|Iarno Albrek|Iarno|Glasstaff",
+    "nezznar": "涅兹纳尔|奈兹纳尔|Nezznar"
+  },
+  "wolves-of-welton": {
+    "tillus": "提勒斯·梅里昂|提勒斯|蒂勒斯|提鲁斯|Tillus Merrion|Tillus",
+    "merriksonn": "梅里克森神父|梅里克森|梅里克松神父|Father Merriksonn|Merriksonn",
+    "corel": "科雷尔|科瑞尔|科雷|Corel",
+    "leanor": "莉诺·石须|莉诺|莱诺尔|莉安诺|Leanor Slatebeard|Leanor",
+    "willen": "威伦·羽岩|威伦|羽岩|Willen Featherock|Featherock|Willen",
+    "bolt": "闪电|雷霆|博尔特|Bolt",
+    "flame": "烈焰|火焰|弗莱姆|Flame"
+  },
+  "wild-sheep-chase": {
+    "sheep": "说话的羊|绵羊|羊形态的夏布莱特|白羊|Sheep",
+    "shinebright": "菲尼希尔·夏布莱特|夏布莱特|闪光|菲尼希尔|Finethir Shinebright|Finethir|Shinebright",
+    "noke": "艾哈迈德·诺克|诺克|诺克法师|Ahmed Noke|Noke",
+    "guz": "古兹|格兹|古斯|Guz"
+  },
+  "frozen-sick": {
+    "elro": "埃尔罗·阿尔达托尔|埃尔罗|艾尔罗|Elro Aldataur|Elro",
+    "tulgi": "图尔吉·卢坦|图尔吉|图尔姬|Tulgi Lutan|Tulgi",
+    "hulil": "胡莉尔·卢坦|胡莉尔|胡利尔|Hulil Lutan|Hulil",
+    "orvo": "奥尔沃·穆斯塔夫|奥尔沃|奥沃|Orvo Mustave|Orvo",
+    "morgo": "莫尔戈·德尔沃|莫尔戈|摩戈|Morgo Delwur|Morgo"
+  },
+  "death-house": {
+    "rose": "萝丝|罗斯|罗丝|玫瑰|萝丝·杜斯特|Rose|Rosavalda Durst",
+    "thorn": "索恩|荆棘|索恩·杜斯特|Thorn|Thornboldt Durst"
+  },
+  "curse-of-strahd": {
+    "strahd": "施特拉德·冯·扎洛维奇|施特拉德|施特拉德伯爵|斯特拉德|Strahd von Zarovich|Strahd",
+    "ireena": "伊莉娜·考利安娜|伊莉娜|伊丽娜|伊琳娜|Ireena Kolyana|Ireena",
+    "ismark": "伊斯马克·考利安诺维奇|伊斯马克|Ismark Kolyanovich|Ismark",
+    "donavich": "多纳维奇|多纳维奇神父|多纳维奇祭司|Donavich",
+    "eva": "伊娃夫人|伊娃|伊瓦夫人|Madam Eva|Eva",
+    "rictavio": "瑞克塔维欧|里克塔维奥|里克塔维欧|瑞克塔维奥|Rictavio",
+    "ezmerelda": "艾丝美拉达·德·阿维尼尔|艾丝美拉达|艾斯梅拉达|埃斯梅雷尔达|艾丝梅瑞达|Ezmerelda d’Avenir|Ezmerelda|Ez",
+    "rose": "萝丝|罗斯|罗丝|玫瑰|萝丝·杜斯特|Rose|Rosavalda Durst",
+    "thorn": "索恩|荆棘|索恩·杜斯特|Thorn|Thornboldt Durst"
+  },
+  "sunless-citadel": {
+    "kerowyn": "凯洛纹·胡克瑞乐|凯洛纹|凯洛温|胡克瑞乐夫人|Kerowyn Hucrele|Kerowyn",
+    "meepo": "米波|米珀|Meepo",
+    "yusdrayl": "耶斯卓伊|尤斯德瑞尔|Yusdrayl",
+    "belak": "贝拉克|放逐者贝拉克|Belak"
+  },
+  "ghosts-of-saltmarsh": {
+    "eda": "艾达·奥威尔|埃达|艾达|Eda Oweland|Eda",
+    "gellan": "吉兰·普莱姆沃特|吉兰|格兰|Gellan Primewater|Gellan",
+    "anders": "安德斯·索尔莫|安德斯|Anders Solmor|Anders",
+    "eliander": "埃利安德·火生|埃利安德|艾利安德|Eliander Fireborn|Eliander",
+    "manistrad": "玛尼斯特拉德·铜锁|玛尼斯特拉德|曼妮斯特拉德|马尼斯特拉德|Manistrad Copperlocks|Manistrad"
+  },
+  "the-haunting": {
+    "knott": "诺特先生|诺特|克诺特先生|Mr. Knott|Knott",
+    "arty": "阿蒂·威尔莫特|阿蒂|威尔莫特|Arty Wilmot|Arty",
+    "dooley": "杜利先生|杜利|杜里先生|Mr. Dooley|Dooley"
+  },
+  "the-dead-boarder": {
+    "madeira": "马德拉夫人|马德拉太太|玛德拉夫人|马德拉|Mrs. Madeira|Madeira",
+    "tommy": "汤米|托米|Tommy"
+  },
+  "the-lightless-beacon": {
+    "cassidy": "乔治·卡西迪|卡西迪|卡西蒂|George Cassidy|Cassidy",
+    "turner": "迈克尔·特纳|迈克尔·透纳|特纳|Michael Turner|Turner"
+  },
+  "scritch-scratch": {
+    "gurteen": "吉尔伯特·奥斯温·格廷|老格廷|老古尔廷|格廷|Old Gurteen|Gilbert Oswin Gurteen|Gurteen",
+    "lucy": "露西·奥尔布赖特|露西|奥尔布赖特夫人|Lucy Albright|Mrs. Albright|Albright",
+    "joyce": "乔伊丝·迪金斯|乔伊丝|迪金斯夫人|Joyce Deakins|Mrs. Deakins|Deakins",
+    "oldgeorge": "老乔治|老乔治·弗莱彻|Old George|George Fletcher Sr.",
+    "younggeorge": "小乔治|小乔治·弗莱彻|Young George|George Fletcher Jr."
+  }
+}

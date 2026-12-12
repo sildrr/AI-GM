@@ -210,3 +210,21 @@ test("generated NPC portrait replaces its fallback only on the matching page and
     expect(fetcher.mock.calls.filter(([path])=>path.includes("npc-art"))).toHaveLength(1);
   } finally {await act(async()=>root.unmount());vi.unstubAllGlobals();}
 });
+
+test("CoC module artwork is used for public NPC dialogue without generating images",async()=>{
+  (globalThis as any).IS_REACT_ACT_ENVIRONMENT=true;
+  const area=document.createElement("div");
+  const root=createRoot(area);
+  const key="e".repeat(32);
+  const path=`/api/rooms/house/npc-art/${key}`;
+  const room={id:"house",name:"波士顿",round:2,premise:"",is_host:false,dm_profile:"demo",characters:[],ruleset:"coc7"};
+  const fetcher=vi.fn(async (url:string)=>({ok:true,json:async()=>({status:"ready",url:url+"/image"})}));
+  vi.stubGlobal("fetch",fetcher);
+  const entry={seq:2,kind:"narration",actor:"KP",text:"请进。",npc_lines:[{line:0,portrait:"unique",name:"诺特先生",art_key:key}]};
+  try {
+    await act(async()=>root.render(<StoryStage room={room} events={[entry]} onHistory={()=>{}} renderText={text=>text}/>));
+    expect(area.textContent).toContain("诺特先生");
+    expect(area.querySelector(".narrative-figure img")?.getAttribute("src")).toBe(path+"/image");
+    expect(fetcher.mock.calls.map(([url])=>url)).toEqual([path]);
+  } finally {await act(async()=>root.unmount());vi.unstubAllGlobals();}
+});

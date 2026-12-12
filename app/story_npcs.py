@@ -2,6 +2,8 @@
 import hashlib
 import re
 
+from . import module_portraits
+
 ROLES = {
     "innkeeper": "中年胡须男店主",
     "guard": "年轻男卫兵",
@@ -17,7 +19,7 @@ GUIDANCE = (
     "不暴露秘密身份。旁白、转述、队员、无匹配的临时路人不加标记，不为展示立绘改变剧情。可选 ID："
     + "、".join(f"{key}={label}" for key, label in ROLES.items())
 )
-GUIDANCE += (
+GENERATION_GUIDANCE = (
     "\n重要且预计反复登场的具名 NPC 在场直接发言时，优先用 [[npc:unique|公开姓名|可见外貌]]“对白”。"
     "首次用简短的中文描述可见年龄、种族、面容、发型和日常衣着，限 100 字。不得写秘密身份、剧情、背景或指令。"
     "以后同一人沿用首次姓名，简写 [[npc:unique|公开姓名]]。每幕至多新画两人。"
@@ -65,8 +67,14 @@ def portraits(room):
 
 
 def guidance(room):
+    generic = COC_GUIDANCE if room.get("ruleset") == "coc7" else GUIDANCE
+    people = module_portraits.catalog(room)
+    if people:
+        return generic + module_portraits.guidance(people)
+    if room.get("ruleset") == "coc7":
+        return generic
     names = [row["name"] for row in portraits(room).values()]
-    text = GUIDANCE
+    text = GUIDANCE + GENERATION_GUIDANCE
     if (room.get("adventure") or {}).get("collection_id") == "lost-mine-of-phandelver":
         text += "甘德伦、修达（西尔达）、巴森已有外貌模板，首次说话也可用 unique 简写。"
     if names:
@@ -93,7 +101,8 @@ CUE = re.compile(r"\[\[npc:([^\]\n]*)\]\]", re.I)
 
 def dialogue(text, roles=ROLES, *, room=None):
     lines, cues = [], []
-    custom = room and room.get("ruleset") == "dnd2024" and roles is ROLES and not room.get("battle_lab")
+    people = module_portraits.catalog(room) if room and CUE.search(text) else {}
+    custom = not people and room and room.get("ruleset") == "dnd2024" and roles is ROLES and not room.get("battle_lab")
     registry = portraits(room) if custom and CUE.search(text) else {}
     remaining = 2
     for line in text.split("\n"):
@@ -105,8 +114,17 @@ def dialogue(text, roles=ROLES, *, room=None):
             role = role.strip()
             name, _, look = name.partition("|")
             name = name.strip()
-            if clean and re.fullmatch(r"[\w ·•’'\-]{1,40}", name):
+            if clean and re.fullmatch(r"[\w .·•’'\-]{1,40}", name):
                 cue = dict(line=len(lines), portrait=role, name=name)
+                if people and (role in roles or role == "unique" or role.startswith("cast-")):
+                    hit = module_portraits.match(people, role, name)
+                    if hit:
+                        # Keep the actual identity and alternative names out of the player view.
+                        cue.update(portrait=role if role in roles else "unique",
+                                   art_key=hit[0], module_art=room["adventure"]["collection_id"])
+                        cues.append(cue)
+                        lines.append(clean)
+                        continue
                 if custom and (role == "unique" or role in roles):
                     key, preset = identity(room, name)
                     old = registry.get(key)

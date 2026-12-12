@@ -508,7 +508,7 @@ def advance(room):
 
 
 def commit(room, text):
-    text, cues = story_npcs.dialogue(text[:16000], story_npcs.COC_ROLES)
+    text, cues = story_npcs.dialogue(text[:16000], story_npcs.COC_ROLES, room=room)
     if not text.strip():
         raise models.ModelError("KP 未返回有效叙述")
     emit(room, "narration", text, "KP", round=room["round"], character_id=current(room), **cues)
@@ -602,7 +602,7 @@ async def run(engine, rid, job):
         "\n开场或队伍抵达新的公开地点时，用 coc_resolve 的 set_scene 操作登记 location，"
         '例如 {"command":{"op":"set_scene","location":"钟楼门房"}}。同一地点继续调查时沿用当前场景。'
         "分头行动时，不要把只有部分调查员知道的位置或线索登记为全队场景。"
-    ) + scene_visual.GUIDANCE + story_npcs.COC_GUIDANCE
+    ) + scene_visual.GUIDANCE + story_npcs.guidance(room)
     if room.get("scene_visual"):
         prompt += "\n当前背景画面（资料）：" + json.dumps(room["scene_visual"], ensure_ascii=False)
     if location := (room.get("story_location") or {}).get("location"):

@@ -1,11 +1,19 @@
 import asyncio
 
+import pytest
+
 from fastapi.testclient import TestClient
 
 from app import scene_art, story_npcs
 from app.main import create_app
 from app.playtest_scenarios import build_items_playtest
 from app.store import public_room
+
+@pytest.fixture(autouse=True)
+def unindexed_adventure(monkeypatch):
+    # This suite exercises the runtime fallback for adventures without a cast.
+    monkeypatch.setattr(story_npcs.module_portraits, "catalog", lambda room: {})
+
 
 MODULE = {"collection_id": "lost-mine-of-phandelver"}
 

@@ -302,7 +302,7 @@ def public_room(room, member):
     for i, event in enumerate(result["events"]):
         if isinstance(event.get("npc_lines"), list):
             result["events"][i] = event | {"npc_lines": [
-                {k: v for k, v in cue.items() if k != "appearance"}
+                {k: v for k, v in cue.items() if k not in ("appearance", "module_art")}
                 for cue in event["npc_lines"] if isinstance(cue, dict)
             ]}
     if not host:

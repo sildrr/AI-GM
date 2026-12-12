@@ -177,7 +177,7 @@ export function StoryStage({room,events,onHistory,renderText}:{
     : control==="human" && !isCoc && classId
     ? playerPortraits[`./assets/story/players/${classId}-${playerStyle}.webp`] : undefined;
   const npc=event?.npc;
-  const generated=useNpcPortrait(room.id,isCoc ? undefined : npc?.art_key);
+  const generated=useNpcPortrait(room.id,npc?.art_key);
   const choices=npc ? [generated, isCoc ? keeperImage(npc.portrait)
     : npcPortraits[`./assets/story/npcs/${npc.portrait}.webp`]] : companionId ? [
     isCoc ? (occupation ? companionImage(companionId,occupation) : undefined)

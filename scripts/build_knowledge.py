@@ -9,6 +9,7 @@ import sqlite3
 import tempfile
 
 from scripts.adventure_visuals import VisualIndex
+from app import module_portraits
 
 PROJECT = Path(__file__).resolve().parents[1]
 SOURCES = [
@@ -211,10 +212,11 @@ def build(data_root=PROJECT.parent / "Data", output=PROJECT / "knowledge", *, fe
             database.executemany("INSERT INTO documents_fts VALUES (?, ?, ?)", [(item["id"], indexed_title(item), item["text"]) for item in documents])
             database.executemany("INSERT INTO assets VALUES (?, ?, ?)", [(item["id"], item["collection_id"], json.dumps(item, ensure_ascii=False)) for item in assets])
             database.executemany("INSERT INTO visuals VALUES (?, ?, ?)", [(item["id"], item["collection_id"], json.dumps(item, ensure_ascii=False)) for item in art.records])
+            portrait_count = module_portraits.index(database)
         temporary_path.replace(output / "search.sqlite3")
     finally:
         temporary_path.unlink(missing_ok=True)
-    summary = dict(collections=collections, documents=len(documents), assets=len(assets),
+    summary = dict(collections=collections, npc_portraits=portrait_count, documents=len(documents), assets=len(assets),
                    visuals=len(art.records), missing_visuals=art.missing)
     (output / "manifest.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
     return summary
@@ -228,4 +230,4 @@ if __name__ == "__main__":
     arguments = parser.parse_args()
     summary = build(arguments.data_root, arguments.output, fetch_visuals=arguments.fetch_visuals)
     print(json.dumps(dict(collections=len(summary["collections"]), documents=summary["documents"], assets=summary["assets"],
-                          visuals=summary["visuals"], missing_visuals=len(summary["missing_visuals"])), ensure_ascii=False))
+                          visuals=summary["visuals"], npc_portraits=summary["npc_portraits"], missing_visuals=len(summary["missing_visuals"])), ensure_ascii=False))

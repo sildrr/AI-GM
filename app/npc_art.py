@@ -10,7 +10,7 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import FileResponse
 
-from . import scene_art, story_npcs
+from . import module_portraits, scene_art
 
 
 def prompt(look):
@@ -111,22 +111,31 @@ class Portraits:
 
         def check(rid, member, key):
             room = room_for(rid, member)
-            if not scene_art.KEY.fullmatch(key) or not any(
-                row["art_key"] == key for row in story_npcs.portraits(room).values()
-            ):
-                raise HTTPException(404, "当前剧情没有该立绘")
+            if not scene_art.KEY.fullmatch(key):
+                raise HTTPException(404, "立绘编号无效")
+            for event in reversed(room["events"]):
+                if event.get("kind") != "narration" or event.get("audience") != "public":
+                    continue
+                rows = event.get("npc_lines")
+                if not isinstance(rows, list):
+                    continue
+                for row in rows:
+                    if not isinstance(row, dict) or row.get("art_key") != key:
+                        continue
+                    if isinstance(row.get("module_art"), str):
+                        return module_portraits.file_for(row["module_art"], key)
+                    return self.find(rid, key)
+            raise HTTPException(404, "当前剧情没有该立绘")
 
         @routes.get("/{key}")
         def status(rid: str, key: str, member=Depends(member_for)):
-            check(rid, member, key)
-            if self.find(rid, key):
+            if check(rid, member, key):
                 return dict(status="ready", url=f"/api/rooms/{rid}/npc-art/{key}/image")
             return dict(status="generating" if (rid, key) in self.tasks else "fallback")
 
         @routes.get("/{key}/image")
         def image(rid: str, key: str, member=Depends(member_for)):
-            check(rid, member, key)
-            path = self.find(rid, key)
+            path = check(rid, member, key)
             if not path:
                 raise HTTPException(404, "立绘尚未生成")
             return FileResponse(
