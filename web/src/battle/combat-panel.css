@@ -471,15 +471,10 @@
 .terrain-callout circle { fill:#f4c8a5; }
 .terrain-callout .raised-terrain-label { font-size:12px; stroke-width:4px; }
 .combat-actionbar .action-tile { padding:3px 8px; }
-.combat-tile.matte { fill:var(--matte-ground,#49423d); fill-opacity:1; transition:none; }
-.combat-tile.matte.light-bright { --matte-ground:#805e40; }
-.combat-tile.matte.light-dim { --matte-ground:#514756; }
-.combat-tile.matte.light-dark { --matte-ground:#303640; }
-.combat-tile.matte.gap { --matte-ground:#0b0a10; }
-.combat-tile.matte.route,.combat-tile.matte.route-preview,.combat-tile.matte.chosen {
-  --matte-ground:#316872;
-}
-.combat-tile.matte.area-preview { --matte-ground:#684d8d; }
+.combat-tile.matte { transition:none; }
+.combat-tile.matte:where(:not(.gap,.zone,.reachable,.route,.route-preview,.chosen,.area-preview)).light-bright { fill:#fb9e41; fill-opacity:.16; }
+.combat-tile.matte:where(:not(.gap,.zone,.reachable,.route,.route-preview,.chosen,.area-preview)).light-dim { fill:#805696; fill-opacity:.26; }
+.combat-tile.matte:where(:not(.gap,.zone,.reachable,.route,.route-preview,.chosen,.area-preview)).light-dark { fill:#151b30; fill-opacity:.56; }
 .raised-obstacle.stone-wall .stone-crest { filter:brightness(1.21); stroke:#201a17; stroke-width:.7; }
 .raised-obstacle.stone-wall .stone-end { filter:brightness(.68); }
 .combat-map-toolbar button[aria-pressed="true"] { color:#f4c59c; background:#3a2b21; }

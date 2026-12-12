@@ -355,3 +355,27 @@ test("ordinary campaigns use room characters and actual terrain without preview 
   expect(sprites.some(src=>src?.includes("mini-archer"))).toBe(true);
   expect(sprites.some(src=>src?.includes("mini-guard"))).toBe(true);
 });
+
+test("explicit theme beats cave hints and paints independent surfaces at equal height",async()=>{
+  snapshot.map.theme="forest";
+  snapshot.map.regions=[
+    {id:"a",name:"洞穴",elevation_ft:0,runs:[[0,0,4],[1,0,4]]},
+    {id:"b",name:"道路",elevation_ft:0,runs:[[2,0,4],[3,0,4]],material:"dirt_road"},
+  ];
+  snapshot.map.obstacles=[{id:"fence",name:"木栅栏",kind:"wall",material:"palisade",from:{x:0,y:6},to:{x:12,y:6}}];
+  await render();
+  expect(container.querySelector(".cave-rim")).toBeNull();
+  expect(container.querySelectorAll('.board-stone[fill*="forest_grass"]')).toHaveLength(8);
+  expect(container.querySelectorAll('.board-stone[fill*="dirt_road"]')).toHaveLength(8);
+  expect(container.querySelector(".stone-crest")?.getAttribute("style")).toContain("palisade");
+});
+
+test("large boards retain their theme under the tactical layer",async()=>{
+  snapshot.map.width=21;
+  snapshot.map.height=20;
+  snapshot.map.theme="snow";
+  snapshot.map.regions[0].runs=Array.from({length:20},(_,y)=>[y,0,21]);
+  await render();
+  expect(container.querySelectorAll('.board-stone[fill*="snow"]')).toHaveLength(420);
+  expect(container.querySelectorAll('.combat-tile.matte')).toHaveLength(420);
+});

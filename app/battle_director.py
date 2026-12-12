@@ -5,7 +5,7 @@ import copy
 import json
 from . import dnd2024 as dnd, tactical, battlefield as grid, models, inventory
 from .store import emit, uid, public_room
-from . import battle_objectives, class_abilities, rule_spell_bridge, common_actions
+from . import battle_materials, battle_objectives, class_abilities, rule_spell_bridge, common_actions
 from .diagnostics import model_scope
 from .companions import DISCUSSION_GUIDANCE, table_discussion
 from .creature_types import CREATURE_TYPES
@@ -105,6 +105,7 @@ HEX_POINT = dict(type="object", properties=dict(x=dict(type="integer"), y=dict(t
 MAP_SCHEMA = dict(
     type="object",
     properties=dict(
+        theme=battle_materials.schema("themes"),
         width=dict(type="integer", minimum=4, maximum=32),
         height=dict(type="integer", minimum=4, maximum=32),
         cell_size_ft=dict(type="integer", enum=[5]),
@@ -134,6 +135,7 @@ MAP_SCHEMA = dict(
                 properties=dict(
                     id=dict(type="string"),
                     name=dict(type="string"),
+                    material=battle_materials.schema("floors"),
                     runs=dict(
                         type="array",
                         items=dict(
@@ -170,6 +172,7 @@ MAP_SCHEMA = dict(
                 properties={
                     "id": dict(type="string"),
                     "name": dict(type="string"),
+                    "material": battle_materials.schema("walls"),
                     "kind": dict(type="string", enum=["wall", "window", "door"]),
                     "from": WORLD_POINT,
                     "to": WORLD_POINT,
@@ -284,6 +287,7 @@ START_TOOL = models.tool(
 SETUP_PROMPT = """当前是独立六边形战斗实验室。必须调用create_battle。地图4—32列/行，固定奇数行右移半格，不提供grid_type。illumination 必填，按叙事选 bright（明亮）、dim（微光）或 darkness（黑暗）。只有火坑、火把等局部光源时，用黑暗作环境光，再填 light_sources。position 用格坐标；bright_ft 为明亮半径，dim_ft 为从光源算起的微光外沿半径，不是追加距离。只有微光时 bright_ft 填 0。尚未点燃或施放的光源不写入。单位站位x列y行都是从0开始的整数。每相邻格心5英尺，六方向移动；区域runs为[[行y,起始列x,连续格数],...]，完整覆盖且不重叠，每区域共享elevation_ft。同高度相邻区域默认互通，不同高度只能通过transitions:[{regions:[id1,id2],kind:"stairs"}]移动，另付高度差成本。障碍obstacles独立于区域，端点from/to是世界英尺坐标，非格坐标：格心X=2.5+5*(x+(y%2)/2)，Y=5/sqrt(3)+5*sqrt(3)/2*y。地图世界宽=5*列数+2.5，高=10/sqrt(3)+5*sqrt(3)/2*(行数-1)。wall默认挡移动和视线；window默认只挡移动；door关闭时挡两者，is_open:true打开后放行。障碍底部base_elevation_ft默认0，高度height_ft默认10。墙须在门窗处断开，切勿在门窗底下叠加完整围墙。不要将格心设在障碍线上。可以用斜直线墙；射程和视线按格心世界直线含高差计算，移动沿六邻格寻路。所有队员用真实ID，敌人用ref，逐一站位不得重叠，必须保留可达敌人的路线。没有障碍也传obstacles:[]。"""
 SETUP_PROMPT += """\n若先前的剧情行动引开守卫，placements必须反映开战瞬间的实际位置。仅用scene_placements引用当前场景里仍真实存在的场景实体ID，根据现场摆放配置相连六边形格。期限由服务器提供，不自定。屏障挡路并遮挡视线。桥梁或通道所在的沟壑、缺口用map.blocked_ground标记，桥梁或打开的通道能让覆盖格通行。在已有可通行地面上放一座桥不会凭空造出沟壑。已过期或仍属幻象的物件不要提交，也不要在obstacles里重复画一份。"""
 SETUP_PROMPT += "\n为已知类型的敌人填写标准英文 creature_type。骷髅、僵尸或幽灵等实际属于亡灵的敌人用 undead；类型不明用 unknown。状态、外观和名称不作为类型标签。"
+SETUP_PROMPT += battle_materials.GUIDANCE
 SETUP_PROMPT += "\n" + battle_objectives.PROMPT
 BATTLE_V2_TACTICS_PROMPT = """新版战斗中普通敌人由服务器自动选择移动、攻击、借机攻击及其他基本行动。只有需要综合判断复杂战术的首领才填model_controlled:true。普通敌人可填tactics.priority_targets（优先针对的现有队员ID）；只有遭遇明确要求撤退时才填tactics.retreat，含hp_at_most（HP降到此值时开始撤退）及cells（地图内可立足的撤离格）。需要一开始就撤离时可将阈值设为该敌人初始HP。抵达撤离格即退出交战并保留实际HP。特殊目标同时用end_conditions配置。"""
 

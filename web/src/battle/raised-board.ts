@@ -1,11 +1,11 @@
 import { center } from "./hex";
 
 export type Point = {x:number; y:number};
-type Region = {id:string; name:string; elevation_ft:number; runs:number[][]};
-type Wall = {id:string; kind:string; name:string; from:Point; to:Point; is_open:boolean; base_elevation_ft?:number; height_ft?:number};
+type Region = {material?:string; id:string; name:string; elevation_ft:number; runs:number[][]};
+type Wall = {material?:string; id:string; kind:string; name:string; from:Point; to:Point; is_open:boolean; base_elevation_ft?:number; height_ft?:number};
 type ProjectedWall = {wall:Wall; depth:number; bottom:Point[]; crest:Point[]; face:string; cap?:string; end?:string; cut?:boolean};
 type Stair = {from:Point; to:Point};
-export type RaisedMap = {width:number; height:number; regions:Region[]; obstacles:Wall[]; stair_edges?:Stair[]; blocked_ground?:Point[]};
+export type RaisedMap = {theme?:string; width:number; height:number; regions:Region[]; obstacles:Wall[]; stair_edges?:Stair[]; blocked_ground?:Point[]};
 const radians = Math.PI/180;
 const PAD = 24;
 const RADIUS = 50/Math.sqrt(3);
@@ -143,7 +143,7 @@ export function raisedBoard(map:RaisedMap, cave = false, rotationDegrees = 0) {
     const solid=wall.kind==="wall"&&length>0;
     const count=Math.max(2,Math.ceil(length/18));
 
-    if(cave && solid) {
+    if(cave && solid && (!wall.material || wall.material==="rock")) {
       // The raised surface already draws this wall if the whole segment hugs a cliff
       // and sits within its vertical span. Keep doors, windows and protruding walls.
       const samples=Array.from({length:count},(_,i)=>{
@@ -244,7 +244,8 @@ export function raisedBoard(map:RaisedMap, cave = false, rotationDegrees = 0) {
         riser:points([rail(t,left,bottom),rail(t,right,bottom),rail(t,right,top),rail(t,left,top)]),
       };
     });
-    stairways.push({id:link(first.edge.from,first.edge.to),zStart,zEnd,steps});
+    const region=tiles.find(t=>key(t.position)===key(first.edge.from))!.region;
+    stairways.push({region,id:link(first.edge.from,first.edge.to),zStart,zEnd,steps});
   }
   const labels=[...new Map(map.regions.map(region=>[region.elevation_ft,region])).values()].map(region=>{
     const candidates=tiles.filter(tile=>tile.region===region).map(tile=>at(tile.position));

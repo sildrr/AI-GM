@@ -1,0 +1,21 @@
+{
+  "themes": {
+    "cave":       {"name":"洞穴","floor":"stone","wall":"rock","riser":"rock"},
+    "forest":     {"name":"森林","floor":"forest_grass","wall":"hedge","riser":"earth"},
+    "wilderness": {"name":"荒野","floor":"wild_grass","wall":"palisade","riser":"earth"},
+    "town":       {"name":"城镇","floor":"cobblestone","wall":"brick","riser":"masonry"},
+    "interior":   {"name":"室内","floor":"wood_floor","wall":"timber","riser":"timber"},
+    "dungeon":    {"name":"地牢","floor":"dungeon_tile","wall":"masonry","riser":"masonry"},
+    "ruins":      {"name":"遗迹","floor":"ruin_tile","wall":"ruined_wall","riser":"ruined_wall"},
+    "snow":       {"name":"雪地","floor":"snow","wall":"ice","riser":"ice"}
+  },
+  "floors": {
+    "stone":"天然岩石","forest_grass":"林地","dirt_road":"土路","wild_grass":"草原",
+    "cobblestone":"石板街道","wood_floor":"木地板","carpet":"红地毯",
+    "dungeon_tile":"潮湿石砖","ruin_tile":"破损石板","snow":"积雪"
+  },
+  "walls": {
+    "rock":"岩壁","hedge":"树篱","palisade":"木栅栏","brick":"砖墙","timber":"木板",
+    "masonry":"石砌墙","ruined_wall":"残墙","ice":"冰壁","iron":"铁板","earth":"土坡"
+  }
+}

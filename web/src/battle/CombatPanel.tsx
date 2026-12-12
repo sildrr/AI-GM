@@ -7,8 +7,7 @@ import {
 } from "lucide-react";
 import { center } from "./hex";
 import { raisedBoard, points, type RaisedMap } from "./raised-board";
-import stoneTexture from "./assets/cave-stone.webp";
-import cliffTexture from "./assets/cave-cliff.webp";
+import { MaterialPatterns, sceneTheme, surfaces } from "./materials";
 import campfireSprite from "./assets/campfire.webp";
 import { miniature, type PartyMember } from "./miniatures";
 import { BattleMapViewport } from "./BattleMapViewport";
@@ -201,8 +200,8 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn, t
   const root = `/api/rooms/${roomId}`;
   const [state,setState] = useState<Snapshot>();
   const map=state?.map;
-  const cave=[title,...(map?.regions ?? []).map(r=>r.name),...(map?.obstacles ?? []).map(w=>w.name)]
-    .some(name=>name && /洞穴|洞窟|洞室|岩洞|矿洞|矿坑|石窟|地穴|岩台|石崖|cave|cavern/i.test(name));
+  const theme=map && sceneTheme(map,title);
+  const cave=theme==="cave";
   const pieces=new Map(state?.units.map(unit=>[unit.id,miniature(unit,party)]));
   const [rotation,setRotation] = useState(0);
   const board=useMemo(()=>map ? raisedBoard(map,cave,rotation) : undefined,[map,cave,rotation]);
@@ -403,7 +402,8 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn, t
   const possible = new Set(routes.map(row=>pointKey(row.destination)));
   const zoneCells = new Set(state.zones.flatMap(zone=>zone.cells.map(pointKey)));
   const groundGaps = new Set(state.map.blocked_ground?.map(pointKey));
-  // Keep a full-size tactical board responsive when hundreds of cells are visible.
+  const paint=surfaces(state.map,theme,paintId);
+  // Skip per-cell blend compositing on large boards, but retain the terrain texture.
   const detailedFloor = state.map.width * state.map.height <= 400;
   const currentPreview = previewRequest && areaPreview?.key === previewRequest ? areaPreview : undefined;
   const previewCells = new Set(currentPreview?.cells.map(pointKey));
@@ -588,16 +588,7 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn, t
           cutWalls={cutWalls} onToggleWalls={board.walls.some(wall=>wall.cap) ? ()=>setCutWalls(value=>!value) : undefined}
           showGrid={showGrid} onToggleGrid={()=>setShowGrid(value=>!value)} onLeave={()=>setHover(undefined)}>
           <defs>
-            {[...new Set(state.map.regions.map(region=>region.elevation_ft))].map(z=>
-              <pattern key={z} id={`${paintId}-stone-${z}`} patternUnits="userSpaceOnUse" width="230" height="230" patternTransform={board.floorTransform(z)}>
-                <rect width="230" height="230" fill="#645948"/>
-                <image href={stoneTexture} width="230" height="230"/>
-              </pattern>
-            )}
-            <pattern id={`${paintId}-cliff`} patternUnits="userSpaceOnUse" width="156" height="156">
-              <rect width="156" height="156" fill="#423a35"/>
-              <image href={cliffTexture} width="156" height="156"/>
-            </pattern>
+            <MaterialPatterns paint={paint} prefix={paintId} project={board.floorTransform}/>
             <linearGradient id={`${paintId}-depth`} x2="0%" y2="100%">
               <stop stopColor="#221a16" stopOpacity=".08"/><stop offset=".72" stopColor="#161017" stopOpacity=".37"/>
               <stop offset="1" stopColor="#08080d" stopOpacity=".85"/>
@@ -610,8 +601,8 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn, t
           </defs>
           {board.tiles.flatMap(tile=>tile.rim.filter(edge=>!edge.front).map(edge=>
             <g key={`rim:${pointKey(tile.position)}:${edge.index}`} className="cave-rim" pointerEvents="none">
-              <polygon points={edge.face} fill={`url(#${paintId}-cliff)`}/>
-              <polygon points={edge.cap} fill={`url(#${paintId}-stone-${tile.region.elevation_ft})`}/>
+              <polygon points={edge.face} fill={paint.riser}/>
+              <polygon points={edge.cap} fill={paint.top(tile.region)}/>
             </g>
           ))}
           {board.tiles.map(tile=>{
@@ -624,12 +615,12 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn, t
             const top = tile.top;
             return <g key={key}>
               {tile.faces.map(face=><g key={face.index} className="combat-riser" aria-hidden="true" pointerEvents="none">
-                <polygon points={face.polygon} fill={`url(#${paintId}-cliff)`}/>
+                <polygon points={face.polygon} fill={paint.riser}/>
                 <polygon points={face.polygon} fill={`url(#${paintId}-depth)`}/>
                 <polygon points={face.polygon} className={`cliff-light ${face.lower ? state.lighting?.[face.lower.y]?.[face.lower.x] ?? "" : ""}`}/>
                 <polyline points={face.lip} className="rock-lip"/>
               </g>)}
-              {detailedFloor && !groundGaps.has(key) && <polygon points={top} fill={`url(#${paintId}-stone-${region.elevation_ft})`} className="board-stone" aria-hidden="true" pointerEvents="none"/>}
+              {!groundGaps.has(key) && <polygon points={top} fill={paint.top(region)} className="board-stone" aria-hidden="true" pointerEvents="none"/>}
               {detailedFloor && !groundGaps.has(key) && <polygon points={top} className={`terrain-light ${light ?? ""}`} aria-hidden="true" pointerEvents="none"/>}
               <polygon points={top} className={`combat-tile ${detailedFloor?"":"matte"} region-${index%5} ${light ? "light-"+light : ""} ${region.elevation_ft?"raised":""} ${groundGaps.has(key)?"gap":""} ${zoneCells.has(key)?"zone":""} ${inRange?"in-range":""} ${action?.form==="move"&&possible.has(key)?"reachable":""} ${routeCells.has(key)?(selectedRoute?"route":"route-preview"):""} ${previewCells.has(key)?"area-preview":""} ${chosenPoint?"chosen":""} ${enabled?"pickable":""}`}
               role={enabled?"button":undefined} tabIndex={enabled?0:undefined} aria-label={`坐标 ${p.x}, ${p.y} · ${region.name} · 高度 ${region.elevation_ft} 尺${light ? " · "+LIGHT_LABEL[light] : ""}${previewCells.has(key)?" · 法术范围":""}`}
@@ -643,14 +634,14 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn, t
           {board.stairways.map(stairway=><g key={stairway.id} className="raised-stair" pointerEvents="none">
             {stairway.steps.map(step=><g key={step.top}>
               <polygon points={step.riser} className="stair-riser"/>
-              <polygon points={step.top} className="stair-top" style={{fill:`url(#${paintId}-stone-${stairway.zStart})`}}/>
+              <polygon points={step.top} className="stair-top" style={{fill:paint.top(stairway.region)}}/>
             </g>)}
             <title>楼梯 · {stairway.zStart} 尺至 {stairway.zEnd} 尺</title>
           </g>)}
           {board.tiles.flatMap(tile=>tile.rim.filter(edge=>edge.front).map(edge=>
             <g key={`rim:${pointKey(tile.position)}:${edge.index}`} className="cave-rim front" pointerEvents="none">
-              <polygon points={edge.face} fill={`url(#${paintId}-cliff)`}/>
-              <polygon points={edge.cap} fill={`url(#${paintId}-stone-${tile.region.elevation_ft})`}/>
+              <polygon points={edge.face} fill={paint.riser}/>
+              <polygon points={edge.cap} fill={paint.top(tile.region)}/>
             </g>
           ))}
           {state.map.light_sources?.map((source,i)=>{
@@ -697,13 +688,14 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn, t
           {[
           ...walls.map(({wall,depth,bottom,crest,face,cap,end,cut})=>({
             depth, node:<g key={wall.id} className={`raised-obstacle ${wall.kind} ${cap?"stone-wall":""} ${cut?"cutaway":""} ${wall.is_open?"open":""}`} pointerEvents="none">
-              {!wall.is_open && <polygon points={face}/>}
+              {!wall.is_open && wall.kind!=="wall" && <polygon points={face}
+                style={{fill:paint.face(wall),fillOpacity:wall.kind==="window"?.28:1}}/>}
               {!wall.is_open && wall.kind==="wall" && <>
-                <polygon points={face} style={{fill:`url(#${paintId}-cliff)`}}/>
+                <polygon points={face} style={{fill:paint.face(wall)}}/>
                 <polygon points={face} style={{fill:`url(#${paintId}-depth)`}}/>
               </>}
-              {end && <polygon points={end} className="stone-end" style={{fill:`url(#${paintId}-cliff)`}}/>}
-              {cap && <polygon className="stone-crest" points={cap} style={{fill:`url(#${paintId}-cliff)`}}/>}
+              {end && <polygon points={end} className="stone-end" style={{fill:paint.face(wall)}}/>}
+              {cap && <polygon className="stone-crest" points={cap} style={{fill:paint.face(wall)}}/>}
               {!cap && <polyline points={points(wall.is_open ? bottom : crest)}/>}
               <title>{wall.name}</title>
             </g>,

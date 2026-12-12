@@ -4,6 +4,8 @@ import copy
 import heapq
 import math
 
+from . import battle_materials
+
 CELL = 5
 RADIUS = CELL / math.sqrt(3)
 ROW_STEP = CELL * math.sqrt(3) / 2
@@ -107,6 +109,7 @@ def validate(raw):
     if "boundaries" in raw:
         raise ValueError("旧方格边界已移除，请使用独立obstacles和高度transitions")
     terrain = copy.deepcopy(raw)
+    battle_materials.normalize(terrain, "theme", "themes")
     if terrain.get("illumination", "bright") not in ("bright", "dim", "darkness"):
         raise ValueError("地图光照须为bright、dim或darkness")
     if terrain.get("wind", "calm") not in ("calm", "strong"):
@@ -144,6 +147,7 @@ def validate(raw):
             or r["id"] in ids
         ):
             raise ValueError("区域ID无效或重复")
+        battle_materials.normalize(r, "material", "floors")
         if "rect" in r:
             raise ValueError("区域使用runs:[行,起始列,格数]，不再使用rect")
         runs = r.get("runs")
@@ -209,6 +213,7 @@ def validate(raw):
             or wall["id"] in seen
         ):
             raise ValueError("障碍ID无效或重复")
+        battle_materials.normalize(wall, "material", "walls")
         seen.add(wall["id"])
         kind = wall.get("kind", "wall")
         if kind not in ("wall", "window", "door"):
