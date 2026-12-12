@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StringConstraints
 
-from . import commerce, party_rest, progression, rule_runtime, story_focus, story_memory, world_clock
+from . import commerce, encounter_xp, party_rest, progression, rule_runtime, story_focus, story_memory, world_clock
 from .rule_context import room_scope
 from .rule_contract import Contract
 from .rule_protocol import StateId
@@ -20,7 +20,7 @@ class Completion(Contract):
 
 
 class Source(Contract):
-    type: Literal["quest", "battle"]
+    type: Literal["quest", "battle", "encounter", "milestone"]
     id: StateId
 
 
@@ -36,6 +36,7 @@ class Allocation(Contract):
 
 class Reward(Contract):
     source: Source
+    resolution: encounter_xp.Resolution | None = None
     allocations: Annotated[list[Allocation], Field(max_length=8)]
     xp_each: Annotated[int, Field(ge=1, le=1000000)] | None = None
     reason: Reason
@@ -48,6 +49,7 @@ class Rest(Contract):
 
 
 class Settlement(Contract):
+    xp_objectives: Annotated[list[encounter_xp.Objective], Field(max_length=16)] = Field(default_factory=list)
     completed_quests: Annotated[list[Completion], Field(max_length=16)]
     rewards: Annotated[list[Reward], Field(max_length=16)]
     elapsed_seconds: Annotated[int, Field(ge=0, le=31536000)]
@@ -66,6 +68,7 @@ class Settlement(Contract):
                 payload.pop("reason")
             if defer_memory:
                 payload.pop("story_memory_updates", None)
+                payload.pop("xp_objectives", None)
         return cls.model_validate(payload)
 
 
@@ -91,7 +94,7 @@ PROMPT += """
 同时用 focus_actor_ids 指定下一次需要回应的队员 ID。场面只需要特定角色行动时，例如只有一人站在门边，填这一人；并行场面可填写几名角色。其余角色继续已声明的安排。向全队开放选择时填空数组。填角色 ID，不填名字、NPC 或已无法行动的角色。最终公开叙述会按这个范围交还行动权。"""
 PROMPT += """
 按草稿实际推进到的决策节点核对时间和应答对象。把连续过渡和同时发生的活动纳入同幕结算，别把途中一步拆成下一次提问。仍有未决检定、玩家明确要停或遇到需要改变做法的新情况时，保持这个停点。模组未证实的传闻不能用作任务完成、交付、确认行踪或拓扑变化的依据。"""
-PROMPT += story_memory.PROMPT
+PROMPT += story_memory.PROMPT + encounter_xp.PROMPT
 
 
 def settled_scene(room):
@@ -111,6 +114,10 @@ def status(room, *, before_settlement=False):
         "累计小时": room.get("elapsed_hours", 0),
         "世界时间": world_clock.view(room)["label"],
     }
+    if progress := encounter_xp.status(room):
+        state["跨幕经验条件"] = progress
+    if ref := (room.get("combat") or {}).get("challenge_id"):
+        state["最近战斗挑战"] = ref
     if before_settlement:
         previous = next((
             event["receipt"].get("world_elapsed_hours")
@@ -125,7 +132,7 @@ def status(room, *, before_settlement=False):
     return json.dumps(state, ensure_ascii=False)
 
 
-def apply(room, settlement):
+def apply(room, settlement, *, proposal=None):
     story_focus.validate(room, settlement.focus_actor_ids)
     if settlement.story_memory_updates:
         story_memory.validate(room, settlement.story_memory_updates)
@@ -151,19 +158,24 @@ def apply(room, settlement):
             raise ValueError("日后交付奖励必须引用登记了 delivery 的任务")
         if payout := commerce.pay_quest_reward(room, quest):
             rewards["quest:" + payout["source"]["id"]] = payout
+    encounter_xp.settle(room, settlement.xp_objectives, proposal, rewards)
     sources = set()
     for reward in settlement.rewards:
         source = reward.source.model_dump()
-        key = commerce.reward_source(room, source)
-        if key in sources or (not reward.allocations and reward.xp_each is None):
+        key, ref = encounter_xp.identity(room, source)
+        narrative = reward.source.type in ("encounter", "milestone")
+        if narrative and reward.allocations:
+            raise ValueError("遭遇或里程碑只发经验，物品需合法战斗或任务来源")
+        has_xp = narrative or reward.xp_each is not None or ref in encounter_xp.plan(room).get("pools", {})
+        if key in sources or (not reward.allocations and not has_xp):
             raise ValueError("每个奖励来源须合并提交有效的物品或经验")
         sources.add(key)
         receipt = rewards.setdefault(key, {"source": source})
         if reward.allocations and "items" not in receipt:
             receipt["items"] = commerce.grant_rewards(
-                room, reward.model_dump(exclude={"xp_each"})
+                room, reward.model_dump(exclude={"xp_each", "resolution"})
             )
-        if reward.xp_each is not None and "experience" not in receipt:
+        if has_xp and "experience" not in receipt:
             receipt["experience"] = progression.grant_experience(
                 room, reward.model_dump(exclude={"allocations"})
             )
@@ -177,6 +189,8 @@ def apply(room, settlement):
         elapsed_seconds=settlement.elapsed_seconds,
         world_elapsed_hours=room.get("elapsed_hours", 0),
     )
+    if settlement.xp_objectives:
+        receipt["xp_objectives"] = encounter_xp.status(room)
     if rest_receipt:
         receipt["rest"] = rest_receipt
     if settlement.elapsed_reason:

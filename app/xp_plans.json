@@ -1,0 +1,44 @@
+{
+  "lost-mine-of-phandelver": {
+    "milestones": {
+      "lmop.reach-hideout": {
+        "page": 7, "xp_each": 75, "label": "化解伏击并抵达克拉摩窝点",
+        "conditions": {
+          "road.ambush": "化解倒马伏击并安全通过。识破、交涉或潜行绕过也算",
+          "trail.arrival": "队伍已实际抵达克拉摩窝点入口。得知位置、找到小径或经过陷阱都不算"
+        },
+        "includes": ["trail.snare", "trail.pit", "trail.tracking"]
+      },
+      "lmop.clear-hideout": {
+        "page": 12, "xp_each": 275, "label": "探索克拉摩窝点并解除克拉格及其盟友的威胁",
+        "conditions": {
+          "hideout.explored": "已经完成窝点的实质探索，仅抵达入口不算",
+          "hideout.klarg": "克拉格及其盟友已被击败或威胁得到等效解决，仅绕过仍有威胁的首领不算"
+        },
+        "includes": ["hideout.guards", "hideout.wolves", "hideout.bridge", "hideout.flood", "hideout.den", "hideout.pools"]
+      }
+    },
+    "pools": {
+      "redbrand.town": [400, "镇上恶霸", 18],
+      "redbrand.barracks": [300, "地窖营房三名恶霸", 20],
+      "redbrand.pit": [100, "避开或活着爬出陷坑", 21],
+      "redbrand.crypt": [150, "墓室骷髅", 21],
+      "redbrand.pens": [200, "奴隶圈栏恶霸", 21],
+      "redbrand.family": [100, "丹卓一家活着回镇", 21],
+      "redbrand.nothic": [450, "击败诺斯异怪或达成停战", 23],
+      "redbrand.guards": [600, "警卫营房熊地精", 23],
+      "redbrand.common": [400, "公共休息室恶霸", 24],
+      "agatha.answer": [200, "说服阿加莎回答问题", 27],
+      "well.report": [200, "与哈姆交谈并向达朗汇报", 28],
+      "well.undead": [800, "击败哈姆及僵尸", 28],
+      "thundertree.necklace": [200, "将项链归还米尔娜", 31],
+      "thundertree.cult": [150, "击败或赶走邪教徒", 32],
+      "castle.trap": [100, "察觉陷阱或生还", 35],
+      "castle.owlbear": [700, "击败或释放枭熊", 37],
+      "castle.king": [950, "解决格罗尔王、狼和变形怪", 38],
+      "castle.rescue": [200, "解救甘德伦并护送回镇", 38],
+      "castle.patrol": [500, "击败塔戈小队或达成协议", 38],
+      "mine.rescue": [200, "救出南卓且其存活", 46]
+    }
+  }
+}

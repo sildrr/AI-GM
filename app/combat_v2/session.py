@@ -5,7 +5,7 @@ from math import ceil
 from random import randint
 import re
 
-from app import battle_objectives, battlefield as grid, dnd2024 as dnd, tactical
+from app import battle_objectives, battlefield as grid, dnd2024 as dnd, encounter_xp, tactical
 from app.creature_types import validate as creature_type
 from app.rules import dice
 from app.store import emit, uid
@@ -209,6 +209,8 @@ def start(room, command):
 
     if party.active(room) or room.get("rest_vote") or room.get("story_power"):
         raise ValueError("当前状态不能开始新战斗")
+    if "challenge_id" in command:
+        encounter_xp.challenge(room, command["challenge_id"])
     terrain, enemies, placements, objectives = tactical.validate_start(room, command)
     if not room["characters"]:
         raise ValueError("需要至少一名冒险者")
@@ -257,6 +259,7 @@ def start(room, command):
         kernel=VERSION,
         active=True,
         encounter_id=encounter,
+        challenge_id=command.get("challenge_id"),
         map=deepcopy(terrain),
         end_conditions=objectives,
         story_status="pending",
@@ -671,4 +674,6 @@ def restore(fresh, original):
         care_mode=bool(summary.get("care_mode")),
     )
 
+    if summary.get("challenge_id") is not None:
+        fresh["combat"]["challenge_id"] = encounter_xp.challenge(fresh, summary["challenge_id"])
     record(fresh, Outcome(load(fresh)), check_end=False)

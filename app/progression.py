@@ -103,25 +103,32 @@ def apply_xp(room, c, amount):
 
 
 def grant_experience(room, args, *, from_quest_terms=False):
-    from .commerce import promised_reward, reward_source
+    from .commerce import promised_reward
+    from . import encounter_xp
 
     if room.get("ruleset") != dnd.RULESET:
         raise ValueError("经验奖励需要D&D规则角色卡")
-    key = reward_source(room, args.get("source"))
+    key, ref = encounter_xp.identity(room, args.get("source"))
     ledger = room.get("experience_ledger", {})
     if key in ledger:
         return copy.deepcopy(ledger[key]) | dict(duplicate=True)
+    if ref:
+        for previous in ledger.values():
+            if previous.get("challenge_id") == ref:
+                return copy.deepcopy(previous) | dict(duplicate=True)
     if not from_quest_terms and "xp_each" in promised_reward(room, args["source"]):
         raise ValueError("任务经验已登记，由服务器按约定发放")
-    amount = args.get("xp_each")
+    party = [c for c in room["characters"] if not c.get("dnd", {}).get("npc")]
+    if not party:
+        raise ValueError("没有可获得经验的队员")
+    amount = encounter_xp.terms(room, args, ref, len(party))
+    if isinstance(amount, dict):
+        return amount
     if type(amount) is not int or not 1 <= amount <= 1000000:
         raise ValueError("xp_each为每名队员各获得的XP，必须是1—1000000的整数")
     reason = args.get("reason")
     if not isinstance(reason, str) or not reason.strip() or len(reason) > 1000:
         raise ValueError("经验奖励需要有效原因（最多1000字）")
-    party = [c for c in room["characters"] if not c.get("dnd", {}).get("npc")]
-    if not party:
-        raise ValueError("没有可获得经验的队员")
     # Validate the entire award before changing any character, even for direct callers.
     if dnd.active(room) or any(
         not c.get("dnd") or c["dnd"]["xp"] + amount > 10000000 for c in party
@@ -136,6 +143,9 @@ def grant_experience(room, args, *, from_quest_terms=False):
         at=now(),
         waiting_for_confirmation=bool(pending(room)),
     )
+    if ref:
+        result["challenge_id"] = ref
+        result["resolution"] = "combat" if args["source"]["type"] == "battle" else args["resolution"]
     room.setdefault("experience_ledger", {})[key] = copy.deepcopy(result)
     return result
 
@@ -180,16 +190,30 @@ def confirm(room, c, confirmation_id):
 
 
 def restore_state(fresh, source):
+    from . import encounter_xp
+
+    encounter_xp.restore(fresh, source)
+    seen = set()
     ledger = source.get("experience_ledger", {})
     if not isinstance(ledger, dict) or len(ledger) > 10000:
         raise ValueError("经验奖励记录无效")
     for key, entry in ledger.items():
         src = entry["source"]
         assert (
-            src["type"] in ("battle", "quest")
+            src["type"] in ("battle", "quest", "encounter", "milestone")
             and isinstance(src["id"], str)
             and 1 <= len(src["id"]) <= 100
         )
+        if src["type"] in ("encounter", "milestone"):
+            assert entry.get("challenge_id") == src["id"]
+        if "challenge_id" in entry:
+            ref = entry["challenge_id"]
+            assert src["type"] != "quest" and ref not in seen
+            seen.add(ref)
+            if src["type"] == "battle":
+                encounter_xp.challenge(fresh, ref)
+            else:
+                encounter_xp.identity(fresh, src)
         assert key == src["type"] + ":" + src["id"]
         assert type(entry["xp_each"]) is int and 1 <= entry["xp_each"] <= 1000000
         assert isinstance(entry["reason"], str) and len(entry["reason"]) <= 1000

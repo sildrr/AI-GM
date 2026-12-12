@@ -22,6 +22,7 @@ from . import (
     story_focus,
     story_check_recovery,
     story_memory,
+    encounter_xp,
     story_npcs,
     world_clock,
 )
@@ -198,6 +199,8 @@ def context_data(room, character=None, *, scene_only=False, companion_turn=False
         if room.get("adventure"):
             info["仅供GM参考的模组资料"] = knowledge.gm_context(room)
         if not scene_only and not companion_turn and story_focus.supported(room):
+            if progress := encounter_xp.status(room):
+                info["主持跨幕经验条件"] = progress
             if memory := story_memory.for_gm(room):
                 info["主持长期记忆（目标、线索与里程碑）"] = memory
     return info, events
@@ -497,7 +500,7 @@ class Engine:
                             return None
                         existing = scene_settlement.settled_scene(live)
                         if existing is None:
-                            receipt = scene_settlement.apply(live, settlement)
+                            receipt = scene_settlement.apply(live, settlement, proposal=proposal)
                             if defer_memory:
                                 receipt["story_memory_deferred"] = True
                             existing = emit(
@@ -520,11 +523,11 @@ class Engine:
                                    detail={}, profile=profile)
                     break
                 except (ValueError, KeyError, TypeError) as exc:
-                    memory_error = isinstance(exc, story_memory.InvalidMemoryUpdate)
+                    memory_error = isinstance(exc, (story_memory.InvalidMemoryUpdate, encounter_xp.InvalidEvidence))
                     if isinstance(exc, ValidationError):
                         issues = exc.errors(include_input=False, include_context=False, include_url=False)
                         memory_error = bool(issues) and all(
-                            item["loc"][:1] == ("story_memory_updates",) for item in issues
+                            item["loc"][:1] in (("story_memory_updates",), ("xp_objectives",)) for item in issues
                         )
                         error = "、".join(
                             f"{'.'.join(map(str, item['loc'])) or '结算'}（{item['msg']}）"
@@ -540,7 +543,7 @@ class Engine:
                     if attempt == 0:
                         correction = "结算校验失败。请修正后重试。\n" + error
                         if memory_error:
-                            correction += "\n如果证据尚未发布，可以省略 story_memory_updates，下幕再补。"
+                            correction += "\n如果证据尚未发布，可暂缓缺少证据的 story_memory_updates 或 xp_objectives，下幕再补。"
                         requests.append(dict(role="user", content=correction))
         live = self.store.get("rooms", room_id)
         if not self.valid(live, run):
@@ -668,6 +671,7 @@ class Engine:
             encounter = battle["encounter_id"]
             result = dict(
                 encounter_id=encounter,
+                challenge_id=battle.get("challenge_id"),
                 outcome=battle["outcome"],
                 end_reason=battle.get("end_reason"),
                 end_conditions=battle.get("end_conditions", []),
@@ -1179,6 +1183,7 @@ class Engine:
                 system += (
                     "\n这一阶段的正文是叙事草稿。后续会单独检查任务完成、发奖和耗时。"
                     "任务和约定报酬谈妥时先用 record_quest 登记。任务完成、报酬实际交付和耗时留到收尾检查，"
+                    "创建战斗时必须给 challenge_id，优先使用经验计划中的具体挑战 ID，重遇同一挑战沿用原 ID。查模组时一并核对奖励段落。"
                     "本阶段不调用 complete_quest、grant_rewards 或 grant_experience。"
                     "如果本幕会跨过队伍决定进行的正式短休或长休，在草稿中交代休息并在收尾用 rest 结算；不要提前用工具推进该段时间。"
                     "本战役允许 DM 按剧情直接结算休息。规则书和界面的长休 16 小时间隔、短休次数上限只限制玩家主动发起休息的流程。"
@@ -1467,6 +1472,11 @@ class Engine:
                 else:
                     from .combat_v2.session import start
 
+                    # Legacy calls in unplanned campaigns may predate challenge IDs.
+                    if "challenge_id" not in args and (encounter_xp.plan(room) or any(
+                        row.get("challenge_id") for row in room.get("experience_ledger", {}).values()
+                    )):
+                        raise ValueError("请为战斗提供稳定的 challenge_id，优先沿用经验计划及已有挑战编号")
                     result = start(room, args)
                 cache[key] = result
                 return result

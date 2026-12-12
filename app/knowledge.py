@@ -213,6 +213,10 @@ def gm_context(room):
     if not is_coc:
         instruction += "旧版数值不自动替代 2024 规则。"
     context = dict(selection=selection, opening=opening, contents=headings, instruction=instruction)
+    if not is_coc:
+        from . import encounter_xp
+        if xp := encounter_xp.plan(room):
+            context["主持专用经验计划"] = xp
     if not is_coc and (framework := story_frameworks().get(selection["collection_id"])):
         context["主持专用模组框架"] = framework
     return context

@@ -212,7 +212,7 @@ def public_room(room, member):
     from . import story_focus, world_clock, scene_art
 
     result = copy.deepcopy({
-        k: v for k, v in room.items() if k not in {"combat_v2", "companion_chat", "story_memory", "scene_redraws"}
+        k: v for k, v in room.items() if k not in {"combat_v2", "companion_chat", "story_memory", "xp_objectives", "scene_redraws"}
     })
     host = member == room["host"]
     if place := scene_art.scene(room):
@@ -270,6 +270,7 @@ def public_room(room, member):
     result.pop("story_illusions", None)
     from . import scene_illusions
 
+    (result.get("combat") or {}).pop("challenge_id", None)
     public_map = (result.get("combat") or {}).get("map") or {}
     for entity in public_map.get("scene_entities", []):
         remaining = entity["expires_at"] - scene_illusions.seconds(room)

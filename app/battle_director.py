@@ -277,12 +277,14 @@ START_TOOL = models.tool(
     "create_battle",
     LEGACY_START_TOOL["function"]["description"],
     LEGACY_START_TOOL["function"]["parameters"]["properties"] | {
+        "challenge_id": dict(type="string", pattern="^[a-z][a-z0-9_.-]{0,99}$",
+                             description="跨叙事和战斗共用的稳定挑战 ID，优先复用经验计划中 conditions、includes、pools 的具体 ID。"),
         "surprised": dict(
             type="array", items=dict(type="string"), uniqueItems=True, maxItems=20,
             description=SURPRISE_PROMPT,
         ),
     },
-    LEGACY_START_TOOL["function"]["parameters"]["required"],
+    [*LEGACY_START_TOOL["function"]["parameters"]["required"], "challenge_id"],
 )
 SETUP_PROMPT = """当前是独立六边形战斗实验室。必须调用create_battle。地图4—32列/行，固定奇数行右移半格，不提供grid_type。illumination 必填，按叙事选 bright（明亮）、dim（微光）或 darkness（黑暗）。只有火坑、火把等局部光源时，用黑暗作环境光，再填 light_sources。position 用格坐标；bright_ft 为明亮半径，dim_ft 为从光源算起的微光外沿半径，不是追加距离。只有微光时 bright_ft 填 0。尚未点燃或施放的光源不写入。单位站位x列y行都是从0开始的整数。每相邻格心5英尺，六方向移动；区域runs为[[行y,起始列x,连续格数],...]，完整覆盖且不重叠，每区域共享elevation_ft。同高度相邻区域默认互通，不同高度只能通过transitions:[{regions:[id1,id2],kind:"stairs"}]移动，另付高度差成本。障碍obstacles独立于区域，端点from/to是世界英尺坐标，非格坐标：格心X=2.5+5*(x+(y%2)/2)，Y=5/sqrt(3)+5*sqrt(3)/2*y。地图世界宽=5*列数+2.5，高=10/sqrt(3)+5*sqrt(3)/2*(行数-1)。wall默认挡移动和视线；window默认只挡移动；door关闭时挡两者，is_open:true打开后放行。障碍底部base_elevation_ft默认0，高度height_ft默认10。墙须在门窗处断开，切勿在门窗底下叠加完整围墙。不要将格心设在障碍线上。可以用斜直线墙；射程和视线按格心世界直线含高差计算，移动沿六邻格寻路。所有队员用真实ID，敌人用ref，逐一站位不得重叠，必须保留可达敌人的路线。没有障碍也传obstacles:[]。"""
 SETUP_PROMPT += """\n若先前的剧情行动引开守卫，placements必须反映开战瞬间的实际位置。仅用scene_placements引用当前场景里仍真实存在的场景实体ID，根据现场摆放配置相连六边形格。期限由服务器提供，不自定。屏障挡路并遮挡视线。桥梁或通道所在的沟壑、缺口用map.blocked_ground标记，桥梁或打开的通道能让覆盖格通行。在已有可通行地面上放一座桥不会凭空造出沟壑。已过期或仍属幻象的物件不要提交，也不要在obstacles里重复画一份。"""
