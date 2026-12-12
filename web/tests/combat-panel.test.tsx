@@ -341,3 +341,17 @@ test("rotates the map without changing the selected route sent to the server", a
   await confirm();
   expect(submitted().intent.path).toEqual([{x:0,y:1},{x:0,y:2}]);
 });
+
+test("ordinary campaigns use room characters and actual terrain without preview flags", async()=>{
+  snapshot.map.regions[0].name="矿洞篝火";
+  snapshot.map.light_sources=[{position:{x:3,y:1},bright_ft:10,dim_ft:20}];
+  snapshot.units[0].name="新角色";
+  snapshot.units[1].name="巡逻地精守卫";
+  await act(async()=>root.render(<CombatPanel title="北部隧道" party={[{id:"pc",dnd:{class_id:"ranger"}}]}
+    roomId="room" roomRevision={1} isHost={false} onChange={()=>{}} onReturn={()=>{}}/>));
+  expect(container.querySelector(".cave-rim")).toBeTruthy();
+  expect(container.querySelector(".raised-light image")).toBeTruthy();
+  const sprites=[...container.querySelectorAll(".miniature image")].map(img=>img.getAttribute("href"));
+  expect(sprites.some(src=>src?.includes("mini-archer"))).toBe(true);
+  expect(sprites.some(src=>src?.includes("mini-guard"))).toBe(true);
+});

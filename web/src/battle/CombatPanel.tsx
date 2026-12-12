@@ -10,7 +10,7 @@ import { raisedBoard, points, type RaisedMap } from "./raised-board";
 import stoneTexture from "./assets/cave-stone.webp";
 import cliffTexture from "./assets/cave-cliff.webp";
 import campfireSprite from "./assets/campfire.webp";
-import { caveMiniatures } from "./miniatures";
+import { miniature, type PartyMember } from "./miniatures";
 import { BattleMapViewport } from "./BattleMapViewport";
 import { buildFx, type FxBatch } from "./fx";
 import { Pips, ResourceGrid, SlotTrack, type Recovery } from "../resources";
@@ -195,12 +195,15 @@ async function request<T>(path:string, body?:unknown, signal?:AbortSignal):Promi
 
 type AimMode = "unit"|"point"|"secondary"|"area";
 
-export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn, title, cave = false}:{
-  roomId:string; roomRevision:number; isHost:boolean; onChange:()=>void; onReturn:()=>void; title?:string; cave?:boolean;
+export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn, title, party = []}:{
+  roomId:string; roomRevision:number; isHost:boolean; onChange:()=>void; onReturn:()=>void; title?:string; party?:PartyMember[];
 }) {
   const root = `/api/rooms/${roomId}`;
   const [state,setState] = useState<Snapshot>();
   const map=state?.map;
+  const cave=[title,...(map?.regions ?? []).map(r=>r.name),...(map?.obstacles ?? []).map(w=>w.name)]
+    .some(name=>name && /洞穴|洞窟|洞室|岩洞|矿洞|矿坑|石窟|地穴|岩台|石崖|cave|cavern/i.test(name));
+  const pieces=new Map(state?.units.map(unit=>[unit.id,miniature(unit,party)]));
   const [rotation,setRotation] = useState(0);
   const board=useMemo(()=>map ? raisedBoard(map,cave,rotation) : undefined,[map,cave,rotation]);
   const [showGrid,setShowGrid] = useState(true);
@@ -652,7 +655,11 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn, t
           ))}
           {state.map.light_sources?.map((source,i)=>{
             const p=board.at(source.position);
-            const campfire=cave && source.position.x===2 && source.position.y===4 && source.bright_ft>0;
+            const campfire=source.bright_ft>0 && (
+              state.objects.some(obj=>!obj.carried_by && pointKey(obj.position)===pointKey(source.position) && /篝火|营火|campfire/i.test(obj.name))
+              || state.map.regions.some(r=>/篝火|营火|campfire/i.test(r.name) && r.runs.some(([y,x,n])=>
+                source.position.y===y && source.position.x>=x && source.position.x<x+n))
+            );
             return <g key={i} className={`raised-light ${source.bright_ft ? "bright" : "dim"}`} transform={`translate(${p.x},${p.y})`} pointerEvents="none">
               <ellipse rx={campfire?38:17} ry={campfire?23:11} fill={`url(#${paintId}-glow)`}/>
               {campfire && <image href={campfireSprite} width={43} height={48} x={-21.5} y={-39} preserveAspectRatio="xMidYMax meet"/>}
@@ -718,7 +725,7 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn, t
           ...state.units.filter(unit=>!unit.banished&&!unit.dead && (unit.visible || unit.controlled)).map(unit=>{
             const c=board.at(unit.position,unit.altitude), pct=unit.max_hp?Math.max(0,Math.min(1,unit.hp/unit.max_hp)):0;
             const motion = tokenFx[unit.id];
-            const portrait = cave ? caveMiniatures[unit.name] : undefined;
+            const portrait = pieces.get(unit.id);
             const toward = motion?.toward ? {x:board.at(motion.toward).x-c.x, y:board.at(motion.toward).y-c.y} : {x:0,y:0};
             const len = Math.hypot(toward.x,toward.y)||1;
             const anchor = board.at(unit.position);
@@ -775,7 +782,7 @@ export function CombatPanel({roomId, roomRevision, isHost, onChange, onReturn, t
          onClick={()=>selectUnit(unit)}>
         <b>{unit.initiative}</b>
         {unit.human || unit.companion_id ? <Portrait name={unit.name} companionId={unit.companion_id} human={unit.human} size="sm" circle />
-          : cave && caveMiniatures[unit.name] && <img className="initiative-mini" src={caveMiniatures[unit.name]} alt=""/>}
+          : pieces.has(unit.id) && pieces.get(unit.id) && <img className="initiative-mini" src={pieces.get(unit.id)} alt=""/>}
         <span>{unit.name}<small>{unit.banished?"离场":unit.dead?"死亡":unit.hp===0?(unit.stable?"已稳定":"濒死"):`${unit.hp}/${unit.max_hp}`}{companionName(unit.companion_id) && ` · 由 ${companionName(unit.companion_id)} 饰演`}</small></span>
         <i className="order-hp"><i style={{width:`${unit.max_hp?Math.max(0,Math.min(100,unit.hp/unit.max_hp*100)):0}%`}}/></i>
        </li>)}
