@@ -26,6 +26,8 @@ def router(store, actor, room_for):
     async def adventures(ruleset: str = "dnd2024", member=Depends(actor)):
         try:
             return dict(adventures=[{key: item[key] for key in ("id", "title", "edition")}
+                                    | ({"starting_levels": knowledge.START_LEVELS[item["id"]]}
+                                       if ruleset == "dnd2024" and item["id"] in knowledge.START_LEVELS else {})
                                     for item in knowledge.collections() if knowledge.adventure_matches(item, ruleset)])
         except ValueError as error:
             raise HTTPException(503, str(error)) from error

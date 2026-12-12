@@ -1011,7 +1011,7 @@ export function CharacterBuilder({
         <label>性格与扮演<input maxLength={6000} value={persona} onChange={(event) => setPersona(event.target.value)} /></label>
       </div>
       <p className="rule-note">
-        仅可完成一次。属性来源与背景加值由服务器校验，完成后按职业重算1级 HP
+        仅可完成一次。属性来源与背景加值由服务器校验，完成后按职业和起始等级重算 HP
         和装备。
       </p>
       <Select label="属性生成方式" value={method} onChange={changeMethod}>
@@ -1121,12 +1121,12 @@ export function CharacterCreation({ room, character, onChange }: Props & { chara
   const canEdit = (character.can_control && character.mode === "human") || character.can_manage_ai;
   if (character.dnd?.creation_training) {
     return <section>
-      <Hint>完成一级职业、背景和法术选择后，确认角色卡。</Hint>
+      <Hint>完成 {character.dnd.level} 级所需的职业、背景和法术选择后，确认角色卡。</Hint>
       <RuleChoices room={room} character={character} onChange={onChange} />
       {(character.can_confirm_level || canEdit) && <button className="primary"
         disabled={cmd.busy || room.busy || room.paused || !!character.rules_content?.requirements?.length}
         onClick={() => cmd.run({ op: "finish_character_creation", actor_id: character.id })}>
-        确认一级角色卡
+        确认 {character.dnd.level} 级角色卡
       </button>}
       <Feedback state={cmd} />
     </section>;
@@ -1151,7 +1151,7 @@ export function PartyPreparation({ room, onChange }: Props) {
   const character = pending.find((character) => character.id === selected) || pending.find((character) => character.can_control || character.can_manage_ai) || pending[0];
   return <section className="rule-form">
     <h3>开场准备 · 创建角色与确认队伍</h3>
-    <Hint>保存各角色的基础角色卡，完成一级职业与法术选择，再由房主确认队伍。</Hint>
+    <Hint>队伍从 {room.starting_level ?? 1} 级开始。完成所有角色的职业与法术选择后，由房主确认队伍。</Hint>
     {pending.length ? <>
       <Select label="待创建角色" value={character?.id || ""} onChange={setSelected}>
         {pending.map((character) => <option key={character.id} value={character.id}>{character.name} · {character.mode === "ai" ? "AI队友" : "玩家角色"}</option>)}

@@ -411,17 +411,36 @@ def refresh(c):
     c["ac"] += ac_bonus(c)
 
 
-def initialize(c, preserve_hp=False):
+def _starting_stats(c, level):
+    """Build a fresh sheet at its XP floor without emitting awards or level-ups."""
+    sheet = c["dnd"]
+    con = modifier(sheet["abilities"]["con"])
+    die = sheet["hit_die"]
+    sheet.update(level=level, xp=cat.XP[level - 1], hit_dice=level,
+                 slots=slots(sheet["class_id"], level))
+    for key in sheet["resources"]:
+        sheet["resources"][key] = resource_max(sheet, key)
+    c["max_hp"] = die + con + (level - 1) * max(1, die // 2 + 1 + con)
+    c["hp"] = c["max_hp"]
+    refresh(c)
+    c["hp"] = c["max_hp"]
+
+
+def _at_starting_level(room, sheet):
+    level = room.get("starting_level", 1)
+    return sheet["level"] == level and sheet["xp"] == cat.XP[level - 1]
+
+
+def initialize(c, preserve_hp=False, *, starting_level=1):
     if c.get("dnd"):
         return
     hp, maxhp = c["hp"], c["max_hp"]
     c["dnd"] = make_sheet(c)
-    if not preserve_hp:
-        c["max_hp"] = c["dnd"]["hit_die"] + modifier(c["dnd"]["abilities"]["con"])
-        c["hp"] = c["max_hp"]
-    else:
+    if preserve_hp:
         c["hp"], c["max_hp"] = hp, maxhp
-    refresh(c)
+        refresh(c)
+    else:
+        _starting_stats(c, starting_level)
 
 
 def actors(room):
@@ -2784,7 +2803,7 @@ def _execute(room, command):
         )
     elif op == "roll_abilities":
         s = c["dnd"]
-        if active(room) or s["configured"] or s["level"] != 1 or s["xp"] > 0:
+        if active(room) or s["configured"] or not _at_starting_level(room, s):
             raise ValueError("当前不能重新生成初始属性")
         values = [rules.roll("4d6kh3")["total"] for _ in range(6)]
         s["rolled_scores"] = values
@@ -2793,7 +2812,7 @@ def _execute(room, command):
     elif op == "configure":
         if active(room):
             raise ValueError("战斗中不能重建角色卡")
-        if c["dnd"]["level"] != 1 or c["dnd"]["xp"] > 0:
+        if not _at_starting_level(room, c["dnd"]):
             raise ValueError("已经获得经验的角色不能重新创建")
         if c["dnd"]["configured"]:
             raise ValueError("角色已完成创建，属性变更需主持者升级/奖励裁定")
@@ -2848,12 +2867,10 @@ def _execute(room, command):
                 identifier for identifier in room.get("character_creation_ids", [])
                 if identifier != c["id"]
             ]
-        c["max_hp"] = sheet["hit_die"] + modifier(sheet["abilities"]["con"])
-        c["hp"] = c["max_hp"]
-        refresh(c)
+        _starting_stats(c, room.get("starting_level", 1))
         r = {"character": c["id"]}
         text = (
-            f"{c['name']} 已保存基础角色卡，请完成一级规则选择 · {c['role']}"
+            f"{c['name']} 已保存基础角色卡，请完成起始等级的规则选择 · {c['role']}"
             if sheet.get("creation_training")
             else f"{c['name']} 完成2024角色创建 · {c['role']}"
         )

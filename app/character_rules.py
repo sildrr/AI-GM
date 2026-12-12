@@ -156,15 +156,16 @@ def finish_creation(room, character):
 
     sheet = character["dnd"]
     if dnd.active(room) or not sheet.get("creation_training"):
-        raise ValueError("没有待确认的一级角色创建")
+        raise ValueError("没有待确认的角色创建")
     if requirements(character):
-        raise ValueError("请先完成一级职业、法术与背景选择")
+        raise ValueError("请先完成起始等级的职业、法术与背景选择")
     sheet.pop("creation_training")
+    character["hp"] = character["max_hp"]
     room["character_creation_ids"] = [
         identifier for identifier in room.get("character_creation_ids", [])
         if identifier != character["id"]
     ]
-    emit(room, "system", f"{character['name']} 已确认一级角色卡。", character_id=character["id"])
+    emit(room, "system", f"{character['name']} 已确认 {sheet['level']} 级角色卡。", character_id=character["id"])
     return dict(confirmed=True)
 
 
@@ -357,9 +358,9 @@ def validate(c):
         raise ValueError("详细规则开关无效")
     if "creation_training" in s and (
         s["creation_training"] is not True or not s.get("configured")
-        or not s.get("detailed_rules") or s["level"] != 1
+        or not s.get("detailed_rules") or s["xp"] != cat.XP[s["level"] - 1]
     ):
-        raise ValueError("一级角色创建状态无效")
+        raise ValueError("起始角色创建状态无效")
     if "rule_review" in s and (
         not isinstance(s["rule_review"], str) or not 1 <= len(s["rule_review"]) <= 100
     ):

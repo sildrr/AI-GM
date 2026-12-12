@@ -31,6 +31,20 @@ def collection(slug):
     return next((item for item in collections() if item["id"] == slug), None)
 
 
+# Opening levels, not the full progression range. Source: each adventure's
+# introduction, or the first scenario for anthologies.
+START_LEVELS = {
+    "wolves-of-welton": [2, 3],
+    "wild-sheep-chase": [4, 5],
+    "curse-of-strahd": [1, 3],  # Appendix B: Death House takes the party from 1 to 3.
+    "death-house": [1],
+    "frozen-sick": [1],
+    "ghosts-of-saltmarsh": [1],
+    "lost-mine-of-phandelver": [1],
+    "sunless-citadel": [1],
+}
+
+
 def adventure_matches(item, ruleset):
     return item["kind"] == "adventure" and item.get("ruleset", "dnd2024") == (ruleset or "dnd2024")
 

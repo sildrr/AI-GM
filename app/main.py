@@ -66,6 +66,7 @@ class RoomInput(Input):
     ruleset: Literal["dnd2024", "coc7", "freeform"] = "dnd2024"
     coc_example: bool = False
     prepare_party: bool = False
+    starting_level: int | None = Field(default=None, strict=True, ge=1, le=20)
     adventure_id: str | None = Field(default=None, max_length=100)
     name: str = Field(min_length=1, max_length=100)
     premise: str = Field(
@@ -470,7 +471,12 @@ def create_app(data_dir=None, battle_lab=None):
             )
             room["battle_lab"] = True
         room["ruleset"] = data.ruleset
-        if data.prepare_party and data.ruleset == dnd.RULESET:
+        if data.starting_level is not None and (lab or data.ruleset != dnd.RULESET):
+            raise HTTPException(400, "仅 D&D 主战役支持设置起始等级")
+        if data.ruleset == dnd.RULESET and not lab:
+            recommended = knowledge.START_LEVELS.get(data.adventure_id, [1])
+            room["starting_level"] = data.starting_level or recommended[0]
+        if data.ruleset == dnd.RULESET and (data.prepare_party or room.get("starting_level", 1) > 1):
             room["party_setup"] = True
             room["party_confirmed"] = False
         if adventure:
@@ -478,7 +484,7 @@ def create_app(data_dir=None, battle_lab=None):
         if data.ruleset == dnd.RULESET:
             room["rules_version"] = "5.2.1"
             for c in room["characters"]:
-                dnd.initialize(c)
+                dnd.initialize(c, starting_level=room.get("starting_level", 1))
         elif data.ruleset == coc7.RULESET:
             room["rules_version"] = "7"
             room["coc_example"] = data.coc_example
@@ -491,7 +497,7 @@ def create_app(data_dir=None, battle_lab=None):
             "system",
             (
                 "战役已建立。请先完成角色创建并确认队伍，再生成开场。"
-                if data.prepare_party and data.ruleset == dnd.RULESET
+                if room.get("party_setup")
                 else "战役已建立。点击「生成开场」让 DM 开场，或先在设置中选择真实模型。"
             ),
         )
@@ -837,7 +843,7 @@ def create_app(data_dir=None, battle_lab=None):
             if performer:
                 c["companion_id"] = performer
             if room.get("ruleset") == dnd.RULESET:
-                dnd.initialize(c)
+                dnd.initialize(c, starting_level=room.get("starting_level", 1))
                 room.setdefault("character_creation_ids", []).append(c["id"])
             elif room.get("ruleset") == coc7.RULESET:
                 coc7.initialize(c)

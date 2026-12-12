@@ -12,13 +12,15 @@ const names: Record<string, string> = {
   "frozen-sick": "冰封之疾",
 };
 
-export function AdventureSelect({ value, onChange, disabled = false, ruleset = "dnd2024" }: {
+export function AdventureSelect({ value, onChange, disabled = false, ruleset = "dnd2024", startingLevel, onLevelChange }: {
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
   ruleset?: string;
+  startingLevel?: number;
+  onLevelChange?: (level?: number) => void;
 }) {
-  const [items, setItems] = useState<{ id: string; title: string }[]>([]);
+  const [items, setItems] = useState<{ id: string; title: string; starting_levels?: number[] }[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   useEffect(() => {
@@ -36,15 +38,29 @@ export function AdventureSelect({ value, onChange, disabled = false, ruleset = "
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [ruleset]);
+  const levels = items.find(item => item.id === value)?.starting_levels ?? [];
   return <>
     <label>
       冒险模组
-      <select value={value} onChange={(event) => onChange(event.target.value)} disabled={disabled || loading || !!error}>
+      <select value={value} onChange={(event) => { onLevelChange?.(undefined); onChange(event.target.value); }} disabled={disabled || loading || !!error}>
         <option value="">自定义冒险</option>
         {value && !items.some((item) => item.id === value) && <option value={value}>{names[value] || value}</option>}
         {items.map((item) => <option key={item.id} value={item.id}>{names[item.id] || item.title}</option>)}
       </select>
     </label>
+    {onLevelChange && ruleset === "dnd2024" && <>
+      <label>
+        队伍起始等级
+        <select value={startingLevel ?? levels[0] ?? 1} disabled={disabled}
+          onChange={event => onLevelChange(Number(event.target.value))}>
+          {Array.from({ length: 20 }, (_, i) => i + 1).map(level =>
+            <option key={level} value={level}>{level} 级{levels.includes(level) ? " · 模组推荐" : ""}</option>)}
+        </select>
+      </label>
+      <Hint>{value === "curse-of-strahd" ? "从死亡之屋开始选 1 级，跳过序章可选 3 级。"
+        : levels.length ? `模组推荐 ${levels.join("–")} 级开局。` : ""}
+        真人和 AI 队友按同一等级建卡，起始经验取该等级最低值。</Hint>
+    </>}
     {loading && <Hint>正在加载本地模组…</Hint>}
     {error && <Hint tone="warn">{error}</Hint>}
     {value && <Hint>{ruleset === "coc7" ? "KP 会按场景查询所选英文模组。需要真实模型并开启工具调用。" : "DM 将参考所选模组主持。需要真实模型并开启工具调用；角色使用 2024 规则，模组保留原版内容。"}</Hint>}

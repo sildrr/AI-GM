@@ -2474,6 +2474,7 @@ function NewRoom({
   const [example, setExample] = useState(ruleset === "coc7");
   const [name, setName] = useState(ruleset === "coc7" ? "钟楼底下的回声" : ruleset === "freeform" ? "" : "渡鸦旅店的来信"),
     [adventure, setAdventure] = useState(""),
+    [startingLevel, setStartingLevel] = useState<number>(),
     [adventurePremise, setAdventurePremise] = useState(""),
     [premise, setPremise] = useState(
       ruleset === "dnd2024" ? "雨夜，你们在渡鸦旅店收到一封没有署名的委托信。北边废弃的灯塔昨夜再次亮起，守灯人却早已失踪。" : "",
@@ -2513,6 +2514,7 @@ function NewRoom({
           character_name: hero,
           persona,
           adventure_id: adventure || null,
+          starting_level: ruleset === "dnd2024" ? startingLevel : undefined,
           prepare_party: true,
         });
       await onCreated(r);
@@ -2552,7 +2554,7 @@ function NewRoom({
         )}
         {!importFile && (
           <>
-            {ruleset !== "freeform" && <AdventureSelect value={adventure} ruleset={ruleset} onChange={id => {
+            {ruleset !== "freeform" && <AdventureSelect value={adventure} ruleset={ruleset} startingLevel={startingLevel} onLevelChange={setStartingLevel} onChange={id => {
               setAdventure(id);
               if (id && ruleset === "coc7") { setExample(false); if (name === "钟楼底下的回声") setName(""); }
             }} disabled={busy} />}
@@ -2746,7 +2748,7 @@ function CharacterForm({
   onError: (s: string) => void;
 }) {
   const [name, setName] = useState(""),
-    [role, setRole] = useState("冒险者 · Lv.1"),
+    [role, setRole] = useState("冒险者"),
     [persona, setPersona] = useState(""),
     [companion, setCompanion] = useState(profiles.find(p => p.companion_id)?.companion_id ?? ""),
     [profile, setProfile] = useState(

@@ -97,6 +97,10 @@ def restore_bundle(bundle, name, member, profile):
         if room.get("ruleset") == dnd.RULESET:
             fresh["ruleset"] = dnd.RULESET
             fresh["rules_version"] = "5.2.1"
+            level = room.get("starting_level", 1)
+            if type(level) is not int or not 1 <= level <= 20:
+                raise ValueError("战役起始等级无效")
+            fresh["starting_level"] = level
             story_memory.restore(fresh, room.get("story_memory", {}))
             if focus := room.get("story_focus"):
                 if not isinstance(focus, dict) or focus.get("round") != fresh["round"]:
@@ -129,6 +133,8 @@ def restore_bundle(bundle, name, member, profile):
                     sheet.pop("rest_preparation_confirmed", None)
             for c in fresh["characters"]:
                 dnd.validate_sheet(c)
+                if c["dnd"].get("creation_training") and c["dnd"]["level"] != level:
+                    raise ValueError("建卡等级与战役起始等级不一致")
             creation_ids = room.get("character_creation_ids", [])
             assert isinstance(creation_ids, list) and len(creation_ids) <= 8
             assert all(
