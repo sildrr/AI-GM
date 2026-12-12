@@ -74,3 +74,106 @@ def test_story_focus_and_coc_conflict_select_the_required_participants():
         actor["coc"]={"dead":False}
     room.update(ruleset="coc7",coc_conflict={"order":["second","first"],"index":0})
     assert story_focus.response_state(room) == (["second"],["second"])
+
+
+def focused_scene(tmp_path, indexes):
+    from app.playtest_scenarios import build_items_playtest
+
+    app = create_app(data_dir=tmp_path, battle_lab=False)
+    room = build_items_playtest("host", "demo")
+    room.update(busy=True, run_id="scene")
+    ids = [room["characters"][i]["id"] for i in indexes]
+    emit(room, "scene_settlement", "本幕状态已结算。", audience="gm",
+         round=room["round"], receipt={"focus_actor_ids": ids})
+    app.state.store.put("rooms", room)
+    return app.state.engine, room, ids
+
+
+def test_ai_only_focus_runs_both_companions_once_then_waits_for_player(tmp_path):
+    import asyncio
+
+    engine, room, ids = focused_scene(tmp_path, [1, 2])
+    rid = room["id"]
+
+    async def play():
+        await engine.commit_dm(rid, "scene", "两位队友如何回应？")
+        engine.advance_story_if_ready(rid)  # a second notification cannot reserve again
+        assert len(engine.tasks) == 1
+        await asyncio.gather(*engine.tasks)
+
+    asyncio.run(play())
+    live = engine.store.get("rooms", rid)
+    assert not live["error"] and not live["busy"]
+    assert live["round"] == room["round"] + 2
+    assert [e["character_id"] for e in live["events"]
+            if e["kind"] == "action" and e.get("round") == room["round"] + 1] == ids
+    assert not story_focus.current(live)
+
+
+def test_ai_focus_guards_and_mixed_party(tmp_path, monkeypatch):
+    import asyncio
+
+    engine, room, ids = focused_scene(tmp_path, [0, 1])
+    rid = room["id"]
+    launches = []
+    monkeypatch.setattr(engine, "launch", lambda rid, run: launches.append(run))
+    asyncio.run(engine.commit_dm(rid, "scene", "两人如何回应？"))
+    assert not launches
+    live = engine.store.get("rooms", rid)
+    story_focus.set_current(live, ids[1:])
+    for blocker in [dict(paused=True), dict(error="等待重试"), dict(pending_checks=[{}]),
+                    dict(rest_vote={"pending": True}), dict(pending_trade={"status": "open"})]:
+        engine.store.put("rooms", live | blocker)
+        engine.advance_story_if_ready(rid)
+        assert not launches
+    engine.store.put("rooms", live)
+    engine.advance_story_if_ready(rid)
+    assert len(launches) == 1
+    live.pop("story_focus")
+    live["characters"][0]["mode"] = "ai"
+    engine.store.put("rooms", live)
+    engine.advance_story_if_ready(rid)
+    assert len(launches) == 1
+
+
+def test_ai_focus_after_battle(tmp_path, monkeypatch):
+    import asyncio
+
+    engine, room, ids = focused_scene(tmp_path, [1])
+    rid = room["id"]
+    with engine.store.edit(rid) as live:
+        live["combat"] = dict(encounter_id="battle", map={"width": 5}, active=False, outcome="victory",
+                              round=2, enemies=[], story_status="pending")
+    launches = []
+    monkeypatch.setattr(engine, "launch", lambda rid, run: launches.append(run))
+    asyncio.run(engine.aftermath(rid, "scene"))
+    live = engine.store.get("rooms", rid)
+    assert not live["error"] and story_focus.current(live) == ids
+    assert launches == [live["run_id"]]
+
+
+def test_ai_focus_waits_for_check_review(tmp_path, monkeypatch):
+    import asyncio
+
+    engine, room, ids = focused_scene(tmp_path, [1])
+    rid = room["id"]
+    engine.store.put("profiles", dict(id="test", tools=False))
+    with engine.store.edit(rid) as live:
+        live["dm_profile"] = "test"
+    launches = []
+    monkeypatch.setattr(engine, "launch", lambda rid, run: launches.append(run))
+
+    async def no_check(*args, **kwargs):
+        assert not launches
+        return {"content": '{"checks":[]}'}
+
+    async def play():
+        monkeypatch.setattr(engine, "complete", no_check)
+        await engine.commit_dm(rid, "scene", "如果继续调查，需要一次检定。你准备怎么做？")
+        assert not launches
+        await asyncio.gather(*engine.tasks)
+
+    asyncio.run(play())
+    live = engine.store.get("rooms", rid)
+    assert live["events"][-1]["kind"] == "check_review"
+    assert launches == [live["run_id"]]

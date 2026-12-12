@@ -90,6 +90,8 @@ async def recover(engine, rid, run, event):
             if not checks:
                 emit(live, "check_review", "DM 确认当前无需额外检定。", "DM")
         engine.battles.kick(rid)
+        if not checks:
+            engine.continue_ai_focus(live)
     except (models.ModelError, ValueError, TypeError, KeyError, RuntimeError):
         with engine.store.edit(rid) as live:
             if engine.valid(live, run):

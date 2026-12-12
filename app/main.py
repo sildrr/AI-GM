@@ -378,7 +378,7 @@ def create_app(data_dir=None, battle_lab=None):
         ):
             return False
         expected, waiting = story_focus.response_state(room)
-        return bool(expected) and not waiting
+        return not waiting and (bool(expected) or story_focus.ai_only_focus(room))
 
     def reserve_auto_turn(room):
         if ready_for_auto_turn(room):

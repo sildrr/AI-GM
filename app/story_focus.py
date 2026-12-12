@@ -47,6 +47,14 @@ def pending_humans(room):
             if c["id"] in focused - submitted and c["mode"] == "human"]
 
 
+def ai_only_focus(room):
+    """An empty human roster alone must never start an unattended campaign."""
+    focused = set(current(room))
+    return bool(focused) and focused <= {
+        c["id"] for c in room["characters"] if c["mode"] == "ai"
+    }
+
+
 def response_state(room):
     """Return the human participants and their outstanding responses this exchange."""
     if room.get("ruleset") == "coc7":

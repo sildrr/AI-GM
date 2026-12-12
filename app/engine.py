@@ -593,6 +593,12 @@ class Engine:
             raise models.ModelError("本幕状态已结算，DM仍返回了工具调用。可重试叙述。")
         return final.get("content") or ""
 
+    def continue_ai_focus(self, room):
+        # Reserve only after the completed scene and its checkpoint have committed.
+        advance = getattr(self, "advance_story_if_ready", None)
+        if advance and story_focus.ai_only_focus(room):
+            advance(room["id"])
+
     def launch(self, room_id, run_id):
         room = self.store.get("rooms", room_id)
         followup = self.needs_aftermath(room)
@@ -757,6 +763,7 @@ class Engine:
                 story_focus.set_current(live, settled["receipt"].get("focus_actor_ids", []) if settled else [])
                 live.pop("dm_checkpoint", None)
                 live.pop("tool_results", None)
+            self.continue_ai_focus(live)
         except asyncio.CancelledError:
             raise
         except Exception as exc:
@@ -1386,6 +1393,8 @@ class Engine:
                     self.launch_check_review(room_id, review_run, review)
         self.battles.kick(room_id)
         companion_chat.launch(self, room_id, chat_job)
+        if not review:
+            self.continue_ai_focus(room)
 
     def checkpoint(self, room_id, run, messages, *, wait_for_checks=False):
         with self.store.edit(room_id) as room:
