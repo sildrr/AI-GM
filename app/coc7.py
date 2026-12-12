@@ -195,6 +195,12 @@ def build(c, data):
                                                     else 9 if min(a["dex"], a["str"]) > a["siz"] else 8))
 
 
+def performer(character):
+    if character["mode"] == "ai" and character.get("companion_id"):
+        return {"companion_id": character["companion_id"]}
+    return {}
+
+
 def current(room):
     state = room.get("coc_conflict")
     return state["order"][state["index"]] if state else None
@@ -461,7 +467,7 @@ def resolve_pending(room, pending, choice, approach, *, approved=False):
             return None
         emit(room, "action", approach.strip(), c["name"], character_id=c["id"],
              audience=f"character:{c['id']}" if cmd.get("private") else "public", round=room["round"],
-             controller=c["mode"])
+             controller=c["mode"], **performer(c))
         result = outcome(room, c, cmd, pushed=True)
     elif pending["stage"] == "push" and choice == "accept":
         result = pending["result"]
@@ -586,7 +592,8 @@ async def run(engine, rid, job):
                     return
                 target = actor(live, c["id"])
                 if target["mode"] == "ai" and target["control_version"] == c["control_version"]:
-                    emit(live, "action", text[:6000], c["name"], character_id=c["id"], controller="ai", round=live["round"])
+                    emit(live, "action", text[:6000], c["name"], character_id=c["id"],
+                         controller="ai", round=live["round"], **performer(target))
             room = engine.store.get("rooms", rid)
 
     checkpoint = room.get("coc_checkpoint")

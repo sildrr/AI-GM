@@ -1,4 +1,4 @@
-import {investigatorImage} from "./coc-portraits";
+import {companionImage, investigatorImage} from "./coc-portraits";
 import {useState, type FormEvent} from "react";
 import {requestId} from "./request-id";
 
@@ -18,7 +18,7 @@ export type Investigator = {
   major_wound?: boolean; dying?: boolean; dead?: boolean;
   madness?: { status: string; kind: string; text: string; hours?: number };
 };
-type InvestigatorRow = {id: string; name: string; coc?: Investigator; hp: number; max_hp: number; can_control: boolean; can_manage_ai?: boolean; persona?: string};
+type InvestigatorRow = {companion_id?: string; id: string; name: string; coc?: Investigator; hp: number; max_hp: number; can_control: boolean; can_manage_ai?: boolean; persona?: string};
 export type CocPending = {can_answer: false} | {
   can_answer: true; id: string; actor_id: string; control_version: number;
   stage: "roll" | "push" | "review"; reason: string; push_consequence: string;
@@ -51,6 +51,7 @@ export function CocInvestigator({actor, catalog = EMPTY_CATALOG, disabled, send}
   </section>;
 
   const preset = catalog.occupations.find(row => row.id === presetId);
+  const aiPortrait = preset && actor.can_manage_ai && actor.companion_id && companionImage(actor.companion_id, preset.id);
   const base = (key: string, stats = attributes) => key === "dodge" ? Math.floor(stats.dex / 2)
     : key === "own-language" ? stats.edu : catalog.skills[key][1];
   const skillRows = Object.entries(catalog.skills).filter(([key]) => key !== "mythos");
@@ -78,6 +79,7 @@ export function CocInvestigator({actor, catalog = EMPTY_CATALOG, disabled, send}
       <option value="">自定义</option>
       {catalog.occupations.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
     </select></label>
+    {aiPortrait && <img className="coc-companion-preview" src={aiPortrait} alt={actor.name + " · " + preset?.name} />}
     {preset && actor.can_control && <div className="coc-portraits" role="group" aria-label="调查员立绘">
       {(["male", "female"] as const).map(style => <button key={style} type="button"
         aria-pressed={portraitStyle === style} onClick={() => setPortraitStyle(style)}>

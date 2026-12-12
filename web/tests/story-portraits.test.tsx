@@ -1,3 +1,4 @@
+import {CocInvestigator} from "../src/coc";
 import React,{act} from "react";
 import {createRoot} from "react-dom/client";
 import {expect,test} from "vitest";
@@ -121,6 +122,58 @@ test("CoC matches old and renamed investigators and only shows NPCs on public na
     await render("coc_clue");
     expect(portrait()).toBeUndefined();
     expect(area.textContent).toContain("KP 私有线索");
+  } finally {
+    await act(async()=>root.unmount());
+  }
+});
+
+test("CoC companion portraits follow the recorded AI, with legacy, handoff and custom fallbacks",async()=>{
+  (globalThis as typeof globalThis & {IS_REACT_ACT_ENVIRONMENT:boolean}).IS_REACT_ACT_ENVIRONMENT=true;
+  const area=document.createElement("div");
+  const root=createRoot(area);
+  const hero={id:"pc",name:"林",role:"地方医生",portrait_occupation:"doctor",companion_id:"deepseek"};
+  const room={id:"c",name:"钟楼",round:1,premise:"",is_host:true,dm_profile:"demo",ruleset:"coc7",
+    coc_catalog:{occupations:[{id:"doctor",name:"医生"}]},characters:[hero]};
+  const render=(companion_id?:string,controller="ai")=>act(async()=>root.render(<StoryStage room={room}
+    events={[{seq:1,kind:"action",text:"检查伤处。",actor:"林",character_id:"pc",controller,companion_id}]}
+    onHistory={()=>{}} renderText={text=>text}/>));
+  const portrait=()=>area.querySelector(".narrative-figure img")?.getAttribute("src");
+  try {
+    await render();
+    expect(portrait()).toContain("coc/companions/deepseek-doctor.webp");
+    for(const family of ["claude","deepseek","gemini","gpt"]) {
+      await render(family);
+      expect(portrait()).toContain("coc/companions/"+family+"-doctor.webp");
+    }
+    await render("claude","human");
+    expect(portrait()).toContain("coc/players/doctor-male.webp");
+    hero.portrait_occupation="";
+    await render("claude");
+    expect(portrait()).toBe("/story-portraits/claude.webp");
+  } finally {
+    await act(async()=>root.unmount());
+  }
+});
+
+test("CoC AI creation previews the selected occupation", async()=>{
+  (globalThis as typeof globalThis & {IS_REACT_ACT_ENVIRONMENT:boolean}).IS_REACT_ACT_ENVIRONMENT=true;
+  const area=document.createElement("div");
+  const root=createRoot(area);
+  const actor={id:"pc",name:"林",can_control:false,can_manage_ai:true,hp:10,max_hp:10,
+    companion_id:"gemini",coc:{configured:false}};
+  const occupations=["journalist","author"].map(id=>({id,name:id,attributes:{},skills:{},luck:50,persona:""}));
+  try {
+    await act(async()=>root.render(<CocInvestigator actor={actor} disabled={false} send={async()=>true}
+      catalog={{occupations,skills:{},attributes:{}}}/>));
+    const preview=()=>area.querySelector<HTMLImageElement>(".coc-companion-preview")?.src;
+    expect(preview()).toContain("gemini-journalist.webp");
+    const select=area.querySelector("select")!;
+    await act(async()=>{
+      select.value="author";
+      select.dispatchEvent(new Event("change",{bubbles:true}));
+    });
+    expect(preview()).toContain("gemini-author.webp");
+    expect(area.querySelector(".coc-portraits")).toBeNull();
   } finally {
     await act(async()=>root.unmount());
   }

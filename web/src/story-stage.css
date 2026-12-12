@@ -105,3 +105,4 @@
 }
 .coc-portraits button[aria-pressed="true"] { border-color:#96e3c2; box-shadow:inset 0 0 0 1px #96e3c2; color:#acf3d4; }
 .coc-portraits img { height:clamp(86px,15vh,144px); max-width:100%; object-fit:contain; }
+.coc-companion-preview { display:block; margin:auto; height:clamp(100px,18vh,180px); max-width:100%; object-fit:contain; }

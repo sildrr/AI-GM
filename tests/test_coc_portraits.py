@@ -32,3 +32,23 @@ def test_keeper_public_dialogue_only_accepts_coc_portraits():
     event, = room["events"]
     assert event["text"] == "钟声响起。\n“闭馆了。”\n“等等！”"
     assert event["npc_lines"] == [dict(line=1, portrait="librarian", name="管理员")]
+
+
+def test_coc_companion_occupation_coverage():
+    art = Path(__file__).parents[1] / "web/src/assets/story/coc/companions"
+    assert {p.stem for p in art.glob("*.webp")} == {
+        f"{family}-{row['id']}" for row in occupation_presets()
+        for family in ("claude", "deepseek", "gemini", "gpt")
+    }
+
+
+@pytest.mark.parametrize("mode", ["ai", "human"])
+def test_coc_companion_push_identity_and_privacy(monkeypatch, mode):
+    c = dict(id="pc", name="林", mode=mode, companion_id="gemini", coc={})
+    pending = dict(actor_id="pc", stage="push", command={"private": True})
+    room = dict(events=[], characters=[c], round=2, coc_pending=pending)
+    monkeypatch.setattr(coc7, "outcome", lambda *args, **kwargs: {})
+    coc7.resolve_pending(room, pending, "push", "查找旧档案", approved=True)
+    event, = room["events"]
+    assert event["audience"] == "character:pc"
+    assert event.get("companion_id") == ("gemini" if mode == "ai" else None)

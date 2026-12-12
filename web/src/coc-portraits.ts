@@ -15,3 +15,7 @@ export function investigatorImage(id:string, style:"male"|"female") {
 export function keeperImage(id:string) {
   return cocPortraits[`./assets/story/coc/npcs/${id}.webp`];
 }
+
+export function companionImage(companion:string, occupation:string) {
+  return cocPortraits[`./assets/story/coc/companions/${companion}-${occupation}.webp`];
+}

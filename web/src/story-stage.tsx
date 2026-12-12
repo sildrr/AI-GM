@@ -1,4 +1,4 @@
-import { investigatorPortrait, investigatorImage, keeperImage, type OccupationCatalog } from "./coc-portraits";
+import { companionImage, investigatorPortrait, investigatorImage, keeperImage, type OccupationCatalog } from "./coc-portraits";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BookOpen, ChevronLeft, ChevronRight, Feather } from "lucide-react";
 import { companionName, Portrait } from "./ui";
@@ -17,7 +17,7 @@ type StoryRoom = {
   id:string; name:string; round:number; premise:string; is_host:boolean; dm_profile:string;
   scene_art_key?:string; story_location?:Location; story_preview?:boolean; ruleset?:string;
   coc_catalog?:OccupationCatalog;
-  characters:{id:string; name:string; role?:string; portrait_occupation?:string; portrait_style?:"male"|"female"; dnd?:{class_id?:string}}[];
+  characters:{id:string; name:string; companion_id?:string; role?:string; portrait_occupation?:string; portrait_style?:"male"|"female"; dnd?:{class_id?:string}}[];
 };
 type ImageStatus = {key?:string;status:"missing"|"generating"|"ready"|"failed"|"fallback"; url?:string};
 
@@ -123,10 +123,11 @@ export function StoryStage({room,events,onHistory,renderText}:{
   }
   const actor=event?.kind==="action" ? event : undefined;
   const character=actor && room.characters.find(row=>row.id===actor.character_id);
-  const companionId=actor?.controller==="ai" && companionName(actor.companion_id) ? actor.companion_id : undefined;
+  const isCoc=room.ruleset==="coc7";
+  const performer=actor?.companion_id ?? (isCoc ? character?.companion_id : undefined);
+  const companionId=actor?.controller==="ai" && companionName(performer) ? performer : undefined;
   const classId=character?.dnd?.class_id;
   const playerStyle=character?.portrait_style ?? (room.story_preview ? "female" : "male");
-  const isCoc=room.ruleset==="coc7";
   const occupation=isCoc && character && investigatorPortrait(character,room.coc_catalog);
   const playerPortrait=actor?.controller==="human" && occupation
     ? investigatorImage(occupation,playerStyle)
@@ -135,7 +136,8 @@ export function StoryStage({room,events,onHistory,renderText}:{
   const npc=event?.npc;
   const choices=npc ? [isCoc ? keeperImage(npc.portrait)
     : npcPortraits[`./assets/story/npcs/${npc.portrait}.webp`]] : companionId ? [
-    classPortraits[`./assets/story/companions/${companionId}-${classId}.webp`],
+    isCoc ? (occupation ? companionImage(companionId,occupation) : undefined)
+      : classPortraits[`./assets/story/companions/${companionId}-${classId}.webp`],
     `/story-portraits/${encodeURIComponent(companionId)}.webp`,
   ] : [playerPortrait];
   const portrait=choices.find(url=>url && !brokenPortraits.has(url));
