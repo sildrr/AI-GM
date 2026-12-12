@@ -728,6 +728,34 @@ def lighting_rows(state):
     return [levels[start : start + width] for start in range(0, len(levels), width)]
 
 
+def miniature_form(unit):
+    """Project active creature forms for the board without changing the combatant."""
+    if unit.beast_form:
+        return unit.beast_form.name
+    if unit.form:
+        return "wolf"
+    if unit.ranger_beast:
+        return {"land": "wolf", "sea": "shark", "sky": "giant-eagle"}[unit.ranger_beast]
+    if unit.familiar:
+        return "owl"
+    spell, option = unit.summon_spell, unit.summon_option
+    if spell == "spell.summon-beast":
+        return {"land": "wolf", "water": "shark", "air": "giant-eagle"}.get(option)
+    if spell == "spell.summon-undead":
+        return {"ghostly": "ghost", "skeletal": "skeleton", "putrid": "zombie"}.get(option)
+    if spell == "spell.summon-elemental":
+        return option if option in ("air", "water", "fire", "earth") else None
+    if spell == "spell.giant-insect":
+        return option if option in ("spider", "wasp", "centipede") else "insect"
+    if spell == "spell.summon-aberration":
+        return option if option in ("beholderkin", "slaad", "mind-flayer") else "aberration"
+    return {
+        "spell.summon-dragon": "dragon", "spell.summon-fey": "fey",
+        "spell.summon-fiend": "fiend", "spell.summon-celestial": "celestial",
+        "spell.summon-construct": "construct",
+    }.get(spell)
+
+
 def view(room, state, token=None, *, for_model=False):
     battle = room["combat"]
     actor = session.focus(state)
@@ -830,6 +858,8 @@ def view(room, state, token=None, *, for_model=False):
                 name=u.name,
                 **({"companion_id": companion_ids[u.id]} if u.id in companion_ids else {}),
                 **({"human": True} if u.id in human_ids else {}),
+                **({"miniature_form": form} if not for_model and u.id in visible_ids
+                   and (form := miniature_form(u)) else {}),
                 hp=u.hp,
                 max_hp=u.max_hp,
                 temp_hp=u.temp_hp,

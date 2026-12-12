@@ -352,7 +352,7 @@ test("ordinary campaigns use room characters and actual terrain without preview 
   expect(container.querySelector(".cave-rim")).toBeTruthy();
   expect(container.querySelector(".raised-light image")).toBeTruthy();
   const sprites=[...container.querySelectorAll(".miniature image")].map(img=>img.getAttribute("href"));
-  expect(sprites.some(src=>src?.includes("mini-archer"))).toBe(true);
+  expect(sprites.some(src=>src?.includes("male-ranger"))).toBe(true);
   expect(sprites.some(src=>src?.includes("mini-guard"))).toBe(true);
 });
 

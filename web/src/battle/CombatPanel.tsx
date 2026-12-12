@@ -23,7 +23,7 @@ type Unit = {
   id:string; name:string; hp:number; max_hp:number; temp_hp:number; side:string;
   position:Point; altitude:number; visible:boolean; allied:boolean; controlled:boolean;
   initiative:number; stable:boolean; dead:boolean; banished:boolean; prone:boolean; distance:number;
-  companion_id?:string;
+  miniature_form?:string; companion_id?:string;
   human?:boolean;
 };
 type ObjectView = {id:string; name:string; position:Point; cells:Point[]; condition:string; carried_by?:string; map_obstacle:boolean; display_kind?:string; interactions:string[];interaction_labels?:Record<string,string>};
