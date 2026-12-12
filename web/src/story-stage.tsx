@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BookOpen, ChevronLeft, ChevronRight, Feather } from "lucide-react";
 import { companionName, Portrait } from "./ui";
 import inn from "./assets/story/raven-inn.webp";
@@ -67,8 +67,9 @@ export function StoryStage({room,events,onHistory,renderText}:{
   }
   const lines = (boundary>=0 ? entries.slice(boundary+1) : entries).flatMap(dialoguePages);
   const [reading,setReading] = useState<{scene:string;key:string;follow?:number}>();
-  const [art,setArt] = useState<{scene:string;key:string;data:ImageStatus}>();
-  const [brokenBackground,setBrokenBackground] = useState("");
+  const [art,setArt] = useState<{key:string;data:ImageStatus}>();
+  const [displayed,setDisplayed] = useState<{room:string;url:string}>();
+  const pendingImage = useRef<HTMLImageElement>(null);
   const [brokenPortraits,setBrokenPortraits] = useState<ReadonlySet<string>>(()=>new Set());
   const shown = reading?.scene===sceneKey && (!reading.follow || reading.follow===lines.at(-1)?.seq) ? lines.findIndex(line=>line.key===reading.key) : -1;
   const index = shown>=0 ? shown : lines.length-(lines.at(-1)?.count ?? 1);
@@ -82,20 +83,17 @@ export function StoryStage({room,events,onHistory,renderText}:{
     const endpoint = `/api/rooms/${room.id}/scene-art`;
     let timer:ReturnType<typeof setTimeout>;
     function update(data:ImageStatus) {
-      setArt(previous=>({
-        scene:sceneKey,key:artKey,
-        data:{...data,url:data.url ?? (previous?.scene===sceneKey ? previous.data.url : undefined)},
-      }));
+      setArt({key:artKey,data});
     }
     async function poll() {
       try {
         const status = await fetch(endpoint,{signal:controller.signal});
-        if (!status.ok) return;
+        if (!status.ok) return update({status:"failed"});
         let data:ImageStatus=await status.json();
         if(controller.signal.aborted || (room.scene_art_key && data.key && data.key!==room.scene_art_key)) return;
         if(data.status==="missing" && room.is_host) {
           const response=await fetch(data.key ? endpoint+"?expected_key="+encodeURIComponent(data.key) : endpoint,{method:"POST",signal:controller.signal});
-          if (!response.ok) return;
+          if (!response.ok) return update({status:"failed"});
           data=await response.json();
         }
         if(controller.signal.aborted) return;
@@ -110,7 +108,17 @@ export function StoryStage({room,events,onHistory,renderText}:{
   },[room.id,room.dm_profile,room.story_preview,room.is_host,initialized,sceneKey,artKey,room.scene_art_key]);
 
   const artState=art?.key===artKey ? art.data : undefined;
-  const image=room.story_preview ? inn : art?.scene===sceneKey ? art.data.url : undefined;
+  const image=room.story_preview ? inn : displayed?.room===room.id ? displayed.url : undefined;
+  const pending=artState?.status==="ready" && artState.url!==image ? artState.url : undefined;
+  async function reveal(element:HTMLImageElement,url:string) {
+    try {
+      await element.decode();
+      // A newer scene may have replaced this pending node during decoding.
+      if(pendingImage.current===element) setDisplayed({room:room.id,url});
+    } catch {
+      if(pendingImage.current===element) setArt({key:artKey,data:{status:"failed"}});
+    }
+  }
   const actor=event?.kind==="action" ? event : undefined;
   const character=actor && room.characters.find(row=>row.id===actor.character_id);
   const companionId=actor?.controller==="ai" && companionName(actor.companion_id) ? actor.companion_id : undefined;
@@ -130,11 +138,16 @@ export function StoryStage({room,events,onHistory,renderText}:{
   }
 
   return <section className="narrative-stage" aria-label="叙事场景">
-    {image && brokenBackground!==image && <img className="narrative-background" src={image} alt="" onError={()=>setBrokenBackground(image)}/>}
+    {/* Preserve the decoded DOM node when promoting the new backdrop. */}
+    {[image,pending].map(url=>url && <img key={url} className="narrative-background" src={url} alt=""
+      ref={url===pending ? pendingImage : undefined}
+      style={url===pending ? {visibility:"hidden"} : undefined}
+      onLoad={url===pending ? event=>void reveal(event.currentTarget,url) : undefined}
+      onError={url===pending ? ()=>setArt({key:artKey,data:{status:"failed"}}) : undefined}/>)}
     <div className="narrative-light" aria-hidden="true"/>
     <header className="narrative-stage-heading">
       <span className="narrative-location"><Feather size={15}/>{location}</span>
-      {artState?.status==="generating" && <span className="narrative-art-status" role="status">绘制场景中…</span>}
+      {(artState?.status==="generating" || pending) && <span className="narrative-art-status" role="status">绘制场景中…</span>}
       {artState?.status==="failed" && <span className="narrative-art-status" role="status">背景暂不可用</span>}
     </header>
     {(actor || (npc && portrait)) && <div className="narrative-figure" aria-hidden="true">
