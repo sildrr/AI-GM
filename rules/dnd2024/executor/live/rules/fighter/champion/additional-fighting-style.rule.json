@@ -1,0 +1,65 @@
+{
+  "source_entry": "feature:champion-7-additional-fighting-style",
+  "definition": {
+    "id": "feature.additional_fighting_style",
+    "kind": "feature",
+    "name": "额外战斗风格",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "grant",
+        "event": "passive_sync"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "grant",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "install",
+            "type": "apply_martial_training",
+            "spec_id": "feature.additional_fighting_style.policy"
+          }
+        ],
+        "duration": {
+          "kind": "permanent"
+        },
+        "stacking": {
+          "group": "feature.additional_fighting_style",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.additional_fighting_style.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 7,
+    "subclass_id": "champion"
+  },
+  "mechanics": [
+    {
+      "id": "feature.additional_fighting_style.policy",
+      "kind": "martial_training",
+      "applies_to": [
+        "feature.additional_fighting_style"
+      ],
+      "additional_fighting_styles": 1
+    }
+  ],
+  "binding": {
+    "op": "passive",
+    "key": "additional_fighting_style",
+    "description": "Additional Fighting Style",
+    "source_complete": true
+  }
+}

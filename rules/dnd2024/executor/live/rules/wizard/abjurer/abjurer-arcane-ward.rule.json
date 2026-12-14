@@ -1,0 +1,30 @@
+{
+  "source_entry": "feature:abjurer-3-arcane-ward",
+  "definition": {
+    "id": "feature.abjurer_arcane_ward",
+    "kind": "feature",
+    "name": "奥术守御",
+    "class_id": "wizard",
+    "subclass_id": "abjurer",
+    "minimum_class_level": 3,
+    "parameters": [],
+    "triggers": [{"id": "grant", "event": "passive_sync"}],
+    "programs": [{
+      "id": "record",
+      "trigger": "grant",
+      "target": {"entity": "self"},
+      "costs": [],
+      "duration": {"kind": "permanent"},
+      "stacking": {"group": "feature.passive", "policy": "replace_same_source", "identity": ["definition_id", "target_id"]},
+      "steps": [{"id": "record", "type": "complete", "outcome": "completed"}]
+    }],
+    "mechanic_ids": []
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "passive",
+    "key": "abjurer-3-arcane-ward",
+    "description": "防护师的奥术守御由现有后端在施放防护学派法术时创建或恢复，并接入统一伤害吸收流水线；live 来源模板待迁移为事件规则。",
+    "source_complete": false
+  }
+}

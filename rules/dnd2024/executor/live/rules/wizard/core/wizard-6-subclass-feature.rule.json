@@ -1,0 +1,6 @@
+{
+  "source_entry": "feature:wizard-6-subclass-feature",
+  "definition": {"id": "feature.wizard_6_subclass_feature", "kind": "feature", "name": "子职特性（6级）", "class_id": "wizard", "minimum_class_level": 6, "parameters": [], "triggers": [{"id": "grant", "event": "passive_sync"}], "programs": [{"id": "record", "trigger": "grant", "target": {"entity": "self"}, "costs": [], "duration": {"kind": "permanent"}, "stacking": {"group": "feature.passive", "policy": "replace_same_source", "identity": ["definition_id", "target_id"]}, "steps": [{"id": "complete", "type": "complete", "outcome": "completed"}]}], "mechanic_ids": []},
+  "mechanics": [],
+  "binding": {"op": "passive", "key": "wizard-6-subclass-feature", "description": "6级法师子职特性来源登记；具体子职选择由各子职模板承载。", "source_complete": false}
+}

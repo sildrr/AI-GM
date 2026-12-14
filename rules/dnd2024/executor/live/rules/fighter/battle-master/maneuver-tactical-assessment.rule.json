@@ -1,0 +1,64 @@
+{
+  "source_entry": "feature:wiki-option-tactical-assessment",
+  "definition": {
+    "id": "feature.maneuver_tactical_assessment",
+    "kind": "feature",
+    "name": "战术预估",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "check_declared",
+        "phase": "before"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "execute_maneuver",
+            "type": "battle_maneuver",
+            "spec_id": "feature.maneuver_tactical_assessment.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.maneuver_tactical_assessment",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.maneuver_tactical_assessment.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 3,
+    "subclass_id": "battle-master"
+  },
+  "mechanics": [
+    {
+      "id": "feature.maneuver_tactical_assessment.policy",
+      "kind": "battle_maneuver",
+      "applies_to": [
+        "feature.maneuver_tactical_assessment"
+      ],
+      "operation": "maneuver",
+      "maneuver": "tactical_assessment"
+    }
+  ],
+  "binding": {
+    "op": "maneuver",
+    "key": "maneuver_tactical_assessment",
+    "description": "战术预估",
+    "source_complete": true
+  }
+}

@@ -1,0 +1,289 @@
+{
+  "source_entry": "spell:stinking-cloud",
+  "definition": {
+    "id": "spell.stinking_cloud",
+    "kind": "spell",
+    "name": "臭云术",
+    "level": 3,
+    "school": "conjuration",
+    "classes": [
+      "bard",
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "point",
+        "kind": "point",
+        "label": "臭云中心"
+      },
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "臭云中的生物",
+        "required": false,
+        "maximum": 100,
+        "supply_at": "window"
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 3,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "area",
+          "minimum": 0,
+          "maximum": {
+            "type": "constant",
+            "value": 100
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 90
+          },
+          "area": {
+            "shape": "sphere",
+            "origin": "point",
+            "point_parameter": "point",
+            "radius_ft": 20,
+            "include_origin": true
+          }
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "components",
+            "type": "consume_components",
+            "spec_id": "spell.stinking_cloud.components"
+          },
+          {
+            "id": "zone",
+            "type": "create_zone",
+            "spec_id": "spell.stinking_cloud.zone",
+            "point_parameter": "point"
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 60
+          },
+          "concentration": true
+        },
+        "stacking": {
+          "group": "spell.stinking_cloud",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      },
+      {
+        "id": "stink",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "requires_line_of_effect": false
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "save",
+            "type": "test",
+            "kind": "save",
+            "subject": "target",
+            "ability": "con",
+            "dc": {
+              "type": "reference",
+              "path": "actor.spell_dc"
+            },
+            "tags": [
+              "spell"
+            ]
+          },
+          {
+            "id": "failed",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "not",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "roll.save.success"
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "poisoned",
+                "type": "condition",
+                "subject": "target",
+                "operation": "add",
+                "condition": "poisoned"
+              },
+              {
+                "id": "actions",
+                "type": "combat_constraint",
+                "subject": "target",
+                "restriction": "no_actions",
+                "required_condition": "poisoned"
+              },
+              {
+                "id": "bonus",
+                "type": "combat_constraint",
+                "subject": "target",
+                "restriction": "no_bonus",
+                "required_condition": "poisoned"
+              }
+            ]
+          }
+        ],
+        "duration": {
+          "kind": "rounds",
+          "amount": {
+            "type": "constant",
+            "value": 1
+          },
+          "tick": "target_turn_end",
+          "include_current_turn": true
+        },
+        "stacking": {
+          "group": "spell.stinking_cloud",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "spell.stinking_cloud.components",
+      "spell.stinking_cloud.zone"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.stinking_cloud.components",
+      "kind": "material_casting",
+      "applies_to": [
+        "spell.stinking_cloud"
+      ],
+      "verbal": true,
+      "somatic": true,
+      "free_hand": "focus_hand_allowed",
+      "requirements": [
+        {
+          "id": "rotten_egg",
+          "tags": [
+            "material.stinking_cloud"
+          ],
+          "quantity": 1,
+          "consumed": false,
+          "allow_focus": true
+        }
+      ],
+      "consume_at": "attempt",
+      "inventory_owner": "caster",
+      "failure_releases_reservation": true
+    },
+    {
+      "id": "spell.stinking_cloud.zone",
+      "kind": "persistent_zones",
+      "applies_to": [
+        "spell.stinking_cloud"
+      ],
+      "source_definition_id": "spell.stinking_cloud",
+      "geometry": {
+        "shape": "sphere",
+        "origin": "point",
+        "point_parameter": "point",
+        "radius_ft": 20,
+        "include_origin": true
+      },
+      "anchor": "fixed",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 60
+        },
+        "concentration": true
+      },
+      "affects": [
+        "creature"
+      ],
+      "movement": "normal",
+      "sight": "heavily_obscured",
+      "dispersed_by_strong_wind": true,
+      "callbacks": [
+        {
+          "event": "turn_start",
+          "program": "stink"
+        }
+      ]
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "stinking-cloud",
+    "description": "臭云术",
+    "source_complete": false,
+    "source_group": [
+      "spell.stinking_cloud"
+    ]
+  }
+}

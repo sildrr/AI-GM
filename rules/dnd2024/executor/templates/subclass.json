@@ -1,0 +1,99 @@
+{
+  "schema_version": "0.1.0",
+  "id": "template.subclass",
+  "execution": {
+    "atomic_unit": "single_intent",
+    "idempotency": "request_id",
+    "revalidate": "revision_and_control_version",
+    "randomness": "server_recorded",
+    "decisions": "persisted_suspend_resume",
+    "simultaneous": "priority_then_controller_choice",
+    "source_revision": "pin_at_activation",
+    "unsupported": "reject_or_explicit_adjudication",
+    "max_events_per_intent": 128
+  },
+  "resources": [],
+  "imports": [
+    {
+      "id": "feature.champion.champion_3_improved_critical",
+      "kind": "feature",
+      "content_id": "feature:champion-3-improved-critical"
+    },
+    {
+      "id": "feature.champion.champion_3_remarkable_athlete",
+      "kind": "feature",
+      "content_id": "feature:champion-3-remarkable-athlete"
+    },
+    {
+      "id": "feature.champion.champion_7_additional_fighting_style",
+      "kind": "feature",
+      "content_id": "feature:champion-7-additional-fighting-style"
+    },
+    {
+      "id": "feature.champion.champion_10_heroic_warrior",
+      "kind": "feature",
+      "content_id": "feature:champion-10-heroic-warrior"
+    },
+    {
+      "id": "feature.champion.champion_15_superior_critical",
+      "kind": "feature",
+      "content_id": "feature:champion-15-superior-critical"
+    },
+    {
+      "id": "feature.champion.champion_18_survivor",
+      "kind": "feature",
+      "content_id": "feature:champion-18-survivor"
+    }
+  ],
+  "definitions": [
+    {
+      "id": "subclass.fighter.champion",
+      "kind": "subclass",
+      "name": "勇士",
+      "class_id": "fighter",
+      "minimum_class_level": 3,
+      "provenance": {
+        "edition": "2024",
+        "srd_version": "5.2.1",
+        "content_ids": [
+          "subclass:champion"
+        ],
+        "sources": [
+          {
+            "document": "SRD_CC_v5.2.1.pdf",
+            "locator": "pages:49",
+            "sha256": "8974902d109d6e63672d7c490bde9ccf052410503d9cfa768237154fbc5e3d87"
+          }
+        ],
+        "review": "draft",
+        "revision": 1
+      },
+      "grants": [
+        {
+          "definition_id": "feature.champion.champion_3_improved_critical",
+          "at_class_level": 3
+        },
+        {
+          "definition_id": "feature.champion.champion_3_remarkable_athlete",
+          "at_class_level": 3
+        },
+        {
+          "definition_id": "feature.champion.champion_7_additional_fighting_style",
+          "at_class_level": 7
+        },
+        {
+          "definition_id": "feature.champion.champion_10_heroic_warrior",
+          "at_class_level": 10
+        },
+        {
+          "definition_id": "feature.champion.champion_15_superior_critical",
+          "at_class_level": 15
+        },
+        {
+          "definition_id": "feature.champion.champion_18_survivor",
+          "at_class_level": 18
+        }
+      ]
+    }
+  ]
+}

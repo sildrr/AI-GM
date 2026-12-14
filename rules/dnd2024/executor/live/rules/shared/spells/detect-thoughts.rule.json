@@ -1,0 +1,25 @@
+{
+  "source_entry": "spell:detect-thoughts",
+  "definition": {
+    "id": "spell.detect_thoughts", "kind": "spell", "name": "侦测思想", "level": 2, "school": "divination",
+    "classes": ["bard", "sorcerer", "wizard"],
+    "components": {"verbal": true, "somatic": true, "material": true, "focus_substitution": true},
+    "tags": ["magic", "spell", "telepathy"],
+    "parameters": [{"id": "recipient", "kind": "actor", "label": "感知目标", "minimum": 1, "maximum": 1}, {"id": "slot", "kind": "integer", "label": "法术位环阶", "minimum": 2, "maximum": 9}],
+    "triggers": [{"id": "use", "event": "activate"}],
+    "programs": [{
+      "id": "resolve", "trigger": "use",
+      "target": {"entity": "creature", "parameter": "recipient", "maximum": {"type": "constant", "value": 1}, "range_ft": {"type": "constant", "value": 30}},
+      "costs": [{"id": "action", "kind": "action", "amount": {"type": "constant", "value": 1}}, {"id": "spell_slot", "kind": "spell_slot", "amount": {"type": "constant", "value": 1}, "resource_id": "spellcasting.slots", "rank": {"type": "reference", "path": "choice.slot"}}],
+      "steps": [{"id": "components", "type": "consume_components", "spec_id": "spell.detect_thoughts.components"}, {"id": "thoughts", "type": "apply_perception", "spec_id": "spell.detect_thoughts.sense", "subject": "actor"}],
+      "duration": {"kind": "seconds", "amount": {"type": "constant", "value": 60}, "concentration": true},
+      "stacking": {"group": "spell.detect_thoughts", "policy": "no_stack", "identity": ["definition_id", "target_id"]}
+    }],
+    "mechanic_ids": ["spell.detect_thoughts.components", "spell.detect_thoughts.sense"]
+  },
+  "mechanics": [
+    {"id": "spell.detect_thoughts.components", "kind": "material_casting", "applies_to": ["spell.detect_thoughts"], "verbal": true, "somatic": true, "free_hand": "focus_hand_allowed", "requirements": [{"id": "copper_piece", "tags": ["material.detect_thoughts"], "quantity": 1, "consumed": false, "allow_focus": true}], "consume_at": "attempt", "inventory_owner": "caster", "failure_releases_reservation": true},
+    {"id": "spell.detect_thoughts.sense", "kind": "perception_knowledge", "applies_to": ["spell.detect_thoughts"], "senses": [{"kind": "telepathy", "range_ft": {"type": "constant", "value": 30}, "blocked_by": ["total_cover"]}], "tracks": ["located", "known_identity"], "audience": "owner"}
+  ],
+  "binding": {"op": "cast", "key": "detect-thoughts", "description": "侦测思想：对30尺内目标建立一分钟专注的服务器感知链路；具体表层思想、深入探查和目标反制尚未接入。", "source_complete": false}
+}

@@ -1,0 +1,1156 @@
+{
+  "schema_version": "0.2.0",
+  "id": "live.dnd2024",
+  "context": [
+    {
+      "path": {
+        "type": "reference",
+        "path": "target.grounded"
+      },
+      "value_type": "boolean",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.cast_has_components"
+      },
+      "value_type": "boolean",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.triggering_event_id"
+      },
+      "value_type": "event_id",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.spell_id"
+      },
+      "value_type": "string",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "target.creature_type"
+      },
+      "value_type": "string",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.id"
+      },
+      "value_type": "actor_id",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.level"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_id"
+      },
+      "value_type": "string",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.subclass"
+      },
+      "value_type": "string",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.spell_dc"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.spell_attack"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.proficiency"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.speed.maximum"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.speed.current"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "target.speed.current"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.spellcasting.slot_table"
+      },
+      "value_type": "slot_table",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.arcane_recovery_window"
+      },
+      "value_type": "boolean",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.rest_kind"
+      },
+      "value_type": "string",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.window.accepted"
+      },
+      "value_type": "boolean",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "target.id"
+      },
+      "value_type": "actor_id",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.dead"
+      },
+      "value_type": "boolean",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "target.hp"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "target.max_hp"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.slot_level"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.source_kind"
+      },
+      "value_type": "string",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.school"
+      },
+      "value_type": "string",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.wizard_spell"
+      },
+      "value_type": "boolean",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.channel_divinity"
+      },
+      "value_type": "boolean",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.healed_others"
+      },
+      "value_type": "boolean",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.roll.purpose"
+      },
+      "value_type": "string",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.roll.maximum_total"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.roll.handle"
+      },
+      "value_type": "event_id",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.barbarian"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.bard"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.cleric"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.druid"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.fighter"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.monk"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.paladin"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.ranger"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.rogue"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.sorcerer"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.warlock"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.wizard"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.modifiers.str"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.modifiers.dex"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.modifiers.con"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.modifiers.int"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.modifiers.wis"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.modifiers.cha"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.spellcasting.modifier"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.actor_id"
+      },
+      "value_type": "actor_id",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.target_id"
+      },
+      "value_type": "actor_id",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.id"
+      },
+      "value_type": "event_id",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.effect.id"
+      },
+      "value_type": "effect_id",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.effect.level"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.effect.definition_id"
+      },
+      "value_type": "definition_id",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "target.ac"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "target.armor"
+      },
+      "value_type": "string",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "target.modifiers.dex"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.result.total"
+      },
+      "value_type": "integer",
+      "visibility": "event_participants"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.result.dc"
+      },
+      "value_type": "integer",
+      "visibility": "event_participants"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.result.success"
+      },
+      "value_type": "boolean",
+      "visibility": "event_participants"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.detailed_rules"
+      },
+      "value_type": "boolean",
+      "visibility": "owner"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.armor"
+      },
+      "value_type": "string",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.grappled_targets"
+      },
+      "value_type": "actor_list",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "target.grapple_sources"
+      },
+      "value_type": "actor_list",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.feature_id"
+      },
+      "value_type": "definition_id",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.map_combat"
+      },
+      "value_type": "boolean",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.con_mod"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.abilities.int"
+      },
+      "value_type": "integer",
+      "visibility": "public"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.hit_die"
+      },
+      "value_type": "integer",
+      "visibility": "owner"
+    }
+  ],
+  "resources": [
+    {
+      "id": "fighter.second_wind",
+      "name": "回气",
+      "kind": "counter",
+      "maximum": {
+        "type": "scale",
+        "input": {
+          "type": "reference",
+          "path": "actor.class_levels.fighter"
+        },
+        "thresholds": [
+          {
+            "at_least": 1,
+            "value": {
+              "type": "constant",
+              "value": 2
+            }
+          },
+          {
+            "at_least": 4,
+            "value": {
+              "type": "constant",
+              "value": 3
+            }
+          },
+          {
+            "at_least": 10,
+            "value": {
+              "type": "constant",
+              "value": 4
+            }
+          }
+        ],
+        "default": {
+          "type": "constant",
+          "value": 0
+        }
+      },
+      "recoveries": [
+        {
+          "event": "short_rest",
+          "mode": "add",
+          "amount": {
+            "type": "constant",
+            "value": 1
+          }
+        },
+        {
+          "event": "long_rest",
+          "mode": "fill"
+        }
+      ]
+    },
+    {
+      "id": "fighter.action_surge",
+      "name": "动作如潮",
+      "kind": "counter",
+      "maximum": {
+        "type": "scale",
+        "input": {
+          "type": "reference",
+          "path": "actor.class_levels.fighter"
+        },
+        "thresholds": [
+          {
+            "at_least": 2,
+            "value": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "at_least": 17,
+            "value": {
+              "type": "constant",
+              "value": 2
+            }
+          }
+        ],
+        "default": {
+          "type": "constant",
+          "value": 0
+        }
+      },
+      "recoveries": [
+        {
+          "event": "short_rest",
+          "mode": "fill"
+        },
+        {
+          "event": "long_rest",
+          "mode": "fill"
+        }
+      ]
+    },
+    {
+      "id": "cleric.channel_divinity",
+      "name": "引导神力",
+      "kind": "counter",
+      "maximum": {
+        "type": "scale",
+        "input": {
+          "type": "reference",
+          "path": "actor.class_levels.cleric"
+        },
+        "thresholds": [
+          {
+            "at_least": 2,
+            "value": {
+              "type": "constant",
+              "value": 2
+            }
+          },
+          {
+            "at_least": 6,
+            "value": {
+              "type": "constant",
+              "value": 3
+            }
+          },
+          {
+            "at_least": 18,
+            "value": {
+              "type": "constant",
+              "value": 4
+            }
+          }
+        ],
+        "default": {
+          "type": "constant",
+          "value": 0
+        }
+      },
+      "recoveries": [
+        {
+          "event": "short_rest",
+          "mode": "add",
+          "amount": {
+            "type": "constant",
+            "value": 1
+          }
+        },
+        {
+          "event": "long_rest",
+          "mode": "fill"
+        }
+      ]
+    },
+    {
+      "id": "wizard.arcane_recovery",
+      "name": "奥术回想",
+      "kind": "counter",
+      "maximum": {
+        "type": "scale",
+        "input": {
+          "type": "reference",
+          "path": "actor.class_levels.wizard"
+        },
+        "thresholds": [
+          {
+            "at_least": 1,
+            "value": {
+              "type": "constant",
+              "value": 1
+            }
+          }
+        ],
+        "default": {
+          "type": "constant",
+          "value": 0
+        }
+      },
+      "recoveries": [
+        {
+          "event": "long_rest",
+          "mode": "fill"
+        }
+      ]
+    },
+    {
+      "id": "spellcasting.slots",
+      "name": "法术位",
+      "kind": "spell_slots",
+      "slot_table": {
+        "type": "reference",
+        "path": "actor.spellcasting.slot_table"
+      },
+      "recoveries": [
+        {
+          "event": "long_rest",
+          "mode": "fill"
+        }
+      ]
+    },
+    {
+      "id": "paladin.lay_on_hands",
+      "name": "圣疗能量",
+      "kind": "counter",
+      "maximum": {
+        "type": "operation",
+        "op": "multiply",
+        "args": [
+          {
+            "type": "reference",
+            "path": "actor.class_levels.paladin"
+          },
+          {
+            "type": "constant",
+            "value": 5
+          }
+        ]
+      },
+      "recoveries": [
+        {
+          "event": "long_rest",
+          "mode": "fill"
+        }
+      ]
+    },
+    {
+      "id": "monk.wholeness_of_body",
+      "name": "混元体",
+      "kind": "counter",
+      "maximum": {
+        "type": "operation",
+        "op": "max",
+        "args": [
+          {
+            "type": "constant",
+            "value": 1
+          },
+          {
+            "type": "reference",
+            "path": "actor.modifiers.wis"
+          }
+        ]
+      },
+      "recoveries": [
+        {
+          "event": "long_rest",
+          "mode": "fill"
+        }
+      ]
+    },
+    {
+      "id": "fighter.indomitable",
+      "name": "不屈",
+      "kind": "counter",
+      "maximum": {
+        "type": "scale",
+        "input": {
+          "type": "reference",
+          "path": "actor.class_levels.fighter"
+        },
+        "thresholds": [
+          {
+            "at_least": 9,
+            "value": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "at_least": 13,
+            "value": {
+              "type": "constant",
+              "value": 2
+            }
+          },
+          {
+            "at_least": 17,
+            "value": {
+              "type": "constant",
+              "value": 3
+            }
+          }
+        ],
+        "default": {
+          "type": "constant",
+          "value": 0
+        }
+      },
+      "recoveries": [
+        {
+          "event": "long_rest",
+          "mode": "fill"
+        }
+      ]
+    },
+    {
+      "id": "psi.energy",
+      "kind": "counter",
+      "name": "灵能骰",
+      "maximum": {
+        "type": "scale",
+        "input": {
+          "type": "reference",
+          "path": "actor.class_levels.fighter"
+        },
+        "thresholds": [
+          {
+            "at_least": 3,
+            "value": {
+              "type": "constant",
+              "value": 4
+            }
+          },
+          {
+            "at_least": 5,
+            "value": {
+              "type": "constant",
+              "value": 6
+            }
+          },
+          {
+            "at_least": 9,
+            "value": {
+              "type": "constant",
+              "value": 8
+            }
+          },
+          {
+            "at_least": 13,
+            "value": {
+              "type": "constant",
+              "value": 10
+            }
+          },
+          {
+            "at_least": 17,
+            "value": {
+              "type": "constant",
+              "value": 12
+            }
+          }
+        ],
+        "default": {
+          "type": "constant",
+          "value": 0
+        }
+      },
+      "recoveries": [
+        {
+          "event": "short_rest",
+          "mode": "add",
+          "amount": {
+            "type": "constant",
+            "value": 1
+          }
+        },
+        {
+          "event": "long_rest",
+          "mode": "fill"
+        }
+      ]
+    },
+    {
+      "id": "psi.movement",
+      "kind": "counter",
+      "name": "念力控物使用权",
+      "maximum": {
+        "type": "constant",
+        "value": 1
+      },
+      "recoveries": [
+        {
+          "event": "short_rest",
+          "mode": "fill"
+        },
+        {
+          "event": "long_rest",
+          "mode": "fill"
+        }
+      ]
+    },
+    {
+      "id": "psi.leap",
+      "kind": "counter",
+      "name": "灵力跃动使用权",
+      "maximum": {
+        "type": "constant",
+        "value": 1
+      },
+      "recoveries": [
+        {
+          "event": "short_rest",
+          "mode": "fill"
+        },
+        {
+          "event": "long_rest",
+          "mode": "fill"
+        }
+      ]
+    },
+    {
+      "id": "psi.bulwark",
+      "kind": "counter",
+      "name": "力场壁垒使用权",
+      "maximum": {
+        "type": "constant",
+        "value": 1
+      },
+      "recoveries": [
+        {
+          "event": "long_rest",
+          "mode": "fill"
+        }
+      ]
+    },
+    {
+      "id": "psi.telekinesis",
+      "kind": "counter",
+      "name": "心灵遥控使用权",
+      "maximum": {
+        "type": "constant",
+        "value": 1
+      },
+      "recoveries": [
+        {
+          "event": "long_rest",
+          "mode": "fill"
+        }
+      ]
+    },
+    {
+      "id": "battle.superiority",
+      "name": "卓越骰",
+      "kind": "counter",
+      "maximum": {
+        "type": "scale",
+        "input": {
+          "type": "reference",
+          "path": "actor.class_levels.fighter"
+        },
+        "thresholds": [
+          {
+            "at_least": 3,
+            "value": {
+              "type": "constant",
+              "value": 4
+            }
+          },
+          {
+            "at_least": 7,
+            "value": {
+              "type": "constant",
+              "value": 5
+            }
+          },
+          {
+            "at_least": 15,
+            "value": {
+              "type": "constant",
+              "value": 6
+            }
+          }
+        ],
+        "default": {
+          "type": "constant",
+          "value": 0
+        }
+      },
+      "recoveries": [
+        {
+          "event": "short_rest",
+          "mode": "fill"
+        },
+        {
+          "event": "long_rest",
+          "mode": "fill"
+        }
+      ]
+    },
+    {
+      "id": "battle.knowledge",
+      "name": "料敌机先使用权",
+      "kind": "counter",
+      "maximum": {
+        "type": "constant",
+        "value": 1
+      },
+      "recoveries": [
+        {
+          "event": "long_rest",
+          "mode": "fill"
+        }
+      ]
+    },
+    {
+      "id": "character.hit_dice",
+      "name": "未消耗生命骰",
+      "kind": "hit_dice",
+      "maximum": {
+        "type": "reference",
+        "path": "actor.level"
+      },
+      "die_sides": {
+        "type": "reference",
+        "path": "actor.hit_die"
+      },
+      "recoveries": [
+        {
+          "event": "long_rest",
+          "mode": "fill"
+        }
+      ]
+    }
+  ],
+  "imports": [],
+  "resource_bindings": {
+    "fighter.second_wind": {
+      "kind": "counter",
+      "key": "second_wind"
+    },
+    "fighter.action_surge": {
+      "kind": "counter",
+      "key": "action_surge"
+    },
+    "cleric.channel_divinity": {
+      "kind": "counter",
+      "key": "channel_divinity"
+    },
+    "wizard.arcane_recovery": {
+      "kind": "counter",
+      "key": "arcane_recovery"
+    },
+    "spellcasting.slots": {
+      "kind": "slots"
+    },
+    "paladin.lay_on_hands": {
+      "kind": "counter",
+      "key": "paladin_lay_on_hands"
+    },
+    "monk.wholeness_of_body": {
+      "kind": "counter",
+      "key": "monk_wholeness_of_body"
+    },
+    "fighter.indomitable": {
+      "kind": "counter",
+      "key": "indomitable"
+    },
+    "psi.energy": {
+      "kind": "counter",
+      "key": "psi_energy"
+    },
+    "psi.movement": {
+      "kind": "counter",
+      "key": "psi_movement"
+    },
+    "psi.leap": {
+      "kind": "counter",
+      "key": "psi_leap"
+    },
+    "psi.bulwark": {
+      "kind": "counter",
+      "key": "psi_bulwark"
+    },
+    "psi.telekinesis": {
+      "kind": "counter",
+      "key": "psi_telekinesis"
+    },
+    "battle.superiority": {
+      "kind": "counter",
+      "key": "superiority"
+    },
+    "battle.knowledge": {
+      "kind": "counter",
+      "key": "know_your_enemy"
+    },
+    "character.hit_dice": {
+      "kind": "hit_dice"
+    }
+  }
+}

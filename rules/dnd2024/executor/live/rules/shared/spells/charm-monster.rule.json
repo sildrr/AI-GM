@@ -1,0 +1,187 @@
+{
+  "source_entry": "spell:charm-monster",
+  "definition": {
+    "id": "spell.charm_monster",
+    "kind": "spell",
+    "name": "魅惑怪物",
+    "level": 4,
+    "school": "enchantment",
+    "classes": [
+      "bard",
+      "druid",
+      "sorcerer",
+      "warlock",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": false,
+      "focus_substitution": false
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 9
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 4,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "operation",
+            "op": "add",
+            "args": [
+              {
+                "type": "constant",
+                "value": 1
+              },
+              {
+                "type": "operation",
+                "op": "subtract",
+                "args": [
+                  {
+                    "type": "reference",
+                    "path": "choice.slot"
+                  },
+                  {
+                    "type": "constant",
+                    "value": 4
+                  }
+                ]
+              }
+            ]
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 30
+          },
+          "requires_sight": true
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "each",
+            "type": "for_each_target",
+            "steps": [
+              {
+                "id": "charm",
+                "type": "ongoing_effect",
+                "operation": "install",
+                "spec_id": "spell.charm_monster.control"
+              }
+            ]
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 3600
+          }
+        },
+        "stacking": {
+          "group": "spell.charm_monster",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "spell.charm_monster.control"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.charm_monster.control",
+      "kind": "ongoing_effects",
+      "applies_to": [
+        "spell.charm_monster"
+      ],
+      "source_definition_id": "spell.charm_monster",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 3600
+        }
+      },
+      "control": {
+        "save_ability": "wis",
+        "save_dc": {
+          "type": "reference",
+          "path": "actor.spell_dc"
+        },
+        "damage_response": "end",
+        "initial_save_advantage_if_hostile": true,
+        "damage_source": "caster_or_allies",
+        "required_condition": "charmed",
+        "stages": [
+          {
+            "granted_conditions": [
+              "charmed"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "charm-monster",
+    "description": "魅惑怪物",
+    "source_complete": true,
+    "source_group": [
+      "spell.charm_monster"
+    ]
+  }
+}

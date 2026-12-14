@@ -1,0 +1,117 @@
+{
+  "source_entry": "spell:dimension-door",
+  "definition": {
+    "id": "spell.dimension_door",
+    "kind": "spell",
+    "name": "任意门",
+    "level": 4,
+    "school": "conjuration",
+    "classes": [
+      "bard",
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": false,
+      "material": false,
+      "focus_substitution": false
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "point",
+        "kind": "point",
+        "label": "传送落点"
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 4,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self",
+          "range_ft": {
+            "type": "constant",
+            "value": 500
+          }
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "teleport",
+            "type": "relocate",
+            "spec_id": "spell.dimension_door.space",
+            "destination_parameter": "point"
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": [
+      "spell.dimension_door.space"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.dimension_door.space",
+      "kind": "topology_planes",
+      "applies_to": [
+        "spell.dimension_door"
+      ],
+      "travel": "teleport",
+      "destination": "visible_point",
+      "same_plane_only": true,
+      "range_ft": {
+        "type": "constant",
+        "value": 500
+      },
+      "occupied": "reject",
+      "unknown_destination": "reject",
+      "return_anchor": "none"
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "dimension-door",
+    "description": "任意门：将自己传送至500尺内可见且未被占据的落点。携带自愿生物的选择流程尚未接入。",
+    "source_complete": false
+  }
+}

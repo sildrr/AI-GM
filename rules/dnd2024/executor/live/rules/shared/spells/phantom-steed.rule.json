@@ -1,0 +1,13 @@
+{
+  "source_entry": "spell:phantom-steed",
+  "definition": {
+    "id": "spell.phantom_steed", "kind": "spell", "name": "幻影坐骑", "level": 3, "school": "illusion",
+    "classes": ["wizard"], "components": {"verbal": true, "somatic": true, "material": true, "focus_substitution": false},
+    "tags": ["magic", "spell", "ritual"], "parameters": [{"id": "position", "kind": "point", "label": "坐骑出现位置"}],
+    "triggers": [{"id": "use", "event": "activate"}],
+    "programs": [{"id": "resolve", "trigger": "use", "target": {"entity": "self", "range_ft": {"type": "constant", "value": 30}}, "costs": [{"id": "action", "kind": "action", "amount": {"type": "constant", "value": 1}}, {"id": "spell_slot", "kind": "spell_slot", "amount": {"type": "constant", "value": 1}, "resource_id": "spellcasting.slots", "rank": {"type": "constant", "value": 3}}], "steps": [{"id": "summon", "type": "spawn_entity", "spec_id": "spell.phantom_steed.entity", "template_id": "catalogue.phantom_steed", "point_parameter": "position"}], "duration": {"kind": "seconds", "amount": {"type": "constant", "value": 3600}}, "stacking": {"group": "spell.phantom_steed", "policy": "replace_same_source", "identity": ["definition_id", "target_id"]}}],
+    "mechanic_ids": ["spell.phantom_steed.entity", "spell.phantom_steed.catalogue"]
+  },
+  "mechanics": [{"id": "spell.phantom_steed.entity", "kind": "summoned_entities", "applies_to": ["spell.phantom_steed"], "catalogue_ids": ["catalogue.phantom_steed"], "maximum_count": {"type": "constant", "value": 1}, "placement_range_ft": {"type": "constant", "value": 30}, "control": {"controller": "owner", "initiative": "owner_turn_after", "command_cost": "none", "uncommanded": "continue_last_order", "command_range_ft": {"type": "constant", "value": 30}}, "duration": {"kind": "seconds", "amount": {"type": "constant", "value": 3600}}, "on_replaced": "dismiss_previous", "on_owner_incapacitated": "remain", "at_zero_hp": "disappear"}, {"id": "spell.phantom_steed.catalogue", "kind": "external_statblocks", "applies_to": ["spell.phantom_steed"], "entries": [{"id": "catalogue.phantom_steed", "kind": "statblock", "content_id": "srd:phantom-steed", "sources": [{"document": "玩家手册/玩家手册（2024）.md", "locator": "spell:phantom-steed", "sha256": "bf11148e3d7f5e1288c51aff3c0dc125a90d0257892b6bf57097c4dcdca3ec28"}], "resolution": "catalogue_verified"}]}],
+  "binding": {"op": "cast", "key": "phantom-steed", "description": "幻影坐骑：已接入幻影坐骑召唤、100尺速度、30尺放置、持续一小时和替换旧坐骑；骑乘、特殊移动和仪式施法时间仍待接入。", "source_complete": false}
+}

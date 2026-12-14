@@ -1,0 +1,78 @@
+{
+  "source_entry": "action:influence",
+  "definition": {
+    "id": "action.influence",
+    "kind": "action",
+    "name": "影响",
+    "tags": [
+      "common_action"
+    ],
+    "parameters": [
+      {
+        "id": "target",
+        "kind": "actor",
+        "label": "目标生物",
+        "minimum": 1,
+        "maximum": 1,
+        "required": true
+      },
+      {
+        "id": "skill",
+        "kind": "option",
+        "label": "交涉技能",
+        "options": [
+          "persuasion",
+          "deception",
+          "intimidation",
+          "performance",
+          "animal-handling"
+        ],
+        "required": true
+      },
+      {
+        "id": "request",
+        "kind": "text",
+        "label": "向对方提出的请求",
+        "required": true
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "resolve_action",
+            "type": "common_action",
+            "operation": "influence"
+          }
+        ]
+      }
+    ]
+  },
+  "binding": {
+    "op": "action",
+    "key": "influence",
+    "combat_only": true,
+    "description": "说明沟通方式和请求，由DM判断对方意愿；犹豫时进行相应交涉检定。"
+  }
+}

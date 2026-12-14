@@ -1,0 +1,101 @@
+{
+  "source_entry": "feature:wizard-2-scholar",
+  "definition": {
+    "id": "feature.scholar",
+    "kind": "feature",
+    "name": "学者",
+    "parameters": [
+      {
+        "id": "skill",
+        "kind": "option",
+        "label": "学者专精",
+        "options": [
+          "arcana",
+          "history",
+          "investigation",
+          "medicine",
+          "nature",
+          "religion"
+        ]
+      }
+    ],
+    "triggers": [
+      {
+        "id": "grant",
+        "event": "passive_sync"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "grant",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "expertise",
+            "type": "apply_derived",
+            "spec_id": "feature.scholar.stats"
+          }
+        ],
+        "duration": {
+          "kind": "permanent"
+        },
+        "stacking": {
+          "group": "feature.scholar",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.scholar.stats"
+    ],
+    "class_id": "wizard",
+    "minimum_class_level": 2
+  },
+  "mechanics": [
+    {
+      "id": "feature.scholar.stats",
+      "kind": "derived_statistics",
+      "applies_to": [
+        "feature.scholar"
+      ],
+      "nodes": [
+        {
+          "id": "expertise",
+          "statistic": "skill",
+          "selector": {
+            "type": "reference",
+            "path": "choice.skill"
+          },
+          "operation": "expertise",
+          "value": {
+            "type": "constant",
+            "value": 1
+          }
+        }
+      ],
+      "base_formula_conflict": "highest_eligible",
+      "recompute_on": [
+        "grant",
+        "level",
+        "ability",
+        "equipment",
+        "effect",
+        "form"
+      ]
+    }
+  ],
+  "binding": {
+    "op": "passive",
+    "key": "scholar",
+    "description": "学者",
+    "source_complete": true
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "source_entry": "action:ready",
+  "definition": {
+    "id": "action.ready",
+    "kind": "action",
+    "name": "预备",
+    "tags": [
+      "common_action"
+    ],
+    "parameters": [
+      {
+        "id": "target",
+        "kind": "actor",
+        "label": "目标生物",
+        "minimum": 1,
+        "maximum": 1,
+        "required": true
+      },
+      {
+        "id": "trigger",
+        "kind": "option",
+        "label": "触发时机",
+        "options": [
+          "move",
+          "attack",
+          "damage"
+        ],
+        "required": true
+      },
+      {
+        "id": "response",
+        "kind": "option",
+        "label": "预备响应",
+        "options": [
+          "attack",
+          "move",
+          "spell"
+        ],
+        "required": true
+      },
+      {
+        "id": "weapon",
+        "kind": "text",
+        "label": "手持武器",
+        "required": false
+      },
+      {
+        "id": "spell",
+        "kind": "text",
+        "label": "预备法术",
+        "required": false
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 0,
+        "maximum": 9,
+        "required": false
+      },
+      {
+        "id": "x",
+        "kind": "integer",
+        "label": "目标格X",
+        "minimum": 0,
+        "maximum": 31,
+        "required": false
+      },
+      {
+        "id": "y",
+        "kind": "integer",
+        "label": "目标格Y",
+        "minimum": 0,
+        "maximum": 31,
+        "required": false
+      },
+      {
+        "id": "spell_parameters",
+        "kind": "text",
+        "label": "法术选项",
+        "required": false
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "resolve_action",
+            "type": "common_action",
+            "operation": "ready"
+          }
+        ]
+      }
+    ]
+  },
+  "binding": {
+    "op": "action",
+    "key": "ready",
+    "combat_only": true,
+    "description": "指定观察目标和触发条件，预备一次攻击、移动或法术，触发后可使用反应执行。"
+  }
+}

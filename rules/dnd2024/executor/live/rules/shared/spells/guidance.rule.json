@@ -1,0 +1,137 @@
+{
+  "source_entry": "spell:guidance",
+  "definition": {
+    "id": "spell.guidance",
+    "kind": "spell",
+    "name": "神导术",
+    "level": 0,
+    "school": "divination",
+    "classes": [
+      "cleric",
+      "druid"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": false,
+      "focus_substitution": false
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 1
+      },
+      {
+        "id": "skill",
+        "kind": "option",
+        "label": "受助技能",
+        "options": [
+          "athletics",
+          "acrobatics",
+          "sleight-of-hand",
+          "stealth",
+          "arcana",
+          "history",
+          "investigation",
+          "nature",
+          "religion",
+          "animal-handling",
+          "insight",
+          "medicine",
+          "perception",
+          "survival",
+          "deception",
+          "intimidation",
+          "performance",
+          "persuasion"
+        ]
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 5
+          },
+          "willing": true
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "skill",
+            "type": "modifier",
+            "subject": "target",
+            "statistic": "skill",
+            "selector": {
+              "type": "reference",
+              "path": "choice.skill"
+            },
+            "operation": "add",
+            "dice": {
+              "count": {
+                "type": "constant",
+                "value": 1
+              },
+              "sides": 4
+            }
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 60
+          },
+          "concentration": true
+        },
+        "stacking": {
+          "group": "spell.guidance",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": []
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "cast",
+    "key": "guidance",
+    "description": "神导术",
+    "source_complete": true
+  }
+}

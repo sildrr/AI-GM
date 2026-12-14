@@ -1,0 +1,73 @@
+{
+  "source_entry": "feat:dueling",
+  "definition": {
+    "id": "feat.dueling",
+    "kind": "feat",
+    "name": "对决",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "grant",
+        "event": "passive_sync"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "grant",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "install",
+            "type": "apply_combat_style",
+            "spec_id": "feat.dueling.policy"
+          }
+        ],
+        "duration": {
+          "kind": "permanent"
+        },
+        "stacking": {
+          "group": "feat.dueling",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feat.dueling.policy"
+    ],
+    "category": "fighting",
+    "minimum_character_level": 1,
+    "repeatable": false
+  },
+  "mechanics": [
+    {
+      "id": "feat.dueling.policy",
+      "kind": "combat_style",
+      "applies_to": [
+        "feat.dueling"
+      ],
+      "selector": {
+        "category": "melee_weapon",
+        "hands": "one",
+        "no_other_weapon": true
+      },
+      "damage_bonus": {
+        "type": "constant",
+        "value": 2
+      }
+    }
+  ],
+  "binding": {
+    "op": "passive",
+    "key": "dueling",
+    "description": "对决",
+    "source_complete": true
+  }
+}

@@ -1,0 +1,184 @@
+{
+  "source_entry": "spell:scorching-ray",
+  "definition": {
+    "id": "spell.scorching_ray",
+    "kind": "spell",
+    "name": "灼热射线",
+    "level": 2,
+    "school": "evocation",
+    "classes": [
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": false,
+      "focus_substitution": false
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 10
+      },
+      {
+        "id": "rays",
+        "kind": "allocation",
+        "label": "每个目标的射线数量",
+        "required": false
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 2,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "operation",
+            "op": "add",
+            "args": [
+              {
+                "type": "constant",
+                "value": 1
+              },
+              {
+                "type": "reference",
+                "path": "choice.slot"
+              }
+            ]
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 120
+          }
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "rays",
+            "type": "repeat",
+            "count": {
+              "type": "operation",
+              "op": "add",
+              "args": [
+                {
+                  "type": "constant",
+                  "value": 1
+                },
+                {
+                  "type": "reference",
+                  "path": "choice.slot"
+                }
+              ]
+            },
+            "allocation_parameter": "rays",
+            "steps": [
+              {
+                "id": "attack",
+                "type": "test",
+                "kind": "attack",
+                "subject": "actor",
+                "dc": {
+                  "type": "reference",
+                  "path": "target.ac"
+                },
+                "tags": [
+                  "spell",
+                  "ranged"
+                ]
+              },
+              {
+                "id": "hit",
+                "type": "branch",
+                "condition": {
+                  "type": "reference",
+                  "path": "roll.attack.success"
+                },
+                "then": [
+                  {
+                    "id": "damage_roll",
+                    "type": "roll",
+                    "count": {
+                      "type": "constant",
+                      "value": 2
+                    },
+                    "sides": 6,
+                    "add": {
+                      "type": "constant",
+                      "value": 0
+                    }
+                  },
+                  {
+                    "id": "damage",
+                    "type": "damage",
+                    "subject": "target",
+                    "amount": {
+                      "type": "reference",
+                      "path": "roll.damage_roll.total"
+                    },
+                    "damage_type": "fire"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": []
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "cast",
+    "key": "scorching-ray",
+    "description": "灼热射线",
+    "source_complete": true,
+    "source_group": [
+      "spell.scorching_ray"
+    ]
+  }
+}

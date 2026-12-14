@@ -1,0 +1,72 @@
+{
+  "source_entry": "feature:wiki-option-maneuvering-attack",
+  "definition": {
+    "id": "feature.maneuver_maneuvering_attack",
+    "kind": "feature",
+    "name": "灵动攻击",
+    "parameters": [
+      {
+        "id": "destination",
+        "kind": "point",
+        "label": "伙伴移动落点",
+        "supply_at": "window",
+        "required": false
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "attack_hit",
+        "phase": "after"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "execute_maneuver",
+            "type": "battle_maneuver",
+            "spec_id": "feature.maneuver_maneuvering_attack.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.maneuver_maneuvering_attack",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.maneuver_maneuvering_attack.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 3,
+    "subclass_id": "battle-master"
+  },
+  "mechanics": [
+    {
+      "id": "feature.maneuver_maneuvering_attack.policy",
+      "kind": "battle_maneuver",
+      "applies_to": [
+        "feature.maneuver_maneuvering_attack"
+      ],
+      "operation": "maneuver",
+      "maneuver": "maneuvering_attack"
+    }
+  ],
+  "binding": {
+    "op": "maneuver",
+    "key": "maneuver_maneuvering_attack",
+    "description": "灵动攻击",
+    "source_complete": true
+  }
+}

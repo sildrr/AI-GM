@@ -1,0 +1,64 @@
+{
+  "source_entry": "feature:wiki-option-ambush",
+  "definition": {
+    "id": "feature.maneuver_ambush",
+    "kind": "feature",
+    "name": "伏击",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "check_declared",
+        "phase": "before"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "execute_maneuver",
+            "type": "battle_maneuver",
+            "spec_id": "feature.maneuver_ambush.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.maneuver_ambush",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.maneuver_ambush.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 3,
+    "subclass_id": "battle-master"
+  },
+  "mechanics": [
+    {
+      "id": "feature.maneuver_ambush.policy",
+      "kind": "battle_maneuver",
+      "applies_to": [
+        "feature.maneuver_ambush"
+      ],
+      "operation": "maneuver",
+      "maneuver": "ambush"
+    }
+  ],
+  "binding": {
+    "op": "maneuver",
+    "key": "maneuver_ambush",
+    "description": "伏击",
+    "source_complete": true
+  }
+}

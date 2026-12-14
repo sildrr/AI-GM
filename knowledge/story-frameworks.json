@@ -1,0 +1,32 @@
+{
+  "lost-mine-of-phandelver": [
+    {
+      "text": "送货途中遭遇地精伏击。沿拖踪可到克拉摩窝点；也可以先到凡达林并从镇民处重新得到调查机会。",
+      "sources": ["lost-mine-of-phandelver:s00006:c000000"]
+    },
+    {
+      "text": "克拉摩地精奉命把甘德伦和矿坑地图送往克拉摩堡。西尔达被扣在窝点的地精休息室；获救后可提供克拉摩堡、黑蜘蛛和失踪的伊阿诺这些线索。",
+      "sources": ["lost-mine-of-phandelver:s00007:c000000", "lost-mine-of-phandelver:s00010:c000000"]
+    },
+    {
+      "text": "巴森只知道萨登与南卓曾在镇外露营，并已有一周未见两人；此话不提供已核实的具体方位或押送路线。",
+      "sources": ["lost-mine-of-phandelver:s00014:c000000"]
+    },
+    {
+      "text": "红标帮据点在崔森德庄园地下。从庄园入口进地窖；卡普知道的林地密道通向据点另一处。该据点与矮人兄弟营地是两条不同线索。",
+      "sources": ["lost-mine-of-phandelver:s00018:c000000"]
+    },
+    {
+      "text": "默认推进从克拉摩窝点接入凡达林，第1部分的里程碑预期使队伍升至2级，第2部分期间可能升至3级。低等级队伍返回凡达林时，优先呈现当地人受到红标帮威胁、镇上补给和可接触的调查线索。卡普的密道是可选的本地入口，不能直接定位克拉摩堡。第3部分各地按线索自由选择，可提前出发，也可稍后再去。",
+      "sources": ["lost-mine-of-phandelver:s00011:c000000", "lost-mine-of-phandelver:s00012:c000000", "lost-mine-of-phandelver:s00016:c000000", "lost-mine-of-phandelver:s00024:c000000", "lost-mine-of-phandelver:s00025:c000000"]
+    },
+    {
+      "text": "奎琳会向打听克拉摩堡或潮音洞穴的队伍推荐里多斯。雷树镇废墟是第3部分可选的远行，找里多斯问路无需挑战毒牙。里多斯愿意指示克拉摩堡方向，同时会警告队伍废墟中的威胁。过早来访时，给出警示和安全退路，让队伍可只问路，也可按自己选择深入。塔中的幼年绿龙毒牙只在相关位置与因果触发遭遇。",
+      "sources": ["lost-mine-of-phandelver:s00016:c000000", "lost-mine-of-phandelver:s00025:c000000", "lost-mine-of-phandelver:s00029:c000000", "lost-mine-of-phandelver:s00030:c000000"]
+    },
+    {
+      "text": "矮人兄弟营地位于潮音洞穴。萨登已遇害，南卓被黑蜘蛛扣押；这是主持所知的模组设定，等队伍获取对应证据后再揭示。",
+      "sources": ["lost-mine-of-phandelver:s00040:c000000", "lost-mine-of-phandelver:s00045:c000000"]
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "source_entry": "feat:protection",
+  "definition": {
+    "id": "feat.protection",
+    "kind": "feat",
+    "name": "守护",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "grant",
+        "event": "passive_sync"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "grant",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "install",
+            "type": "apply_combat_style",
+            "spec_id": "feat.protection.policy"
+          }
+        ],
+        "duration": {
+          "kind": "permanent"
+        },
+        "stacking": {
+          "group": "feat.protection",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feat.protection.policy"
+    ],
+    "category": "fighting",
+    "minimum_character_level": 1,
+    "repeatable": false
+  },
+  "mechanics": [
+    {
+      "id": "feat.protection.policy",
+      "kind": "combat_style",
+      "applies_to": [
+        "feat.protection"
+      ],
+      "selector": {},
+      "reaction": "protection",
+      "reaction_requires": "shield"
+    }
+  ],
+  "binding": {
+    "op": "passive",
+    "key": "protection",
+    "description": "守护",
+    "source_complete": true
+  }
+}

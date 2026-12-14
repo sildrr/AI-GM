@@ -1,0 +1,70 @@
+{
+  "source_entry": "feature:psi-warrior-10-guarded-mind",
+  "definition": {
+    "id": "feature.guarded_mind_training",
+    "kind": "feature",
+    "name": "意念守护",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "grant",
+        "event": "passive_sync"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "grant",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "resolve_power",
+            "type": "psionic_power",
+            "spec_id": "feature.guarded_mind_training.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.guarded_mind_training",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        },
+        "duration": {
+          "kind": "permanent"
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.guarded_mind_training.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 10,
+    "subclass_id": "psi-warrior"
+  },
+  "mechanics": [
+    {
+      "id": "feature.guarded_mind_training.policy",
+      "kind": "psionic_power",
+      "applies_to": [
+        "feature.guarded_mind_training"
+      ],
+      "operation": "training",
+      "psychic_resistance": true
+    }
+  ],
+  "binding": {
+    "op": "passive",
+    "key": "guarded_mind_training",
+    "description": "意念守护",
+    "source_complete": true,
+    "source_group": [
+      "feature.guarded_mind_training",
+      "feature.guarded_mind"
+    ]
+  }
+}

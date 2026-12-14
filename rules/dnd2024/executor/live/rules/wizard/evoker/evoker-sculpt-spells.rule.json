@@ -1,0 +1,22 @@
+{
+  "source_entry": "feature:evoker-6-sculpt-spells",
+  "definition": {
+    "id": "feature.evoker_sculpt_spells",
+    "kind": "feature",
+    "name": "塑形法术",
+    "class_id": "wizard",
+    "subclass_id": "evoker",
+    "minimum_class_level": 6,
+    "parameters": [],
+    "triggers": [{"id": "grant", "event": "passive_sync"}],
+    "programs": [{"id": "record", "trigger": "grant", "target": {"entity": "self"}, "costs": [], "duration": {"kind": "permanent"}, "stacking": {"group": "feature.passive", "policy": "replace_same_source", "identity": ["definition_id", "target_id"]}, "steps": [{"id": "complete", "type": "complete", "outcome": "completed"}]}],
+    "mechanic_ids": []
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "passive",
+    "key": "evoker-sculpt-spells",
+    "description": "塑能师范围伤害中的友方保护由现有施法运行时处理；来源模板已登记。",
+    "source_complete": false
+  }
+}

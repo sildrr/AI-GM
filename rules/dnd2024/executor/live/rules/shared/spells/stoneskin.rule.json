@@ -1,0 +1,168 @@
+{
+  "source_entry": "spell:stoneskin",
+  "definition": {
+    "id": "spell.stoneskin",
+    "kind": "spell",
+    "name": "石肤术",
+    "level": 4,
+    "school": "transmutation",
+    "classes": [
+      "druid",
+      "ranger",
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 1
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 4,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 5
+          },
+          "willing": true
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "components",
+            "type": "consume_components",
+            "spec_id": "spell.stoneskin.components"
+          },
+          {
+            "id": "each",
+            "type": "for_each_target",
+            "steps": [
+              {
+                "id": "physical_resistance",
+                "type": "combat_constraint",
+                "restriction": "damage_resistance",
+                "damage_types": [
+                  "bludgeoning",
+                  "piercing",
+                  "slashing"
+                ]
+              }
+            ]
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 3600
+          },
+          "concentration": true
+        },
+        "stacking": {
+          "group": "spell.stoneskin",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "spell.stoneskin.components"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.stoneskin.components",
+      "kind": "material_casting",
+      "applies_to": [
+        "spell.stoneskin"
+      ],
+      "verbal": true,
+      "somatic": true,
+      "free_hand": "focus_hand_allowed",
+      "requirements": [
+        {
+          "id": "diamond_dust",
+          "tags": [
+            "material.diamond_dust"
+          ],
+          "quantity": 1,
+          "minimum_value_cp_each": 10000,
+          "consumed": true,
+          "allow_focus": false
+        }
+      ],
+      "consume_at": "attempt",
+      "inventory_owner": "caster",
+      "failure_releases_reservation": false
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "stoneskin",
+    "description": "石肤术",
+    "source_complete": true,
+    "source_group": [
+      "spell.stoneskin"
+    ]
+  }
+}

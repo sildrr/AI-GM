@@ -1,0 +1,155 @@
+{
+  "source_entry": "spell:levitate",
+  "definition": {
+    "id": "spell.levitate",
+    "kind": "spell",
+    "name": "浮空术",
+    "level": 2,
+    "school": "transmutation",
+    "classes": [
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 1
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 2,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 60
+          },
+          "willing": true
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "components",
+            "type": "consume_components",
+            "spec_id": "spell.levitate.components"
+          },
+          {
+            "id": "float",
+            "type": "combat_constraint",
+            "subject": "target",
+            "restriction": "speed_zero"
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 600
+          },
+          "concentration": true
+        },
+        "stacking": {
+          "group": "spell.levitate",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "spell.levitate.components"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.levitate.components",
+      "kind": "material_casting",
+      "applies_to": [
+        "spell.levitate"
+      ],
+      "verbal": true,
+      "somatic": true,
+      "free_hand": "focus_hand_allowed",
+      "requirements": [
+        {
+          "id": "leather_loop",
+          "tags": [
+            "material.levitate"
+          ],
+          "quantity": 1,
+          "consumed": false,
+          "allow_focus": true
+        }
+      ],
+      "consume_at": "attempt",
+      "inventory_owner": "caster",
+      "failure_releases_reservation": true
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "levitate",
+    "description": "浮空术",
+    "source_complete": false,
+    "source_group": [
+      "spell.levitate"
+    ]
+  }
+}

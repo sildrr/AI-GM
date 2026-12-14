@@ -1,0 +1,75 @@
+{
+  "source_entry": "feature:psi-warrior-18-telekinetic-master",
+  "definition": {
+    "id": "feature.telekinetic_master_training",
+    "kind": "feature",
+    "name": "念力宗师",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "grant",
+        "event": "passive_sync"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "grant",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "resolve_power",
+            "type": "psionic_power",
+            "spec_id": "feature.telekinetic_master_training.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.telekinetic_master_training",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        },
+        "duration": {
+          "kind": "permanent"
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.telekinetic_master_training.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 18,
+    "subclass_id": "psi-warrior"
+  },
+  "mechanics": [
+    {
+      "id": "feature.telekinetic_master_training.policy",
+      "kind": "psionic_power",
+      "applies_to": [
+        "feature.telekinetic_master_training"
+      ],
+      "operation": "training",
+      "always_prepared": [
+        "telekinesis"
+      ]
+    }
+  ],
+  "binding": {
+    "op": "passive",
+    "key": "telekinetic_master_training",
+    "description": "念力宗师",
+    "source_complete": true,
+    "source_group": [
+      "feature.telekinetic_master_training",
+      "feature.telekinetic_master",
+      "feature.telekinetic_control",
+      "feature.telekinetic_attack",
+      "feature.reset_telekinesis"
+    ]
+  }
+}

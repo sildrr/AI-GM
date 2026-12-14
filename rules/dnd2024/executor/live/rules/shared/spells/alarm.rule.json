@@ -1,0 +1,34 @@
+{
+  "source_entry": "spell:alarm",
+  "definition": {
+    "id": "spell.alarm", "kind": "spell", "name": "警报术", "level": 1, "school": "abjuration",
+    "classes": ["ranger", "wizard"],
+    "components": {"verbal": true, "somatic": true, "material": true, "focus_substitution": false},
+    "tags": ["magic", "spell", "exploration"],
+    "parameters": [{"id": "point", "kind": "point", "label": "警报区域中心"}, {"id": "slot", "kind": "integer", "label": "法术位环阶", "minimum": 1, "maximum": 9}, {"id": "intruder", "kind": "actor", "label": "进入者", "for_triggers": ["alert"], "maximum": 1}],
+    "triggers": [{"id": "use", "event": "activate"}, {"id": "alert", "event": "activate"}],
+    "programs": [
+      {
+        "id": "resolve", "trigger": "use",
+        "target": {"entity": "area", "minimum": 0, "maximum": {"type": "constant", "value": 100}, "range_ft": {"type": "constant", "value": 30}, "area": {"shape": "cube", "origin": "point", "point_parameter": "point", "length_ft": 20, "include_origin": true}},
+        "costs": [{"id": "action", "kind": "action", "amount": {"type": "constant", "value": 1}}, {"id": "spell_slot", "kind": "spell_slot", "amount": {"type": "constant", "value": 1}, "resource_id": "spellcasting.slots", "rank": {"type": "reference", "path": "choice.slot"}}],
+        "steps": [{"id": "components", "type": "consume_components", "spec_id": "spell.alarm.components"}, {"id": "alarm", "type": "create_zone", "spec_id": "spell.alarm.zone", "point_parameter": "point"}],
+        "duration": {"kind": "seconds", "amount": {"type": "constant", "value": 28800}},
+        "stacking": {"group": "spell.alarm", "policy": "no_stack", "identity": ["definition_id", "target_id"]}
+      },
+      {
+        "id": "alert", "trigger": "use", "target": {"entity": "creature", "parameter": "intruder", "maximum": {"type": "constant", "value": 1}},
+        "costs": [],
+        "steps": [{"id": "notify", "type": "open_window", "spec_id": "spell.alarm.window", "event_reference": {"type": "reference", "path": "event.id"}}]
+      },
+      {"id": "acknowledge", "trigger": "use", "target": {"entity": "self"}, "costs": [], "steps": [{"id": "complete", "type": "complete", "outcome": "completed"}]}
+    ],
+    "mechanic_ids": ["spell.alarm.components", "spell.alarm.zone", "spell.alarm.window"]
+  },
+  "mechanics": [
+    {"id": "spell.alarm.components", "kind": "material_casting", "applies_to": ["spell.alarm"], "verbal": true, "somatic": true, "free_hand": "required", "requirements": [{"id": "bell_and_wire", "tags": ["material.alarm"], "quantity": 1, "consumed": true, "allow_focus": false}], "consume_at": "attempt", "inventory_owner": "caster", "failure_releases_reservation": true},
+    {"id": "spell.alarm.zone", "kind": "persistent_zones", "applies_to": ["spell.alarm"], "source_definition_id": "spell.alarm", "geometry": {"shape": "cube", "origin": "point", "point_parameter": "point", "length_ft": 20, "include_origin": true}, "anchor": "fixed", "affects": ["creature"], "movement": "normal", "sight": "normal", "duration": {"kind": "seconds", "amount": {"type": "constant", "value": 28800}}, "callbacks": [{"event": "enter", "program": "alert", "limit": {"count": 1, "scope": "turn", "key_by": [{"type": "reference", "path": "target.id"}]}}]},
+    {"id": "spell.alarm.window", "kind": "decision_windows", "applies_to": ["spell.alarm"], "authority": "owner", "information": "public_event", "ordering": "priority_then_active_controller", "resolution": "last_in_first_out", "choices": ["acknowledge", "ignore"], "decline": "ignore", "resume_program": "acknowledge"}
+  ],
+  "binding": {"op": "cast", "key": "alarm", "description": "警报术：在固定20尺立方区域持续8小时，生物进入时向施法者开启服务器告警窗口；密码、指定生物过滤和远程心灵通知仍待接入。", "source_complete": false}
+}

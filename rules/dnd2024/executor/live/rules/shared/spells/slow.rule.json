@@ -1,0 +1,339 @@
+{
+  "source_entry": "spell:slow",
+  "definition": {
+    "id": "spell.slow",
+    "kind": "spell",
+    "name": "迟缓术",
+    "level": 3,
+    "school": "transmutation",
+    "classes": [
+      "bard",
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "point",
+        "kind": "point",
+        "label": "迟缓区域中心"
+      },
+      {
+        "id": "recipients",
+        "kind": "actor",
+        "label": "区域内选择的生物",
+        "required": false,
+        "minimum": 0,
+        "maximum": 6
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 3,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "area",
+          "minimum": 0,
+          "maximum": {
+            "type": "constant",
+            "value": 6
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 120
+          },
+          "area": {
+            "shape": "cube",
+            "origin": "point",
+            "point_parameter": "point",
+            "length_ft": 40,
+            "include_origin": true
+          },
+          "selection_parameter": "recipients"
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "components",
+            "type": "consume_components",
+            "spec_id": "spell.slow.components"
+          },
+          {
+            "id": "each",
+            "type": "for_each_target",
+            "steps": [
+              {
+                "id": "save",
+                "type": "test",
+                "kind": "save",
+                "subject": "target",
+                "ability": "wis",
+                "dc": {
+                  "type": "reference",
+                  "path": "actor.spell_dc"
+                },
+                "tags": [
+                  "spell"
+                ]
+              },
+              {
+                "id": "failed",
+                "type": "branch",
+                "condition": {
+                  "type": "operation",
+                  "op": "not",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "roll.save.success"
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "id": "statistics",
+                    "type": "apply_derived",
+                    "spec_id": "spell.slow.statistics",
+                    "subject": "target"
+                  },
+                  {
+                    "id": "effect",
+                    "type": "ongoing_effect",
+                    "operation": "install",
+                    "spec_id": "spell.slow.effect",
+                    "subject": "target"
+                  },
+                  {
+                    "id": "reactions",
+                    "type": "combat_constraint",
+                    "subject": "target",
+                    "restriction": "no_reactions"
+                  },
+                  {
+                    "id": "choice",
+                    "type": "combat_constraint",
+                    "subject": "target",
+                    "restriction": "one_action_or_bonus"
+                  },
+                  {
+                    "id": "attacks",
+                    "type": "combat_constraint",
+                    "subject": "target",
+                    "restriction": "single_attack_action"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 60
+          },
+          "concentration": true,
+          "repeat_save": {
+            "at": "target_turn_end",
+            "ability": "wis",
+            "dc": {
+              "type": "reference",
+              "path": "actor.spell_dc"
+            },
+            "end_on_success": true
+          }
+        },
+        "stacking": {
+          "group": "spell.slow",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "spell.slow.statistics",
+      "spell.slow.effect",
+      "spell.slow.components"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.slow.statistics",
+      "kind": "derived_statistics",
+      "applies_to": [
+        "spell.slow"
+      ],
+      "nodes": [
+        {
+          "id": "armor",
+          "statistic": "ac",
+          "operation": "add",
+          "value": {
+            "type": "constant",
+            "value": -2
+          }
+        },
+        {
+          "id": "dexterity",
+          "statistic": "save",
+          "selector": "dex",
+          "operation": "add",
+          "value": {
+            "type": "constant",
+            "value": -2
+          }
+        },
+        {
+          "id": "speed",
+          "statistic": "speed",
+          "operation": "add",
+          "value": {
+            "type": "operation",
+            "op": "subtract",
+            "args": [
+              {
+                "type": "operation",
+                "op": "floor",
+                "args": [
+                  {
+                    "type": "operation",
+                    "op": "divide",
+                    "args": [
+                      {
+                        "type": "reference",
+                        "path": "target.speed.current"
+                      },
+                      {
+                        "type": "constant",
+                        "value": 2
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "reference",
+                "path": "target.speed.current"
+              }
+            ]
+          }
+        }
+      ],
+      "base_formula_conflict": "highest_eligible",
+      "recompute_on": [
+        "grant",
+        "level",
+        "ability",
+        "equipment",
+        "effect",
+        "form"
+      ]
+    },
+    {
+      "id": "spell.slow.effect",
+      "kind": "ongoing_effects",
+      "applies_to": [
+        "spell.slow"
+      ],
+      "source_definition_id": "spell.slow",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 60
+        },
+        "concentration": true,
+        "repeat_save": {
+          "at": "target_turn_end",
+          "ability": "wis",
+          "dc": {
+            "type": "reference",
+            "path": "actor.spell_dc"
+          },
+          "end_on_success": true
+        }
+      },
+      "somatic_failure_percent": 25
+    },
+    {
+      "id": "spell.slow.components",
+      "kind": "material_casting",
+      "applies_to": [
+        "spell.slow"
+      ],
+      "verbal": true,
+      "somatic": true,
+      "free_hand": "focus_hand_allowed",
+      "requirements": [
+        {
+          "id": "molasses",
+          "tags": [
+            "material.slow"
+          ],
+          "quantity": 1,
+          "consumed": false,
+          "allow_focus": true
+        }
+      ],
+      "consume_at": "attempt",
+      "inventory_owner": "caster",
+      "failure_releases_reservation": true
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "slow",
+    "description": "迟缓术",
+    "source_complete": false,
+    "source_group": [
+      "spell.slow"
+    ]
+  }
+}

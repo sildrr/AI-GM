@@ -1,0 +1,504 @@
+{
+  "id": "f9b7d52e1340d157e0155c12",
+  "name": "休息与法术实测 · 银柳驿站",
+  "premise": "银柳驿站的送信人伊诺昨夜未归。驿站可以安全休息，马厩有一匹受惊的灰马，值守的驿卒正在内院。队伍已经到齐，三人都有伤，法术位和职业资源也部分耗尽。",
+  "gm_notes": "这是主界面休息和剧情能力的独立验收场景。驿站安全，没有伏击或时间压力。不主动开启战斗，不替玩家休息、准备、花费或恢复资源。\n\n固定事实：灰马就在敞开的马厩里，角色可以站在它附近。它目睹披蓝斗篷的伊诺从后门进入柳林，记得那人带着铜扣皮包。驿卒阿荻在院内，距马厩门约 40 尺，施法者能看见他。两座山之外的陌生人显然不在传讯术距离内；磨坊中的人是人类，不能以动物交谈与其沟通。驿站柜台的信匣没有魔法，墙上旧信标才有微弱的预言魔法。\n\n有人用动物交谈问灰马正常问题时，可直接裁定沟通成立。若玩家声明先尝试用手势和声音安抚这匹受惊的马以获得具体线索，使用实际角色 ID 请求一次 DC 12 的感知（驯兽）检定。通过才让马稳定地说出柳林和铜扣皮包。失败时沟通仍开启，马只惊惶地说出“后门”。按服务器提供的实际骰点和结论叙述。在看得见且距 40 尺时，对阿荻使用传讯术可直接通过。用德鲁伊语刻下短记号无需掷骰。任何检定都不要自行编造点数。",
+  "dm_profile": "demo",
+  "events": [
+    {
+      "seq": 1,
+      "kind": "system",
+      "text": "多人测试时，先从队伍中邀请另一账号扮演米拉或索恩。单账号也可以测试，未绑定的 AI 同行者会随队休息。",
+      "actor": "系统",
+      "audience": "public",
+      "at": "2026-11-24T08:33:55.785260+00:00",
+      "operation": "table_playtest"
+    },
+    {
+      "seq": 2,
+      "kind": "narration",
+      "text": "傍晚的雨敲着银柳驿站的屋檐。送信人伊诺一夜未归，驿卒阿荻在四十尺外的内院收灯。敞开的马厩里，一匹灰马听见脚步就紧张地扬起头。柜台上还有一只旧信匣，墙上的信标时亮时暗。驿站有空床和热水，队伍可以安全休息。\n\n你控制德鲁伊薇拉。她有 9/39 HP、2/4 个一环位、0 个二环和三环位，以及 1/3 次荒野形态。米拉和索恩也受了伤。\n\n- **剧情裁定**：点「动物交谈」，选一环位，说“我试着安抚眼前受惊的灰马，再问它伊诺走向哪里”。核对 DM 是否获取服务器的检定结果，以及一环位是否少一个。再试一次“我想用动物交谈和磨坊里的人说话”，核对拒绝时的余额。也可用「传讯术」联系内院阿荻，测试无需法术位的戏法。\n- **短休与准备**：提议短休并选 1 枚生命骰。多人时，请另一账号在自己设备确认。薇拉的荒野形态应从 1 回到 2。短休后可用「自然恢复」恢复缺失的二环位，也可把已学的「侦测魔法」加入准备，再对旧信标使用。\n- **休息上限**：完成第二次短休后检查剩余次数。再发起长休，核对 HP、法术位、职业资源，以及两次短休额度都已恢复。",
+      "actor": "DM",
+      "audience": "public",
+      "at": "2026-11-24T08:33:55.785265+00:00",
+      "round": 1
+    }
+  ],
+  "round": 2,
+  "revision": 0,
+  "busy": false,
+  "paused": false,
+  "error": "",
+  "activity": "",
+  "run_id": null,
+  "created_at": "2026-11-24T08:33:55.784476+00:00",
+  "initiative": [],
+  "ruleset": "dnd2024",
+  "rules_version": "5.2.1",
+  "party_setup": true,
+  "party_confirmed": true,
+  "character_creation_ids": [],
+  "playtest_scenario": "table-rest-and-story-v1",
+  "elapsed_hours": 0,
+  "short_rest_count": 0,
+  "characters": [
+    {
+      "id": "d796daf2a615f923852a9d39",
+      "name": "薇拉·银柳",
+      "role": "德鲁伊 · Lv.6",
+      "owner": null,
+      "profile_id": "demo",
+      "mode": "human",
+      "persona": "熟悉驿道的德鲁伊，可与驿站的马沟通。",
+      "handoff": "",
+      "control_version": 0,
+      "hp": 9,
+      "max_hp": 39,
+      "ac": 13,
+      "conditions": [],
+      "dex_mod": 2,
+      "dnd": {
+        "ruleset": "2024",
+        "class_id": "druid",
+        "species": "human",
+        "creature_type": "humanoid",
+        "background": "acolyte",
+        "level": 6,
+        "xp": 14000,
+        "base_abilities": {
+          "wis": 15,
+          "dex": 14,
+          "con": 13,
+          "str": 12,
+          "cha": 10,
+          "int": 8
+        },
+        "boosts": {
+          "wis": 2,
+          "cha": 1
+        },
+        "abilities": {
+          "str": 12,
+          "dex": 14,
+          "con": 13,
+          "int": 8,
+          "wis": 17,
+          "cha": 11
+        },
+        "proficiency": 3,
+        "saves": [
+          "int",
+          "wis"
+        ],
+        "skills": [
+          "insight",
+          "religion",
+          "animal-handling",
+          "arcana"
+        ],
+        "expertise": [],
+        "hit_die": 8,
+        "hit_dice": 2,
+        "temp_hp": 0,
+        "exhaustion": 0,
+        "heroic_inspiration": false,
+        "death": {
+          "successes": 0,
+          "failures": 0,
+          "stable": false,
+          "dead": false
+        },
+        "armor": "leather",
+        "shield": false,
+        "weapons": [
+          "quarterstaff",
+          "dagger"
+        ],
+        "masteries": [],
+        "slots": {
+          "1": {
+            "max": 4,
+            "remaining": 2
+          },
+          "2": {
+            "max": 3,
+            "remaining": 0
+          },
+          "3": {
+            "max": 3,
+            "remaining": 0
+          }
+        },
+        "prepared": [
+          "message",
+          "thorn-whip",
+          "cure-wounds",
+          "healing-word"
+        ],
+        "concentration": null,
+        "spellcasting": "wis",
+        "resources": {
+          "second_wind": 0,
+          "rage": 0,
+          "focus": 0,
+          "druid.wild_shape": 1,
+          "druid.land.recover_slots": 1
+        },
+        "resistances": [],
+        "immunities": [],
+        "vulnerabilities": [],
+        "effects": [],
+        "inventory": [
+          {
+            "id": "db4aa996b601692cef129026",
+            "definition_id": "leather",
+            "name": "皮甲",
+            "quantity": 1,
+            "attuned": false,
+            "identified": true,
+            "origin": "starting"
+          },
+          {
+            "id": "d75f78d49ea7cff05e9ee8b2",
+            "definition_id": "quarterstaff",
+            "name": "长棍",
+            "quantity": 1,
+            "attuned": false,
+            "identified": true,
+            "origin": "starting"
+          },
+          {
+            "id": "af7d7c258c571ac075a965f0",
+            "definition_id": "dagger",
+            "name": "匕首",
+            "quantity": 1,
+            "attuned": false,
+            "identified": true,
+            "origin": "starting"
+          }
+        ],
+        "currency_gp": 0.0,
+        "attuned": [],
+        "speed": 30,
+        "size": 2,
+        "configured": true,
+        "round_slots": {},
+        "pending_choices": [],
+        "spell_dc": 14,
+        "spell_attack": 6,
+        "effective_speed": 30,
+        "subclass": "circle-of-the-land",
+        "druid_land": "temperate",
+        "known_spells": [
+          "message",
+          "thorn-whip",
+          "cure-wounds",
+          "healing-word",
+          "detect-magic",
+          "goodberry"
+        ],
+        "inventory_version": 1,
+        "inventory_revision": 0,
+        "equipment_slots": {
+          "body": "db4aa996b601692cef129026",
+          "main_hand": "d75f78d49ea7cff05e9ee8b2"
+        },
+        "equipment_bonuses": {
+          "ac": 0,
+          "saves": 0
+        },
+        "learned_masteries": []
+      }
+    },
+    {
+      "id": "b153b152add6035fe46875b8",
+      "name": "米拉·抄录员",
+      "role": "法师 · Lv.3",
+      "owner": null,
+      "profile_id": "demo",
+      "mode": "ai",
+      "persona": "随队法师，留意马具和木门上的魔法痕迹。",
+      "handoff": "",
+      "control_version": 0,
+      "hp": 6,
+      "max_hp": 20,
+      "ac": 12,
+      "conditions": [],
+      "dex_mod": 2,
+      "dnd": {
+        "ruleset": "2024",
+        "class_id": "wizard",
+        "species": "human",
+        "creature_type": "humanoid",
+        "background": "sage",
+        "level": 3,
+        "xp": 900,
+        "base_abilities": {
+          "int": 15,
+          "dex": 14,
+          "con": 13,
+          "wis": 12,
+          "str": 10,
+          "cha": 8
+        },
+        "boosts": {
+          "int": 2,
+          "con": 1
+        },
+        "abilities": {
+          "str": 10,
+          "dex": 14,
+          "con": 14,
+          "int": 17,
+          "wis": 12,
+          "cha": 8
+        },
+        "proficiency": 2,
+        "saves": [
+          "int",
+          "wis"
+        ],
+        "skills": [
+          "arcana",
+          "history",
+          "insight",
+          "investigation"
+        ],
+        "expertise": [],
+        "hit_die": 6,
+        "hit_dice": 2,
+        "temp_hp": 0,
+        "exhaustion": 0,
+        "heroic_inspiration": false,
+        "death": {
+          "successes": 0,
+          "failures": 0,
+          "stable": false,
+          "dead": false
+        },
+        "armor": "none",
+        "shield": false,
+        "weapons": [
+          "quarterstaff",
+          "dagger"
+        ],
+        "masteries": [],
+        "slots": {
+          "1": {
+            "max": 4,
+            "remaining": 1
+          },
+          "2": {
+            "max": 2,
+            "remaining": 0
+          }
+        },
+        "prepared": [
+          "message",
+          "magic-missile",
+          "detect-magic"
+        ],
+        "concentration": null,
+        "spellcasting": "int",
+        "resources": {
+          "second_wind": 0,
+          "rage": 0,
+          "focus": 0
+        },
+        "resistances": [],
+        "immunities": [],
+        "vulnerabilities": [],
+        "effects": [],
+        "inventory": [
+          {
+            "id": "389df1260aec898a0badc871",
+            "definition_id": "quarterstaff",
+            "name": "长棍",
+            "quantity": 1,
+            "attuned": false,
+            "identified": true,
+            "origin": "starting"
+          },
+          {
+            "id": "2303ae69c7cf267bce8e785c",
+            "definition_id": "dagger",
+            "name": "匕首",
+            "quantity": 1,
+            "attuned": false,
+            "identified": true,
+            "origin": "starting"
+          }
+        ],
+        "currency_gp": 0.0,
+        "attuned": [],
+        "speed": 30,
+        "size": 2,
+        "configured": true,
+        "round_slots": {},
+        "pending_choices": [],
+        "spell_dc": 13,
+        "spell_attack": 5,
+        "effective_speed": 30,
+        "known_spells": [
+          "message",
+          "magic-missile",
+          "detect-magic",
+          "disguise-self"
+        ],
+        "inventory_version": 1,
+        "inventory_revision": 0,
+        "equipment_slots": {
+          "main_hand": "389df1260aec898a0badc871"
+        },
+        "equipment_bonuses": {
+          "ac": 0,
+          "saves": 0
+        },
+        "learned_masteries": []
+      }
+    },
+    {
+      "id": "129ad32cfd6623a3f6f04dbf",
+      "name": "索恩·护卫",
+      "role": "战士 · Lv.3",
+      "owner": null,
+      "profile_id": "demo",
+      "mode": "ai",
+      "persona": "守护滞留旅人的护卫，在队友调查时负责查看驿站四周。",
+      "handoff": "",
+      "control_version": 0,
+      "hp": 7,
+      "max_hp": 25,
+      "ac": 16,
+      "conditions": [],
+      "dex_mod": 2,
+      "dnd": {
+        "ruleset": "2024",
+        "class_id": "fighter",
+        "species": "human",
+        "creature_type": "humanoid",
+        "background": "soldier",
+        "level": 3,
+        "xp": 900,
+        "base_abilities": {
+          "str": 15,
+          "dex": 14,
+          "con": 13,
+          "wis": 12,
+          "cha": 10,
+          "int": 8
+        },
+        "boosts": {
+          "str": 2,
+          "dex": 1
+        },
+        "abilities": {
+          "str": 17,
+          "dex": 15,
+          "con": 13,
+          "int": 8,
+          "wis": 12,
+          "cha": 10
+        },
+        "proficiency": 2,
+        "saves": [
+          "str",
+          "con"
+        ],
+        "skills": [
+          "athletics",
+          "intimidation",
+          "acrobatics",
+          "animal-handling"
+        ],
+        "expertise": [],
+        "hit_die": 10,
+        "hit_dice": 3,
+        "temp_hp": 0,
+        "exhaustion": 0,
+        "heroic_inspiration": false,
+        "death": {
+          "successes": 0,
+          "failures": 0,
+          "stable": false,
+          "dead": false
+        },
+        "armor": "chain-mail",
+        "shield": false,
+        "weapons": [
+          "longsword",
+          "dagger"
+        ],
+        "masteries": [
+          "longsword"
+        ],
+        "slots": {},
+        "prepared": [],
+        "concentration": null,
+        "spellcasting": null,
+        "resources": {
+          "second_wind": 0,
+          "rage": 0,
+          "focus": 0
+        },
+        "resistances": [],
+        "immunities": [],
+        "vulnerabilities": [],
+        "effects": [],
+        "inventory": [
+          {
+            "id": "90883673a1ae0fb8d8c034ad",
+            "definition_id": "chain-mail",
+            "name": "锁甲",
+            "quantity": 1,
+            "attuned": false,
+            "identified": true,
+            "origin": "starting"
+          },
+          {
+            "id": "6c439bcbe81e7a8ceff501ca",
+            "definition_id": "longsword",
+            "name": "长剑",
+            "quantity": 1,
+            "attuned": false,
+            "identified": true,
+            "origin": "starting"
+          },
+          {
+            "id": "d738ef4da23a5f4053f840a4",
+            "definition_id": "dagger",
+            "name": "匕首",
+            "quantity": 1,
+            "attuned": false,
+            "identified": true,
+            "origin": "starting"
+          }
+        ],
+        "currency_gp": 0.0,
+        "attuned": [],
+        "speed": 30,
+        "size": 2,
+        "configured": true,
+        "round_slots": {},
+        "pending_choices": [],
+        "spell_dc": null,
+        "spell_attack": null,
+        "effective_speed": 30,
+        "inventory_version": 1,
+        "inventory_revision": 0,
+        "equipment_slots": {
+          "body": "90883673a1ae0fb8d8c034ad",
+          "main_hand": "6c439bcbe81e7a8ceff501ca"
+        },
+        "equipment_bonuses": {
+          "ac": 0,
+          "saves": 0
+        },
+        "learned_masteries": [
+          "longsword"
+        ]
+      }
+    }
+  ],
+  "format": "ai-gm-web-0.1"
+}

@@ -1,0 +1,128 @@
+{
+  "name": "成长与战斗实测 · 灰石训练场",
+  "premise": "灰石冒险者公会在清晨开放登记。你要先创建自己的一级角色并确认队伍，再到接待员洛恩处完成入会登记，最后进训练场与木偶演练。登记确认后会集中发放测试经验，方便在同一战役里核对多级成长。",
+  "gm_notes": "这是一场简短的 D&D 2024 实测。用中文，给玩家明确行动机会。尊重角色档案中的真实名称、职业和选择。玩家可单人参加，也可添加队友。不要替角色建卡、选择成长、花费资源或掷骰。\n\n开场：接待员洛恩在灰石冒险者公会大厅等待登记。提示玩家说“完成入会登记”，然后等待玩家。这一轮不升级、不发奖、不建图。\n\n登记：玩家明确说“完成入会登记”后，视为其向洛恩登记已经完成的角色卡与队伍。依次调用 record_quest（quest_ref=graystone_registration，name=灰石公会入会登记）、complete_quest（同一 quest_ref），取得返回的已完成任务 id；再调用 grant_experience，source 为 {\"type\":\"quest\",\"id\":刚返回的真实任务ID}，xp_each=2700，reason=灰石公会登记验收。这是一次性测试经验，正常一级角色从 0 XP 升到四级。重复发起登记时复用同一任务来源，禁止新建任务来重复发放。返回 waiting_for_confirmation 后立即停止，提示每个角色完成升级选项和确认。不能代玩家选项，不能同轮开战。\n\n演练：玩家明确说“进入训练场”，且入会经验已入账、所有角色已确认升级后，调用 create_battle。用服务器已有的队伍真实 ID 全员放置，禁止编造角色或更改数据。地图固定为 8 列 6 行，每格 5 尺，明亮、无障碍、无高差。map.regions 只含一个 id=yard、name=灰石训练场、elevation_ft=0 的区域，runs=[[0,0,8],[1,0,8],[2,0,8],[3,0,8],[4,0,8],[5,0,8]]，transitions=[]，obstacles=[]。队员依次使用 (1,2)、(1,3)、(1,1)、(1,4)、(0,2)、(0,3)、(0,1)、(0,4)，坐标为 x、y。唯一敌人放在 (4,2)，ref=graystone_dummy，name=灰石训练木偶，creature_type=construct，HP 36，AC 12，dex 8，attack_bonus 0，damage=1d2，damage_type=bludgeoning，range=[5,5]，speed=20。结束条件用 end_conditions 提交：id=yard_timer、description=完成三整轮，演练通过、trigger=rounds_completed、rounds=3、outcome=victory；另设 id=yard_stop、description=有队员降至2HP，停止演练、trigger=hp_at_most、actors=全部队员真实ID、match=any、hp=2、outcome=defeat。服务器也可按正常战果结束。木偶可以在有效行动内接近并攻击。开战后由真实战斗内核消费动作和资源。队友优先给测试者操作空间；自身没有合适机会可回避后结束回合。战后根据真实结果简短反馈；本次演练不发额外经验或奖励。",
+  "ruleset": "dnd2024",
+  "rules_version": "5.2.1",
+  "round": 1,
+  "party_setup": true,
+  "party_confirmed": false,
+  "character_creation_ids": [
+    "0b834e2f35d8445ca8475201"
+  ],
+  "characters": [
+    {
+      "id": "0b834e2f35d8445ca8475201",
+      "name": "见习冒险者",
+      "role": "游侠 · Lv.1",
+      "owner": null,
+      "profile_id": "demo",
+      "mode": "human",
+      "persona": "",
+      "handoff": "",
+      "control_version": 0,
+      "hp": 12,
+      "max_hp": 12,
+      "ac": 16,
+      "conditions": [],
+      "dex_mod": 3,
+      "dnd": {
+        "ruleset": "2024",
+        "class_id": "ranger",
+        "species": "human",
+        "creature_type": "humanoid",
+        "background": "soldier",
+        "level": 1,
+        "xp": 0,
+        "base_abilities": {
+          "dex": 15,
+          "wis": 14,
+          "con": 13,
+          "str": 12,
+          "int": 10,
+          "cha": 8
+        },
+        "boosts": {
+          "dex": 2,
+          "con": 1
+        },
+        "abilities": {
+          "str": 12,
+          "dex": 17,
+          "con": 14,
+          "int": 10,
+          "wis": 14,
+          "cha": 8
+        },
+        "proficiency": 2,
+        "saves": [
+          "str",
+          "dex"
+        ],
+        "skills": [
+          "athletics",
+          "intimidation",
+          "animal-handling",
+          "insight",
+          "investigation"
+        ],
+        "expertise": [],
+        "hit_die": 10,
+        "hit_dice": 1,
+        "temp_hp": 0,
+        "exhaustion": 0,
+        "heroic_inspiration": false,
+        "death": {
+          "successes": 0,
+          "failures": 0,
+          "stable": false,
+          "dead": false
+        },
+        "armor": "scale-mail",
+        "shield": false,
+        "weapons": [
+          "longbow",
+          "dagger"
+        ],
+        "masteries": [
+          "longbow"
+        ],
+        "slots": {
+          "1": {
+            "max": 2,
+            "remaining": 2
+          }
+        },
+        "prepared": [
+          "cure-wounds",
+          "hunter-s-mark"
+        ],
+        "concentration": null,
+        "spellcasting": "wis",
+        "resources": {
+          "second_wind": 0,
+          "rage": 0,
+          "focus": 0
+        },
+        "resistances": [],
+        "immunities": [],
+        "vulnerabilities": [],
+        "effects": [],
+        "inventory": [],
+        "currency_gp": 0,
+        "attuned": [],
+        "speed": 30,
+        "size": 2,
+        "configured": false,
+        "round_slots": {},
+        "pending_choices": [],
+        "spell_dc": 12,
+        "spell_attack": 4,
+        "effective_speed": 30
+      }
+    }
+  ],
+  "events": [],
+  "format": "ai-gm-web-0.1",
+  "dm_profile": "demo"
+}

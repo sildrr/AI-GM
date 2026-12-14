@@ -1,0 +1,51 @@
+{
+  "source_entry": "spell:unseen-servant",
+  "definition": {
+    "id": "spell.unseen_servant",
+    "kind": "spell",
+    "name": "隐形仆役",
+    "level": 1,
+    "school": "conjuration",
+    "classes": ["bard", "warlock", "wizard"],
+    "components": {"verbal": true, "somatic": true, "material": true, "focus_substitution": false},
+    "tags": ["magic", "spell", "ritual"],
+    "parameters": [{"id": "position", "kind": "point", "label": "仆役出现位置"}],
+    "triggers": [{"id": "use", "event": "activate"}],
+    "programs": [{
+      "id": "resolve",
+      "trigger": "use",
+      "target": {"entity": "self", "range_ft": {"type": "constant", "value": 60}},
+      "costs": [
+        {"id": "action", "kind": "action", "amount": {"type": "constant", "value": 1}},
+        {"id": "spell_slot", "kind": "spell_slot", "amount": {"type": "constant", "value": 1}, "resource_id": "spellcasting.slots", "rank": {"type": "constant", "value": 1}}
+      ],
+      "steps": [{"id": "summon", "type": "spawn_entity", "spec_id": "spell.unseen_servant.entity", "template_id": "catalogue.unseen_servant", "point_parameter": "position"}],
+      "duration": {"kind": "seconds", "amount": {"type": "constant", "value": 3600}},
+      "stacking": {"group": "spell.unseen_servant", "policy": "replace_same_source", "identity": ["definition_id", "target_id"]}
+    }],
+    "mechanic_ids": ["spell.unseen_servant.entity", "spell.unseen_servant.catalogue"]
+  },
+  "mechanics": [
+    {
+      "id": "spell.unseen_servant.entity",
+      "kind": "summoned_entities",
+      "applies_to": ["spell.unseen_servant"],
+      "catalogue_ids": ["catalogue.unseen_servant"],
+      "maximum_count": {"type": "constant", "value": 1},
+      "placement_range_ft": {"type": "constant", "value": 60},
+      "initial_conditions": ["invisible"],
+      "control": {"controller": "owner", "initiative": "owner_turn_after", "command_cost": "none", "command_range_ft": {"type": "constant", "value": 60}, "command_requires_sight": false, "uncommanded": "continue_last_order", "forbidden_action_tags": ["attack"]},
+      "duration": {"kind": "seconds", "amount": {"type": "constant", "value": 3600}},
+      "on_replaced": "dismiss_previous",
+      "on_owner_incapacitated": "remain",
+      "at_zero_hp": "disappear"
+    },
+    {
+      "id": "spell.unseen_servant.catalogue",
+      "kind": "external_statblocks",
+      "applies_to": ["spell.unseen_servant"],
+      "entries": [{"id": "catalogue.unseen_servant", "kind": "statblock", "content_id": "srd:unseen-servant", "sources": [{"document": "玩家手册/玩家手册（2024）.md", "locator": "spell:unseen-servant", "sha256": "bf11148e3d7f5e1288c51aff3c0dc125a90d0257892b6bf57097c4dcdca3ec28"}], "resolution": "catalogue_verified"}]
+    }
+  ],
+  "binding": {"op": "cast", "key": "unseen-servant", "description": "隐形仆役：已接入基础召唤、60尺放置、持续一小时和不可攻击约束；隐形、物件操作、命令细节和仪式施法时间仍待接入。", "source_complete": false}
+}

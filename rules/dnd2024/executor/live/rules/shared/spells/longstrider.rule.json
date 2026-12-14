@@ -1,0 +1,156 @@
+{
+  "source_entry": "spell:longstrider",
+  "definition": {
+    "id": "spell.longstrider",
+    "kind": "spell",
+    "name": "大步奔行",
+    "level": 1,
+    "school": "transmutation",
+    "classes": [
+      "bard",
+      "druid",
+      "ranger",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 9
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 1,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "reference",
+            "path": "choice.slot"
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 5
+          }
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "each",
+            "type": "for_each_target",
+            "steps": [
+              {
+                "id": "speed",
+                "type": "apply_derived",
+                "spec_id": "spell.longstrider.stats",
+                "subject": "target"
+              }
+            ]
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 3600
+          }
+        },
+        "stacking": {
+          "group": "spell.longstrider",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "spell.longstrider.stats"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.longstrider.stats",
+      "kind": "derived_statistics",
+      "applies_to": [
+        "spell.longstrider"
+      ],
+      "nodes": [
+        {
+          "id": "speed",
+          "statistic": "speed",
+          "operation": "add",
+          "value": {
+            "type": "constant",
+            "value": 10
+          }
+        }
+      ],
+      "base_formula_conflict": "highest_eligible",
+      "recompute_on": [
+        "grant",
+        "level",
+        "ability",
+        "equipment",
+        "effect",
+        "form"
+      ]
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "longstrider",
+    "description": "大步奔行",
+    "source_complete": true
+  }
+}

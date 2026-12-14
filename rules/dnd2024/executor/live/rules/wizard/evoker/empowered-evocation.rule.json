@@ -1,0 +1,87 @@
+{
+  "source_entry": "feature:evoker-10-empowered-evocation",
+  "definition": {
+    "id": "feature.empowered_evocation",
+    "kind": "feature",
+    "name": "塑能强化",
+    "class_id": "wizard",
+    "minimum_class_level": 10,
+    "tags": [],
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "roll_declared",
+        "phase": "before",
+        "limit": {
+          "count": 1,
+          "scope": "cast"
+        },
+        "conditions": [
+          {
+            "type": "operation",
+            "op": "eq",
+            "args": [
+              {
+                "type": "reference",
+                "path": "event.roll.purpose"
+              },
+              {
+                "type": "constant",
+                "value": "damage"
+              }
+            ]
+          },
+          {
+            "type": "operation",
+            "op": "eq",
+            "args": [
+              {
+                "type": "reference",
+                "path": "event.school"
+              },
+              {
+                "type": "constant",
+                "value": "evocation"
+              }
+            ]
+          },
+          {
+            "type": "reference",
+            "path": "event.wizard_spell"
+          }
+        ]
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "int_bonus",
+            "type": "modifier",
+            "subject": "event",
+            "statistic": "damage",
+            "operation": "add",
+            "value": {
+              "type": "reference",
+              "path": "actor.modifiers.int"
+            }
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": [],
+    "subclass_id": "evoker"
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "event",
+    "description": "法师塑能法术的一次伤害掷骰增加智力调整值。"
+  }
+}

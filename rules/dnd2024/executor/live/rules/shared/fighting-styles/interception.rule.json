@@ -1,0 +1,72 @@
+{
+  "source_entry": "feat:interception",
+  "definition": {
+    "id": "feat.interception",
+    "kind": "feat",
+    "name": "拦截",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "grant",
+        "event": "passive_sync"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "grant",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "install",
+            "type": "apply_combat_style",
+            "spec_id": "feat.interception.policy"
+          }
+        ],
+        "duration": {
+          "kind": "permanent"
+        },
+        "stacking": {
+          "group": "feat.interception",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feat.interception.policy"
+    ],
+    "category": "fighting",
+    "minimum_character_level": 1,
+    "repeatable": false
+  },
+  "mechanics": [
+    {
+      "id": "feat.interception.policy",
+      "kind": "combat_style",
+      "applies_to": [
+        "feat.interception"
+      ],
+      "selector": {},
+      "reaction": "interception",
+      "reaction_requires": "shield_or_weapon",
+      "reduction_sides": 10,
+      "reduction_bonus": {
+        "type": "reference",
+        "path": "actor.proficiency"
+      }
+    }
+  ],
+  "binding": {
+    "op": "passive",
+    "key": "interception",
+    "description": "拦截",
+    "source_complete": true
+  }
+}

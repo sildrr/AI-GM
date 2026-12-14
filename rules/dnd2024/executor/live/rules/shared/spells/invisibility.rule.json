@@ -1,0 +1,178 @@
+{
+  "source_entry": "spell:invisibility",
+  "definition": {
+    "id": "spell.invisibility",
+    "kind": "spell",
+    "name": "隐形术",
+    "level": 2,
+    "school": "illusion",
+    "classes": [
+      "bard",
+      "sorcerer",
+      "warlock",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 8
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 2,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "operation",
+            "op": "subtract",
+            "args": [
+              {
+                "type": "reference",
+                "path": "choice.slot"
+              },
+              {
+                "type": "constant",
+                "value": 1
+              }
+            ]
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 5
+          }
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "components",
+            "type": "consume_components",
+            "spec_id": "spell.invisibility.components"
+          },
+          {
+            "id": "each",
+            "type": "for_each_target",
+            "steps": [
+              {
+                "id": "invisible",
+                "type": "condition",
+                "subject": "target",
+                "condition": "invisible",
+                "operation": "add",
+                "ends_on": [
+                  "attack_roll",
+                  "damage_dealt",
+                  "spell_cast"
+                ]
+              }
+            ]
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 3600
+          },
+          "concentration": true
+        },
+        "stacking": {
+          "group": "spell.invisibility",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "spell.invisibility.components"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.invisibility.components",
+      "kind": "material_casting",
+      "applies_to": [
+        "spell.invisibility"
+      ],
+      "verbal": true,
+      "somatic": true,
+      "free_hand": "focus_hand_allowed",
+      "requirements": [
+        {
+          "id": "eyelash",
+          "tags": [
+            "material.invisibility"
+          ],
+          "quantity": 1,
+          "consumed": false,
+          "allow_focus": true
+        }
+      ],
+      "consume_at": "attempt",
+      "inventory_owner": "caster",
+      "failure_releases_reservation": true
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "invisibility",
+    "description": "隐形术",
+    "source_complete": true,
+    "source_group": [
+      "spell.invisibility"
+    ]
+  }
+}

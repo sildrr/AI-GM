@@ -1,0 +1,50 @@
+{
+  "source_entry": "action:dodge",
+  "definition": {
+    "id": "action.dodge",
+    "kind": "action",
+    "name": "闪避",
+    "tags": [
+      "common_action"
+    ],
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "resolve_action",
+            "type": "common_action",
+            "operation": "dodge"
+          }
+        ]
+      }
+    ]
+  },
+  "binding": {
+    "op": "action",
+    "key": "dodge",
+    "combat_only": true,
+    "description": "直到下回合开始，能看见的攻击者对你攻击具有劣势，你的敏捷豁免具有优势；失能或速度为0时失效。"
+  }
+}

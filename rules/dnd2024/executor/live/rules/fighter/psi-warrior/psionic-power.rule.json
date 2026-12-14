@@ -1,0 +1,113 @@
+{
+  "source_entry": "feature:psi-warrior-3-psionic-power",
+  "definition": {
+    "id": "feature.psionic_power",
+    "kind": "feature",
+    "name": "灵能力量",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "grant",
+        "event": "passive_sync"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "grant",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "resolve_power",
+            "type": "psionic_power",
+            "spec_id": "feature.psionic_power.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.psionic_power",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        },
+        "duration": {
+          "kind": "permanent"
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.psionic_power.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 3,
+    "subclass_id": "psi-warrior"
+  },
+  "mechanics": [
+    {
+      "id": "feature.psionic_power.policy",
+      "kind": "psionic_power",
+      "applies_to": [
+        "feature.psionic_power"
+      ],
+      "operation": "training",
+      "dice_sides": {
+        "type": "scale",
+        "input": {
+          "type": "reference",
+          "path": "actor.class_levels.fighter"
+        },
+        "thresholds": [
+          {
+            "at_least": 3,
+            "value": {
+              "type": "constant",
+              "value": 6
+            }
+          },
+          {
+            "at_least": 5,
+            "value": {
+              "type": "constant",
+              "value": 8
+            }
+          },
+          {
+            "at_least": 11,
+            "value": {
+              "type": "constant",
+              "value": 10
+            }
+          },
+          {
+            "at_least": 17,
+            "value": {
+              "type": "constant",
+              "value": 12
+            }
+          }
+        ],
+        "default": {
+          "type": "constant",
+          "value": 0
+        }
+      }
+    }
+  ],
+  "binding": {
+    "op": "passive",
+    "key": "psionic_power",
+    "description": "灵能力量",
+    "source_complete": true,
+    "source_group": [
+      "feature.psionic_power",
+      "feature.protective_field",
+      "feature.psionic_strike",
+      "feature.telekinetic_movement",
+      "feature.reset_telekinetic_movement"
+    ]
+  }
+}

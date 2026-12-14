@@ -1,0 +1,158 @@
+{
+  "source_entry": "spell:heal",
+  "definition": {
+    "id": "spell.heal",
+    "kind": "spell",
+    "name": "医疗术",
+    "level": 6,
+    "school": "abjuration",
+    "classes": [
+      "cleric",
+      "druid"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": false,
+      "focus_substitution": false
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 1
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 6,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 60
+          },
+          "requires_sight": true
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "heal",
+            "type": "heal",
+            "subject": "target",
+            "amount": {
+              "type": "operation",
+              "op": "add",
+              "args": [
+                {
+                  "type": "constant",
+                  "value": 70
+                },
+                {
+                  "type": "operation",
+                  "op": "multiply",
+                  "args": [
+                    {
+                      "type": "constant",
+                      "value": 10
+                    },
+                    {
+                      "type": "operation",
+                      "op": "subtract",
+                      "args": [
+                        {
+                          "type": "reference",
+                          "path": "choice.slot"
+                        },
+                        {
+                          "type": "constant",
+                          "value": 6
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "blinded",
+            "type": "condition",
+            "subject": "target",
+            "condition": "blinded",
+            "operation": "remove"
+          },
+          {
+            "id": "deafened",
+            "type": "condition",
+            "subject": "target",
+            "condition": "deafened",
+            "operation": "remove"
+          },
+          {
+            "id": "poisoned",
+            "type": "condition",
+            "subject": "target",
+            "condition": "poisoned",
+            "operation": "remove"
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": []
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "cast",
+    "key": "heal",
+    "description": "医疗术",
+    "source_complete": true
+  }
+}

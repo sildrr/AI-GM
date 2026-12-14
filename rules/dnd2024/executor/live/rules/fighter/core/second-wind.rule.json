@@ -1,0 +1,77 @@
+{
+  "source_entry": "feature:fighter-1-second-wind",
+  "definition": {
+    "id": "feature.second_wind",
+    "kind": "feature",
+    "name": "回气",
+    "class_id": "fighter",
+    "minimum_class_level": 1,
+    "tags": [],
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "bonus",
+            "kind": "bonus",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "resource",
+            "kind": "resource",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "fighter.second_wind"
+          }
+        ],
+        "steps": [
+          {
+            "id": "healing",
+            "type": "roll",
+            "count": {
+              "type": "constant",
+              "value": 1
+            },
+            "sides": 10,
+            "add": {
+              "type": "reference",
+              "path": "actor.class_levels.fighter"
+            }
+          },
+          {
+            "id": "heal",
+            "type": "heal",
+            "subject": "actor",
+            "amount": {
+              "type": "reference",
+              "path": "roll.healing.total"
+            }
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": []
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "feature",
+    "key": "second_wind",
+    "description": "恢复1d10+战士等级HP。"
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "schema_version": "0.1.0",
+  "id": "template.action",
+  "execution": {
+    "atomic_unit": "single_intent",
+    "idempotency": "request_id",
+    "revalidate": "revision_and_control_version",
+    "randomness": "server_recorded",
+    "decisions": "persisted_suspend_resume",
+    "simultaneous": "priority_then_controller_choice",
+    "source_revision": "pin_at_activation",
+    "unsupported": "reject_or_explicit_adjudication",
+    "max_events_per_intent": 128
+  },
+  "resources": [],
+  "imports": [],
+  "definitions": [
+    {
+      "id": "action.dash",
+      "kind": "action",
+      "name": "疾走",
+      "tags": [
+        "action",
+        "movement"
+      ],
+      "provenance": {
+        "edition": "2024",
+        "srd_version": "5.2.1",
+        "content_ids": [
+          "action:dash"
+        ],
+        "sources": [
+          {
+            "document": "SRD_CC_v5.2.1.pdf",
+            "locator": "page:180",
+            "sha256": "8974902d109d6e63672d7c490bde9ccf052410503d9cfa768237154fbc5e3d87",
+            "url": "https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.1.pdf"
+          }
+        ],
+        "review": "draft",
+        "revision": 1
+      },
+      "triggers": [
+        {
+          "id": "use",
+          "event": "activate"
+        }
+      ],
+      "programs": [
+        {
+          "trigger": "use",
+          "costs": [
+            {
+              "kind": "action",
+              "amount": {
+                "type": "constant",
+                "value": 1
+              }
+            }
+          ],
+          "target": {
+            "entity": "self",
+            "relation": "self"
+          },
+          "steps": [
+            {
+              "id": "grant_movement",
+              "type": "grant_budget",
+              "subject": "actor",
+              "budget": "movement",
+              "amount": {
+                "type": "reference",
+                "path": "actor.speed.maximum"
+              },
+              "allowed_actions": [
+                "move"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

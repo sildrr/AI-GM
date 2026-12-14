@@ -1,0 +1,88 @@
+{
+  "source_entry": "spell:blade-ward",
+  "definition": {
+    "id": "spell.blade_ward",
+    "kind": "spell",
+    "name": "剑刃防护",
+    "level": 0,
+    "school": "abjuration",
+    "classes": [
+      "bard",
+      "sorcerer",
+      "warlock",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": false,
+      "focus_substitution": false
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "ward",
+            "type": "combat_constraint",
+            "subject": "actor",
+            "restriction": "incoming_attack_penalty",
+            "dice_sides": 4
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 60
+          },
+          "concentration": true
+        },
+        "stacking": {
+          "group": "spell.blade_ward",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": []
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "cast",
+    "key": "blade-ward",
+    "description": "剑刃防护",
+    "source_complete": true,
+    "source_group": [
+      "spell.blade_ward"
+    ]
+  }
+}

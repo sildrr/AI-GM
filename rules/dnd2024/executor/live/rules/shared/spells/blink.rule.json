@@ -1,0 +1,55 @@
+{
+  "source_entry": "spell:blink",
+  "definition": {
+    "id": "spell.blink",
+    "kind": "spell",
+    "name": "闪现术",
+    "level": 3,
+    "school": "transmutation",
+    "classes": ["sorcerer", "wizard"],
+    "components": {"verbal": true, "somatic": true, "material": false, "focus_substitution": false},
+    "tags": ["magic", "spell"],
+    "parameters": [{"id": "slot", "kind": "integer", "label": "法术位环阶", "minimum": 3, "maximum": 9}],
+    "triggers": [{"id": "use", "event": "activate"}, {"id": "turn_end", "event": "turn_end"}],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {"entity": "self"},
+        "costs": [
+          {"id": "action", "kind": "action", "amount": {"type": "constant", "value": 1}},
+          {"id": "spell_slot", "kind": "spell_slot", "amount": {"type": "constant", "value": 1}, "resource_id": "spellcasting.slots", "rank": {"type": "reference", "path": "choice.slot"}}
+        ],
+        "steps": [{"id": "effect", "type": "ongoing_effect", "operation": "install", "spec_id": "spell.blink.effect", "subject": "actor"}],
+        "duration": {"kind": "seconds", "amount": {"type": "constant", "value": 60}},
+        "stacking": {"group": "spell.blink", "policy": "no_stack", "identity": ["definition_id", "target_id"]}
+      },
+      {
+        "id": "blink",
+        "trigger": "turn_end",
+        "target": {"entity": "self"},
+        "costs": [],
+        "steps": [{"id": "teleport", "type": "blink"}]
+      }
+    ],
+    "mechanic_ids": ["spell.blink.effect"]
+  },
+  "mechanics": [
+    {
+      "id": "spell.blink.effect",
+      "kind": "ongoing_effects",
+      "applies_to": ["spell.blink"],
+      "source_definition_id": "spell.blink",
+      "duration": {"kind": "seconds", "amount": {"type": "constant", "value": 60}},
+      "callbacks": [{"event": "turn_end", "program": "blink"}]
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "blink",
+    "description": "闪现术",
+    "source_complete": false,
+    "combat_only": true,
+    "source_group": ["spell.blink"]
+  }
+}

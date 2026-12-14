@@ -1,0 +1,136 @@
+{
+  "source_entry": "feature:psi-warrior-15-bulwark-of-force",
+  "definition": {
+    "id": "feature.bulwark_of_force",
+    "kind": "feature",
+    "name": "力场壁垒",
+    "parameters": [
+      {
+        "id": "recipients",
+        "kind": "actor",
+        "label": "生物目标",
+        "minimum": 1,
+        "maximum": 10,
+        "required": true
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipients",
+          "range_ft": {
+            "type": "constant",
+            "value": 30
+          },
+          "life_states": [
+            "alive",
+            "zero_hp"
+          ],
+          "maximum": {
+            "type": "operation",
+            "op": "max",
+            "args": [
+              {
+                "type": "constant",
+                "value": 1
+              },
+              {
+                "type": "operation",
+                "op": "subtract",
+                "args": [
+                  {
+                    "type": "operation",
+                    "op": "floor",
+                    "args": [
+                      {
+                        "type": "operation",
+                        "op": "divide",
+                        "args": [
+                          {
+                            "type": "reference",
+                            "path": "actor.abilities.int"
+                          },
+                          {
+                            "type": "constant",
+                            "value": 2
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "constant",
+                    "value": 5
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "costs": [
+          {
+            "id": "bonus",
+            "kind": "bonus",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "resolve_power",
+            "type": "psionic_power",
+            "spec_id": "feature.bulwark_of_force.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.bulwark_of_force",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.bulwark_of_force.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 15,
+    "subclass_id": "psi-warrior"
+  },
+  "mechanics": [
+    {
+      "id": "feature.bulwark_of_force.policy",
+      "kind": "psionic_power",
+      "applies_to": [
+        "feature.bulwark_of_force"
+      ],
+      "operation": "bulwark_of_force",
+      "recharge_id": "psi.bulwark"
+    }
+  ],
+  "binding": {
+    "op": "feature",
+    "key": "bulwark_of_force",
+    "description": "力场壁垒",
+    "source_complete": true,
+    "combat_only": true,
+    "target_ui": "multiple",
+    "source_group": [
+      "feature.bulwark_of_force",
+      "feature.reset_bulwark"
+    ]
+  }
+}

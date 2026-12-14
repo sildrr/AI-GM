@@ -1,0 +1,904 @@
+{
+  "source_entry": "spell:bestow-curse",
+  "definition": {
+    "id": "spell.bestow_curse",
+    "kind": "spell",
+    "name": "降咒",
+    "level": 3,
+    "school": "necromancy",
+    "classes": [
+      "bard",
+      "cleric",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": false,
+      "focus_substitution": false
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 1
+      },
+      {
+        "id": "ability",
+        "kind": "option",
+        "label": "诅咒属性",
+        "options": [
+          "str",
+          "dex",
+          "con",
+          "int",
+          "wis",
+          "cha",
+          "attack",
+          "dodge",
+          "damage"
+        ]
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 3,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 5
+          },
+          "requires_sight": true
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "components",
+            "type": "consume_components",
+            "spec_id": "spell.bestow_curse.components"
+          },
+          {
+            "id": "save",
+            "type": "test",
+            "kind": "save",
+            "subject": "target",
+            "ability": "wis",
+            "dc": {
+              "type": "reference",
+              "path": "actor.spell_dc"
+            },
+            "tags": [
+              "spell"
+            ]
+          },
+          {
+            "id": "curse_str",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "all",
+              "args": [
+                {
+                  "type": "operation",
+                  "op": "not",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "roll.save.success"
+                    }
+                  ]
+                },
+                {
+                  "type": "operation",
+                  "op": "eq",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "choice.ability"
+                    },
+                    {
+                      "type": "constant",
+                      "value": "str"
+                    }
+                  ]
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "apply_str",
+                "type": "ongoing_effect",
+                "operation": "install",
+                "spec_id": "spell.bestow_curse.str",
+                "subject": "target"
+              }
+            ]
+          },
+          {
+            "id": "curse_dex",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "all",
+              "args": [
+                {
+                  "type": "operation",
+                  "op": "not",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "roll.save.success"
+                    }
+                  ]
+                },
+                {
+                  "type": "operation",
+                  "op": "eq",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "choice.ability"
+                    },
+                    {
+                      "type": "constant",
+                      "value": "dex"
+                    }
+                  ]
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "apply_dex",
+                "type": "ongoing_effect",
+                "operation": "install",
+                "spec_id": "spell.bestow_curse.dex",
+                "subject": "target"
+              }
+            ]
+          },
+          {
+            "id": "curse_con",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "all",
+              "args": [
+                {
+                  "type": "operation",
+                  "op": "not",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "roll.save.success"
+                    }
+                  ]
+                },
+                {
+                  "type": "operation",
+                  "op": "eq",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "choice.ability"
+                    },
+                    {
+                      "type": "constant",
+                      "value": "con"
+                    }
+                  ]
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "apply_con",
+                "type": "ongoing_effect",
+                "operation": "install",
+                "spec_id": "spell.bestow_curse.con",
+                "subject": "target"
+              }
+            ]
+          },
+          {
+            "id": "curse_int",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "all",
+              "args": [
+                {
+                  "type": "operation",
+                  "op": "not",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "roll.save.success"
+                    }
+                  ]
+                },
+                {
+                  "type": "operation",
+                  "op": "eq",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "choice.ability"
+                    },
+                    {
+                      "type": "constant",
+                      "value": "int"
+                    }
+                  ]
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "apply_int",
+                "type": "ongoing_effect",
+                "operation": "install",
+                "spec_id": "spell.bestow_curse.int",
+                "subject": "target"
+              }
+            ]
+          },
+          {
+            "id": "curse_wis",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "all",
+              "args": [
+                {
+                  "type": "operation",
+                  "op": "not",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "roll.save.success"
+                    }
+                  ]
+                },
+                {
+                  "type": "operation",
+                  "op": "eq",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "choice.ability"
+                    },
+                    {
+                      "type": "constant",
+                      "value": "wis"
+                    }
+                  ]
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "apply_wis",
+                "type": "ongoing_effect",
+                "operation": "install",
+                "spec_id": "spell.bestow_curse.wis",
+                "subject": "target"
+              }
+            ]
+          },
+          {
+            "id": "curse_cha",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "all",
+              "args": [
+                {
+                  "type": "operation",
+                  "op": "not",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "roll.save.success"
+                    }
+                  ]
+                },
+                {
+                  "type": "operation",
+                  "op": "eq",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "choice.ability"
+                    },
+                    {
+                      "type": "constant",
+                      "value": "cha"
+                    }
+                  ]
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "apply_cha",
+                "type": "ongoing_effect",
+                "operation": "install",
+                "spec_id": "spell.bestow_curse.cha",
+                "subject": "target"
+              }
+            ]
+          },
+          {
+            "id": "curse_attack",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "all",
+              "args": [
+                {
+                  "type": "operation",
+                  "op": "not",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "roll.save.success"
+                    }
+                  ]
+                },
+                {
+                  "type": "operation",
+                  "op": "eq",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "choice.ability"
+                    },
+                    {
+                      "type": "constant",
+                      "value": "attack"
+                    }
+                  ]
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "apply_attack",
+                "type": "ongoing_effect",
+                "operation": "install",
+                "spec_id": "spell.bestow_curse.attack",
+                "subject": "target"
+              }
+            ]
+          },
+          {
+            "id": "curse_dodge",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "all",
+              "args": [
+                {
+                  "type": "operation",
+                  "op": "not",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "roll.save.success"
+                    }
+                  ]
+                },
+                {
+                  "type": "operation",
+                  "op": "eq",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "choice.ability"
+                    },
+                    {
+                      "type": "constant",
+                      "value": "dodge"
+                    }
+                  ]
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "apply_dodge",
+                "type": "combat_constraint",
+                "subject": "target",
+                "restriction": "forced_dodge",
+                "repeat_save": {
+                  "at": "target_turn_start",
+                  "ability": "wis",
+                  "dc": {
+                    "type": "reference",
+                    "path": "actor.spell_dc"
+                  },
+                  "end_on_success": true
+                }
+              }
+            ]
+          },
+          {
+            "id": "curse_damage",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "all",
+              "args": [
+                {
+                  "type": "operation",
+                  "op": "not",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "roll.save.success"
+                    }
+                  ]
+                },
+                {
+                  "type": "operation",
+                  "op": "eq",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "choice.ability"
+                    },
+                    {
+                      "type": "constant",
+                      "value": "damage"
+                    }
+                  ]
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "apply_damage",
+                "type": "ongoing_effect",
+                "operation": "install",
+                "spec_id": "spell.bestow_curse.damage",
+                "subject": "target"
+              }
+            ]
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 60
+          },
+          "concentration": true
+        },
+        "stacking": {
+          "group": "spell.bestow_curse",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      },
+      {
+        "id": "curse_damage",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 5
+          },
+          "requires_line_of_effect": false
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "curse_damage",
+            "type": "roll",
+            "count": {
+              "type": "constant",
+              "value": 1
+            },
+            "sides": 8,
+            "add": {
+              "type": "constant",
+              "value": 0
+            }
+          },
+          {
+            "id": "damage",
+            "type": "damage",
+            "subject": "target",
+            "amount": {
+              "type": "reference",
+              "path": "roll.curse_damage.total"
+            },
+            "damage_type": "necrotic"
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": [
+      "spell.bestow_curse.components",
+      "spell.bestow_curse.str",
+      "spell.bestow_curse.dex",
+      "spell.bestow_curse.con",
+      "spell.bestow_curse.int",
+      "spell.bestow_curse.wis",
+      "spell.bestow_curse.cha",
+      "spell.bestow_curse.attack",
+      "spell.bestow_curse.damage"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.bestow_curse.components",
+      "kind": "material_casting",
+      "applies_to": [
+        "spell.bestow_curse"
+      ],
+      "verbal": true,
+      "somatic": true,
+      "free_hand": "required",
+      "requirements": [],
+      "consume_at": "attempt",
+      "inventory_owner": "caster",
+      "failure_releases_reservation": true
+    },
+    {
+      "id": "spell.bestow_curse.str",
+      "kind": "ongoing_effects",
+      "applies_to": [
+        "spell.bestow_curse"
+      ],
+      "source_definition_id": "spell.bestow_curse",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 60
+        },
+        "concentration": true,
+        "repeat_save": {
+          "at": "target_turn_start",
+          "ability": "wis",
+          "dc": {
+            "type": "reference",
+            "path": "actor.spell_dc"
+          },
+          "end_on_success": true
+        }
+      },
+      "test_modifiers": [
+        {
+          "kinds": [
+            "check",
+            "save"
+          ],
+          "abilities": [
+            "str"
+          ],
+          "mode": "disadvantage"
+        }
+      ]
+    },
+    {
+      "id": "spell.bestow_curse.dex",
+      "kind": "ongoing_effects",
+      "applies_to": [
+        "spell.bestow_curse"
+      ],
+      "source_definition_id": "spell.bestow_curse",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 60
+        },
+        "concentration": true,
+        "repeat_save": {
+          "at": "target_turn_start",
+          "ability": "wis",
+          "dc": {
+            "type": "reference",
+            "path": "actor.spell_dc"
+          },
+          "end_on_success": true
+        }
+      },
+      "test_modifiers": [
+        {
+          "kinds": [
+            "check",
+            "save"
+          ],
+          "abilities": [
+            "dex"
+          ],
+          "mode": "disadvantage"
+        }
+      ]
+    },
+    {
+      "id": "spell.bestow_curse.con",
+      "kind": "ongoing_effects",
+      "applies_to": [
+        "spell.bestow_curse"
+      ],
+      "source_definition_id": "spell.bestow_curse",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 60
+        },
+        "concentration": true,
+        "repeat_save": {
+          "at": "target_turn_start",
+          "ability": "wis",
+          "dc": {
+            "type": "reference",
+            "path": "actor.spell_dc"
+          },
+          "end_on_success": true
+        }
+      },
+      "test_modifiers": [
+        {
+          "kinds": [
+            "check",
+            "save"
+          ],
+          "abilities": [
+            "con"
+          ],
+          "mode": "disadvantage"
+        }
+      ]
+    },
+    {
+      "id": "spell.bestow_curse.int",
+      "kind": "ongoing_effects",
+      "applies_to": [
+        "spell.bestow_curse"
+      ],
+      "source_definition_id": "spell.bestow_curse",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 60
+        },
+        "concentration": true,
+        "repeat_save": {
+          "at": "target_turn_start",
+          "ability": "wis",
+          "dc": {
+            "type": "reference",
+            "path": "actor.spell_dc"
+          },
+          "end_on_success": true
+        }
+      },
+      "test_modifiers": [
+        {
+          "kinds": [
+            "check",
+            "save"
+          ],
+          "abilities": [
+            "int"
+          ],
+          "mode": "disadvantage"
+        }
+      ]
+    },
+    {
+      "id": "spell.bestow_curse.wis",
+      "kind": "ongoing_effects",
+      "applies_to": [
+        "spell.bestow_curse"
+      ],
+      "source_definition_id": "spell.bestow_curse",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 60
+        },
+        "concentration": true,
+        "repeat_save": {
+          "at": "target_turn_start",
+          "ability": "wis",
+          "dc": {
+            "type": "reference",
+            "path": "actor.spell_dc"
+          },
+          "end_on_success": true
+        }
+      },
+      "test_modifiers": [
+        {
+          "kinds": [
+            "check",
+            "save"
+          ],
+          "abilities": [
+            "wis"
+          ],
+          "mode": "disadvantage"
+        }
+      ]
+    },
+    {
+      "id": "spell.bestow_curse.cha",
+      "kind": "ongoing_effects",
+      "applies_to": [
+        "spell.bestow_curse"
+      ],
+      "source_definition_id": "spell.bestow_curse",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 60
+        },
+        "concentration": true,
+        "repeat_save": {
+          "at": "target_turn_start",
+          "ability": "wis",
+          "dc": {
+            "type": "reference",
+            "path": "actor.spell_dc"
+          },
+          "end_on_success": true
+        }
+      },
+      "test_modifiers": [
+        {
+          "kinds": [
+            "check",
+            "save"
+          ],
+          "abilities": [
+            "cha"
+          ],
+          "mode": "disadvantage"
+        }
+      ]
+    },
+    {
+      "id": "spell.bestow_curse.attack",
+      "kind": "ongoing_effects",
+      "applies_to": [
+        "spell.bestow_curse"
+      ],
+      "source_definition_id": "spell.bestow_curse",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 60
+        },
+        "concentration": true,
+        "repeat_save": {
+          "at": "target_turn_start",
+          "ability": "wis",
+          "dc": {
+            "type": "reference",
+            "path": "actor.spell_dc"
+          },
+          "end_on_success": true
+        }
+      },
+      "test_modifiers": [
+        {
+          "kinds": [
+            "attack"
+          ],
+          "mode": "disadvantage",
+          "against_source": true
+        }
+      ]
+    },
+    {
+      "id": "spell.bestow_curse.damage",
+      "kind": "ongoing_effects",
+      "applies_to": [
+        "spell.bestow_curse"
+      ],
+      "source_definition_id": "spell.bestow_curse",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 60
+        },
+        "concentration": true,
+        "repeat_save": {
+          "at": "target_turn_start",
+          "ability": "wis",
+          "dc": {
+            "type": "reference",
+            "path": "actor.spell_dc"
+          },
+          "end_on_success": true
+        }
+      },
+      "melee_hit_range_ft": 5,
+      "callbacks": [
+        {
+          "event": "melee_hit_received",
+          "program": "curse_damage"
+        }
+      ]
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "bestow-curse",
+    "description": "降咒",
+    "source_complete": false,
+    "source_group": [
+      "spell.bestow_curse"
+    ]
+  }
+}

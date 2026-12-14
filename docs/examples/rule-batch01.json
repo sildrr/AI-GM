@@ -1,0 +1,423 @@
+{
+  "batch": "2024-01",
+  "definitions": [
+    {
+      "source_entry": "spell:false-life",
+      "name": "虚假生命",
+      "definition_id": "spell.false_life",
+      "source": {
+        "collection_id": "players-handbook-2024",
+        "document_ids": [
+          "players-handbook-2024:s01061:c000000"
+        ],
+        "file": "玩家手册/玩家手册（2024）.md",
+        "sha256": "bf11148e3d7f5e1288c51aff3c0dc125a90d0257892b6bf57097c4dcdca3ec28",
+        "locator": {
+          "kind": "markdown_lines",
+          "start_line": 9431,
+          "end_line": 9445
+        }
+      },
+      "state": "authored",
+      "semantic_review": "manual",
+      "scope": "complete_source_entry"
+    },
+    {
+      "source_entry": "spell:mass-healing-word",
+      "name": "群体治疗真言",
+      "definition_id": "spell.mass_healing_word",
+      "source": {
+        "collection_id": "players-handbook-2024",
+        "document_ids": [
+          "players-handbook-2024:s01159:c000000"
+        ],
+        "file": "玩家手册/玩家手册（2024）.md",
+        "sha256": "bf11148e3d7f5e1288c51aff3c0dc125a90d0257892b6bf57097c4dcdca3ec28",
+        "locator": {
+          "kind": "markdown_lines",
+          "start_line": 10850,
+          "end_line": 10862
+        }
+      },
+      "state": "authored",
+      "semantic_review": "manual",
+      "scope": "complete_source_entry"
+    },
+    {
+      "source_entry": "spell:heal",
+      "name": "医疗术",
+      "definition_id": "spell.heal",
+      "source": {
+        "collection_id": "players-handbook-2024",
+        "document_ids": [
+          "players-handbook-2024:s01108:c000000"
+        ],
+        "file": "玩家手册/玩家手册（2024）.md",
+        "sha256": "bf11148e3d7f5e1288c51aff3c0dc125a90d0257892b6bf57097c4dcdca3ec28",
+        "locator": {
+          "kind": "markdown_lines",
+          "start_line": 10153,
+          "end_line": 10165
+        }
+      },
+      "state": "authored",
+      "semantic_review": "manual",
+      "scope": "complete_source_entry"
+    },
+    {
+      "source_entry": "spell:lesser-restoration",
+      "name": "次级复原术",
+      "definition_id": "spell.lesser_restoration",
+      "source": {
+        "collection_id": "players-handbook-2024",
+        "document_ids": [
+          "players-handbook-2024:s01140:c000000"
+        ],
+        "file": "玩家手册/玩家手册（2024）.md",
+        "sha256": "bf11148e3d7f5e1288c51aff3c0dc125a90d0257892b6bf57097c4dcdca3ec28",
+        "locator": {
+          "kind": "markdown_lines",
+          "start_line": 10574,
+          "end_line": 10585
+        }
+      },
+      "state": "authored",
+      "semantic_review": "manual",
+      "scope": "complete_source_entry"
+    },
+    {
+      "source_entry": "spell:inflict-wounds",
+      "name": "致伤术",
+      "definition_id": "spell.inflict_wounds",
+      "source": {
+        "collection_id": "players-handbook-2024",
+        "document_ids": [
+          "players-handbook-2024:s01128:c000000"
+        ],
+        "file": "玩家手册/玩家手册（2024）.md",
+        "sha256": "bf11148e3d7f5e1288c51aff3c0dc125a90d0257892b6bf57097c4dcdca3ec28",
+        "locator": {
+          "kind": "markdown_lines",
+          "start_line": 10431,
+          "end_line": 10443
+        }
+      },
+      "state": "authored",
+      "semantic_review": "manual",
+      "scope": "complete_source_entry"
+    },
+    {
+      "source_entry": "spell:acid-splash",
+      "name": "酸液飞溅",
+      "definition_id": "spell.acid_splash",
+      "source": {
+        "collection_id": "players-handbook-2024",
+        "document_ids": [
+          "players-handbook-2024:s00922:c000000"
+        ],
+        "file": "玩家手册/玩家手册（2024）.md",
+        "sha256": "bf11148e3d7f5e1288c51aff3c0dc125a90d0257892b6bf57097c4dcdca3ec28",
+        "locator": {
+          "kind": "markdown_lines",
+          "start_line": 7442,
+          "end_line": 7454
+        }
+      },
+      "state": "authored",
+      "semantic_review": "manual",
+      "scope": "complete_source_entry"
+    },
+    {
+      "source_entry": "spell:ray-of-sickness",
+      "name": "致病射线",
+      "definition_id": "spell.ray_of_sickness",
+      "source": {
+        "collection_id": "players-handbook-2024",
+        "document_ids": [
+          "players-handbook-2024:s01222:c000000"
+        ],
+        "file": "玩家手册/玩家手册（2024）.md",
+        "sha256": "bf11148e3d7f5e1288c51aff3c0dc125a90d0257892b6bf57097c4dcdca3ec28",
+        "locator": {
+          "kind": "markdown_lines",
+          "start_line": 11751,
+          "end_line": 11763
+        }
+      },
+      "state": "authored",
+      "semantic_review": "manual",
+      "scope": "complete_source_entry"
+    },
+    {
+      "source_entry": "spell:longstrider",
+      "name": "大步奔行",
+      "definition_id": "spell.longstrider",
+      "source": {
+        "collection_id": "players-handbook-2024",
+        "document_ids": [
+          "players-handbook-2024:s01147:c000000"
+        ],
+        "file": "玩家手册/玩家手册（2024）.md",
+        "sha256": "bf11148e3d7f5e1288c51aff3c0dc125a90d0257892b6bf57097c4dcdca3ec28",
+        "locator": {
+          "kind": "markdown_lines",
+          "start_line": 10676,
+          "end_line": 10688
+        }
+      },
+      "state": "authored",
+      "semantic_review": "manual",
+      "scope": "complete_source_entry"
+    },
+    {
+      "source_entry": "spell:guidance",
+      "name": "神导术",
+      "definition_id": "spell.guidance",
+      "source": {
+        "collection_id": "players-handbook-2024",
+        "document_ids": [
+          "players-handbook-2024:s01099:c000000"
+        ],
+        "file": "玩家手册/玩家手册（2024）.md",
+        "sha256": "bf11148e3d7f5e1288c51aff3c0dc125a90d0257892b6bf57097c4dcdca3ec28",
+        "locator": {
+          "kind": "markdown_lines",
+          "start_line": 10028,
+          "end_line": 10039
+        }
+      },
+      "state": "authored",
+      "semantic_review": "manual",
+      "scope": "complete_source_entry"
+    },
+    {
+      "source_entry": "spell:misty-step",
+      "name": "迷踪步",
+      "definition_id": "spell.misty_step",
+      "source": {
+        "collection_id": "players-handbook-2024",
+        "document_ids": [
+          "players-handbook-2024:s01173:c000000"
+        ],
+        "file": "玩家手册/玩家手册（2024）.md",
+        "sha256": "bf11148e3d7f5e1288c51aff3c0dc125a90d0257892b6bf57097c4dcdca3ec28",
+        "locator": {
+          "kind": "markdown_lines",
+          "start_line": 11057,
+          "end_line": 11068
+        }
+      },
+      "state": "authored",
+      "semantic_review": "manual",
+      "scope": "complete_source_entry"
+    },
+    {
+      "source_entry": "spell:blindness-deafness",
+      "name": "目盲术／耳聋术",
+      "definition_id": "spell.blindness_deafness",
+      "source": {
+        "collection_id": "players-handbook-2024",
+        "document_ids": [
+          "players-handbook-2024:s00960:c000000"
+        ],
+        "file": "玩家手册/玩家手册（2024）.md",
+        "sha256": "bf11148e3d7f5e1288c51aff3c0dc125a90d0257892b6bf57097c4dcdca3ec28",
+        "locator": {
+          "kind": "markdown_lines",
+          "start_line": 7978,
+          "end_line": 7990
+        }
+      },
+      "state": "authored",
+      "semantic_review": "manual",
+      "scope": "complete_source_entry"
+    },
+    {
+      "source_entry": "feat:tough",
+      "name": "健壮",
+      "definition_id": "feat.tough",
+      "source": {
+        "file": "https://5e.kiwee.top/feats.html#%E5%81%A5%E5%A3%AE_xphb",
+        "url": "https://5e.kiwee.top/feats.html#%E5%81%A5%E5%A3%AE_xphb",
+        "data_url": "https://5e.kiwee.top/data/feats.json",
+        "sha256": "dc3114f04165eef71831d7a507765dfce55275482530eb1663cf76d4bca12769",
+        "pages": [
+          202
+        ],
+        "book": "XPHB",
+        "locator": {
+          "kind": "5etools_entry"
+        }
+      },
+      "state": "authored",
+      "semantic_review": "manual",
+      "scope": "complete_source_entry"
+    },
+    {
+      "source_entry": "feat:resilient",
+      "name": "强健身心",
+      "definition_id": "feat.resilient",
+      "source": {
+        "file": "https://5e.kiwee.top/feats.html#%E5%BC%BA%E5%81%A5%E8%BA%AB%E5%BF%83_xphb",
+        "url": "https://5e.kiwee.top/feats.html#%E5%BC%BA%E5%81%A5%E8%BA%AB%E5%BF%83_xphb",
+        "data_url": "https://5e.kiwee.top/data/feats.json",
+        "sha256": "dc3114f04165eef71831d7a507765dfce55275482530eb1663cf76d4bca12769",
+        "pages": [
+          206
+        ],
+        "book": "XPHB",
+        "locator": {
+          "kind": "5etools_entry"
+        }
+      },
+      "state": "authored",
+      "semantic_review": "manual",
+      "scope": "complete_source_entry"
+    },
+    {
+      "source_entry": "feat:blind-fighting",
+      "name": "盲斗",
+      "definition_id": "feat.blind_fighting",
+      "source": {
+        "collection_id": "players-handbook-2024",
+        "document_ids": [
+          "players-handbook-2024:s00673:c000000"
+        ],
+        "file": "玩家手册/玩家手册（2024）.md",
+        "sha256": "bf11148e3d7f5e1288c51aff3c0dc125a90d0257892b6bf57097c4dcdca3ec28",
+        "locator": {
+          "kind": "markdown_lines",
+          "start_line": 5425,
+          "end_line": 5430
+        }
+      },
+      "state": "authored",
+      "semantic_review": "manual",
+      "scope": "complete_source_entry"
+    },
+    {
+      "source_entry": "feature:wizard-2-scholar",
+      "name": "学者",
+      "definition_id": "feature.scholar",
+      "source": {
+        "collection_id": "players-handbook-2024",
+        "document_ids": [
+          "players-handbook-2024:s00564:c000000"
+        ],
+        "file": "玩家手册/玩家手册（2024）.md",
+        "sha256": "bf11148e3d7f5e1288c51aff3c0dc125a90d0257892b6bf57097c4dcdca3ec28",
+        "locator": {
+          "kind": "markdown_lines",
+          "start_line": 4168,
+          "end_line": 4171
+        }
+      },
+      "state": "authored",
+      "semantic_review": "manual",
+      "scope": "complete_source_entry"
+    },
+    {
+      "source_entry": "feature:fighter-2-tactical-mind",
+      "name": "战术思维",
+      "definition_id": "feature.tactical_mind",
+      "source": {
+        "collection_id": "players-handbook-2024",
+        "document_ids": [
+          "players-handbook-2024:s00392:c000000"
+        ],
+        "file": "玩家手册/玩家手册（2024）.md",
+        "sha256": "bf11148e3d7f5e1288c51aff3c0dc125a90d0257892b6bf57097c4dcdca3ec28",
+        "locator": {
+          "kind": "markdown_lines",
+          "start_line": 3004,
+          "end_line": 3007
+        }
+      },
+      "state": "authored",
+      "semantic_review": "manual",
+      "scope": "complete_source_entry"
+    },
+    {
+      "source_entry": "feature:trickery-domain-3-blessing-of-the-trickster",
+      "name": "诡术祝福",
+      "definition_id": "feature.blessing_of_the_trickster",
+      "source": {
+        "file": "https://5e.kiwee.top/classes.html#%E7%89%A7%E5%B8%88_xphb,state:sub_%E8%AF%A1%E6%9C%AF_xphb=b1",
+        "url": "https://5e.kiwee.top/classes.html#%E7%89%A7%E5%B8%88_xphb,state:sub_%E8%AF%A1%E6%9C%AF_xphb=b1",
+        "data_url": "https://5e.kiwee.top/data/class/class-cleric.json",
+        "sha256": "15ae5a2aa89efdca2ef8d0699497e71a113fa89e3e0c75bba6174e2955b9c0c1",
+        "pages": [
+          75
+        ],
+        "book": "XPHB",
+        "locator": {
+          "kind": "5etools_entry"
+        }
+      },
+      "state": "authored",
+      "semantic_review": "manual",
+      "scope": "complete_source_entry"
+    },
+    {
+      "source_entry": "feature:paladin-1-lay-on-hands",
+      "name": "圣疗·治疗",
+      "definition_id": "feature.lay_on_hands",
+      "source": {
+        "collection_id": "players-handbook-2024",
+        "document_ids": [
+          "players-handbook-2024:s00445:c000000"
+        ],
+        "file": "玩家手册/玩家手册（2024）.md",
+        "sha256": "bf11148e3d7f5e1288c51aff3c0dc125a90d0257892b6bf57097c4dcdca3ec28",
+        "locator": {
+          "kind": "markdown_lines",
+          "start_line": 3259,
+          "end_line": 3266
+        }
+      },
+      "state": "authored",
+      "semantic_review": "manual",
+      "scope": "complete_when_group_present"
+    },
+    {
+      "source_entry": "feature:paladin-1-lay-on-hands",
+      "name": "圣疗·祛毒",
+      "definition_id": "feature.lay_on_hands_poison",
+      "source": {
+        "collection_id": "players-handbook-2024",
+        "document_ids": [
+          "players-handbook-2024:s00445:c000000"
+        ],
+        "file": "玩家手册/玩家手册（2024）.md",
+        "sha256": "bf11148e3d7f5e1288c51aff3c0dc125a90d0257892b6bf57097c4dcdca3ec28",
+        "locator": {
+          "kind": "markdown_lines",
+          "start_line": 3259,
+          "end_line": 3266
+        }
+      },
+      "state": "authored",
+      "semantic_review": "manual",
+      "scope": "complete_when_group_present"
+    },
+    {
+      "source_entry": "feature:warrior-of-the-open-hand-6-wholeness-of-body",
+      "name": "混元体",
+      "definition_id": "feature.wholeness_of_body",
+      "source": {
+        "file": "SRD_CC_v5.2.1.pdf",
+        "pages": [
+          52,
+          53
+        ],
+        "sha256": "8974902d109d6e63672d7c490bde9ccf052410503d9cfa768237154fbc5e3d87"
+      },
+      "state": "authored",
+      "semantic_review": "manual",
+      "scope": "complete_source_entry"
+    }
+  ],
+  "deferred": [
+    "Unsupported mechanics are not inferred from names. See RULE-BATCH01.zh-CN.md."
+  ]
+}

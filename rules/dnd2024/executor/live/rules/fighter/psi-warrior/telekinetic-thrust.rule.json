@@ -1,0 +1,105 @@
+{
+  "source_entry": "feature:psi-warrior-7-telekinetic-thrust",
+  "definition": {
+    "id": "feature.telekinetic_thrust",
+    "kind": "feature",
+    "name": "念力突刺",
+    "parameters": [
+      {
+        "id": "effect",
+        "label": "豁免失败后的效果",
+        "kind": "option",
+        "options": [
+          "prone",
+          "move"
+        ],
+        "supply_at": "window"
+      },
+      {
+        "id": "x",
+        "label": "落点格X",
+        "kind": "integer",
+        "minimum": 0,
+        "maximum": 31,
+        "required": false,
+        "supply_at": "window"
+      },
+      {
+        "id": "y",
+        "label": "落点格Y",
+        "kind": "integer",
+        "minimum": 0,
+        "maximum": 31,
+        "required": false,
+        "supply_at": "window"
+      },
+      {
+        "id": "height",
+        "label": "离地高度（尺）",
+        "kind": "integer",
+        "minimum": 0,
+        "maximum": 300,
+        "required": false,
+        "supply_at": "window"
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "psionic_strike_dealt",
+        "subject": "owner",
+        "optional": true
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "resolve_power",
+            "type": "psionic_power",
+            "spec_id": "feature.telekinetic_thrust.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.telekinetic_thrust",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.telekinetic_thrust.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 7,
+    "subclass_id": "psi-warrior"
+  },
+  "mechanics": [
+    {
+      "id": "feature.telekinetic_thrust.policy",
+      "kind": "psionic_power",
+      "applies_to": [
+        "feature.telekinetic_thrust"
+      ],
+      "operation": "telekinetic_thrust"
+    }
+  ],
+  "binding": {
+    "op": "event",
+    "key": "telekinetic_thrust",
+    "description": "念力突刺",
+    "source_complete": true,
+    "source_group": [
+      "feature.telekinetic_thrust"
+    ]
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "source_entry": "feature:fighter-1-weapon-mastery",
+  "definition": {
+    "id": "feature.weapon_mastery",
+    "kind": "feature",
+    "name": "武器精通",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "grant",
+        "event": "passive_sync"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "grant",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "install",
+            "type": "apply_martial_training",
+            "spec_id": "feature.weapon_mastery.policy"
+          }
+        ],
+        "duration": {
+          "kind": "permanent"
+        },
+        "stacking": {
+          "group": "feature.weapon_mastery",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.weapon_mastery.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 1
+  },
+  "mechanics": [
+    {
+      "id": "feature.weapon_mastery.policy",
+      "kind": "martial_training",
+      "applies_to": [
+        "feature.weapon_mastery"
+      ],
+      "mastery_limit": {
+        "type": "scale",
+        "input": {
+          "type": "reference",
+          "path": "actor.class_levels.fighter"
+        },
+        "thresholds": [
+          {
+            "at_least": 1,
+            "value": {
+              "type": "constant",
+              "value": 3
+            }
+          },
+          {
+            "at_least": 4,
+            "value": {
+              "type": "constant",
+              "value": 4
+            }
+          },
+          {
+            "at_least": 10,
+            "value": {
+              "type": "constant",
+              "value": 5
+            }
+          },
+          {
+            "at_least": 16,
+            "value": {
+              "type": "constant",
+              "value": 6
+            }
+          }
+        ],
+        "default": {
+          "type": "constant",
+          "value": 0
+        }
+      }
+    }
+  ],
+  "binding": {
+    "op": "passive",
+    "key": "weapon_mastery",
+    "description": "武器精通",
+    "source_complete": false
+  }
+}

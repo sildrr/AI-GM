@@ -23,6 +23,8 @@ def index_path():
 
 
 def collections():
+    if not index_path().is_file():
+        return []
     with connect() as database:
         return [json.loads(row[0]) for row in database.execute("SELECT data FROM collections ORDER BY id")]
 

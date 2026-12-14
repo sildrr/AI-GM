@@ -1,0 +1,73 @@
+{
+  "source_entry": "feat:unarmed-fighting",
+  "definition": {
+    "id": "feat.unarmed_fighting",
+    "kind": "feat",
+    "name": "徒手战斗",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "grant",
+        "event": "passive_sync"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "grant",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "install",
+            "type": "apply_combat_style",
+            "spec_id": "feat.unarmed_fighting.policy"
+          }
+        ],
+        "duration": {
+          "kind": "permanent"
+        },
+        "stacking": {
+          "group": "feat.unarmed_fighting",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feat.unarmed_fighting.policy"
+    ],
+    "category": "fighting",
+    "minimum_character_level": 1,
+    "repeatable": false
+  },
+  "mechanics": [
+    {
+      "id": "feat.unarmed_fighting.policy",
+      "kind": "combat_style",
+      "applies_to": [
+        "feat.unarmed_fighting"
+      ],
+      "selector": {
+        "category": "unarmed"
+      },
+      "unarmed_die": 6,
+      "empty_hands_die": 8
+    }
+  ],
+  "binding": {
+    "op": "passive",
+    "key": "unarmed_fighting",
+    "description": "徒手战斗",
+    "source_complete": true,
+    "source_group": [
+      "feat.unarmed_fighting",
+      "feat.unarmed_fighting_grapple"
+    ]
+  }
+}

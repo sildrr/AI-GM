@@ -1,0 +1,272 @@
+{
+  "source_entry": "spell:protection-from-energy",
+  "definition": {
+    "id": "spell.protection_from_energy",
+    "kind": "spell",
+    "name": "防护能量",
+    "level": 3,
+    "school": "abjuration",
+    "classes": [
+      "cleric",
+      "druid",
+      "ranger",
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": false,
+      "focus_substitution": false
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 1
+      },
+      {
+        "id": "energy",
+        "kind": "option",
+        "label": "抗性伤害类型",
+        "options": [
+          "acid",
+          "cold",
+          "fire",
+          "lightning",
+          "thunder"
+        ]
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 3,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 5
+          },
+          "willing": true
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "choose_acid",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "eq",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "choice.energy"
+                },
+                {
+                  "type": "constant",
+                  "value": "acid"
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "resist_acid",
+                "type": "combat_constraint",
+                "restriction": "damage_resistance",
+                "damage_types": [
+                  "acid"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "choose_cold",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "eq",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "choice.energy"
+                },
+                {
+                  "type": "constant",
+                  "value": "cold"
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "resist_cold",
+                "type": "combat_constraint",
+                "restriction": "damage_resistance",
+                "damage_types": [
+                  "cold"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "choose_fire",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "eq",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "choice.energy"
+                },
+                {
+                  "type": "constant",
+                  "value": "fire"
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "resist_fire",
+                "type": "combat_constraint",
+                "restriction": "damage_resistance",
+                "damage_types": [
+                  "fire"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "choose_lightning",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "eq",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "choice.energy"
+                },
+                {
+                  "type": "constant",
+                  "value": "lightning"
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "resist_lightning",
+                "type": "combat_constraint",
+                "restriction": "damage_resistance",
+                "damage_types": [
+                  "lightning"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "choose_thunder",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "eq",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "choice.energy"
+                },
+                {
+                  "type": "constant",
+                  "value": "thunder"
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "resist_thunder",
+                "type": "combat_constraint",
+                "restriction": "damage_resistance",
+                "damage_types": [
+                  "thunder"
+                ]
+              }
+            ]
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 3600
+          },
+          "concentration": true
+        },
+        "stacking": {
+          "group": "spell.protection_from_energy",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": []
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "cast",
+    "key": "protection-from-energy",
+    "description": "防护能量",
+    "source_complete": true,
+    "source_group": [
+      "spell.protection_from_energy"
+    ]
+  }
+}

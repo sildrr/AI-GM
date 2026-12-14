@@ -1,0 +1,267 @@
+{
+  "source_entry": "spell:sleet-storm",
+  "definition": {
+    "id": "spell.sleet_storm",
+    "kind": "spell",
+    "name": "雪雨暴",
+    "level": 3,
+    "school": "conjuration",
+    "classes": [
+      "druid",
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "point",
+        "kind": "point",
+        "label": "雪雨暴中心"
+      },
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "雪雨暴中的生物",
+        "required": false,
+        "maximum": 100,
+        "supply_at": "window"
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 3,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "area",
+          "minimum": 0,
+          "maximum": {
+            "type": "constant",
+            "value": 100
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 150
+          },
+          "area": {
+            "shape": "cylinder",
+            "origin": "point",
+            "point_parameter": "point",
+            "radius_ft": 20,
+            "height_ft": 40,
+            "include_origin": true
+          }
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "components",
+            "type": "consume_components",
+            "spec_id": "spell.sleet_storm.components"
+          },
+          {
+            "id": "zone",
+            "type": "create_zone",
+            "spec_id": "spell.sleet_storm.zone",
+            "point_parameter": "point"
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 60
+          },
+          "concentration": true
+        },
+        "stacking": {
+          "group": "spell.sleet_storm",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      },
+      {
+        "id": "sleet",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "requires_line_of_effect": false
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "save",
+            "type": "test",
+            "kind": "save",
+            "subject": "target",
+            "ability": "dex",
+            "dc": {
+              "type": "reference",
+              "path": "actor.spell_dc"
+            },
+            "tags": [
+              "spell"
+            ]
+          },
+          {
+            "id": "failed",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "not",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "roll.save.success"
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "prone",
+                "type": "condition",
+                "subject": "target",
+                "condition": "prone",
+                "operation": "add"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": [
+      "spell.sleet_storm.components",
+      "spell.sleet_storm.zone"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.sleet_storm.components",
+      "kind": "material_casting",
+      "applies_to": [
+        "spell.sleet_storm"
+      ],
+      "verbal": true,
+      "somatic": true,
+      "free_hand": "focus_hand_allowed",
+      "requirements": [
+        {
+          "id": "mini_umbrella",
+          "tags": [
+            "material.sleet_storm"
+          ],
+          "quantity": 1,
+          "consumed": false,
+          "allow_focus": true
+        }
+      ],
+      "consume_at": "attempt",
+      "inventory_owner": "caster",
+      "failure_releases_reservation": true
+    },
+    {
+      "id": "spell.sleet_storm.zone",
+      "kind": "persistent_zones",
+      "applies_to": [
+        "spell.sleet_storm"
+      ],
+      "source_definition_id": "spell.sleet_storm",
+      "geometry": {
+        "shape": "cylinder",
+        "origin": "point",
+        "point_parameter": "point",
+        "radius_ft": 20,
+        "height_ft": 40,
+        "include_origin": true
+      },
+      "anchor": "fixed",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 60
+        },
+        "concentration": true
+      },
+      "affects": [
+        "creature"
+      ],
+      "movement": "difficult",
+      "sight": "heavily_obscured",
+      "callbacks": [
+        {
+          "event": "created",
+          "program": "sleet"
+        },
+        {
+          "event": "enter",
+          "program": "sleet"
+        },
+        {
+          "event": "turn_start",
+          "program": "sleet"
+        }
+      ]
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "sleet-storm",
+    "description": "雪雨暴",
+    "source_complete": false,
+    "source_group": [
+      "spell.sleet_storm"
+    ]
+  }
+}

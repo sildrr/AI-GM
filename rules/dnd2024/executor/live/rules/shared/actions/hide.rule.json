@@ -1,0 +1,50 @@
+{
+  "source_entry": "action:hide",
+  "definition": {
+    "id": "action.hide",
+    "kind": "action",
+    "name": "躲藏",
+    "tags": [
+      "common_action"
+    ],
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "resolve_action",
+            "type": "common_action",
+            "operation": "hide"
+          }
+        ]
+      }
+    ]
+  },
+  "binding": {
+    "op": "action",
+    "key": "hide",
+    "combat_only": true,
+    "description": "在足够遮蔽且不被敌人看见时进行DC15隐匿检定，成功后躲藏。"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "source_entry": "feature:eldritch-knight-15-arcane-charge",
+  "definition": {
+    "id": "feature.arcane_charge_window",
+    "kind": "feature",
+    "name": "奥能冲锋",
+    "parameters": [
+      {
+        "id": "destination",
+        "kind": "point",
+        "label": "传送落点",
+        "supply_at": "window",
+        "required": false
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "feature_used",
+        "subject": "owner",
+        "conditions": [
+          {
+            "type": "operation",
+            "op": "eq",
+            "args": [
+              {
+                "type": "reference",
+                "path": "event.feature_id"
+              },
+              {
+                "type": "constant",
+                "value": "feature.action_surge"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "resolve_knight",
+            "type": "eldritch_knight",
+            "spec_id": "feature.arcane_charge_window.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.arcane_charge_window",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.arcane_charge_window.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 15,
+    "subclass_id": "eldritch-knight"
+  },
+  "mechanics": [
+    {
+      "id": "feature.arcane_charge_window.policy",
+      "kind": "eldritch_knight",
+      "applies_to": [
+        "feature.arcane_charge_window"
+      ],
+      "operation": "grant_charge"
+    }
+  ],
+  "binding": {
+    "op": "event",
+    "key": "arcane_charge_window",
+    "description": "奥能冲锋",
+    "source_complete": true,
+    "combat_only": true,
+    "source_group": [
+      "feature.arcane_charge_window",
+      "feature.arcane_charge"
+    ]
+  }
+}

@@ -1,0 +1,199 @@
+{
+  "source_entry": "spell:hold-person",
+  "definition": {
+    "id": "spell.hold_person",
+    "kind": "spell",
+    "name": "定身类人",
+    "level": 2,
+    "school": "enchantment",
+    "classes": [
+      "bard",
+      "cleric",
+      "druid",
+      "sorcerer",
+      "warlock",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 8
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 2,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "operation",
+            "op": "subtract",
+            "args": [
+              {
+                "type": "reference",
+                "path": "choice.slot"
+              },
+              {
+                "type": "constant",
+                "value": 1
+              }
+            ]
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 60
+          },
+          "requires_sight": true,
+          "predicates": [
+            {
+              "type": "operation",
+              "op": "eq",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "target.creature_type"
+                },
+                {
+                  "type": "constant",
+                  "value": "humanoid"
+                }
+              ]
+            }
+          ]
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "each",
+            "type": "for_each_target",
+            "steps": [
+              {
+                "id": "save",
+                "type": "test",
+                "kind": "save",
+                "subject": "target",
+                "ability": "wis",
+                "dc": {
+                  "type": "reference",
+                  "path": "actor.spell_dc"
+                },
+                "tags": [
+                  "spell"
+                ]
+              },
+              {
+                "id": "failed",
+                "type": "branch",
+                "condition": {
+                  "type": "operation",
+                  "op": "not",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "roll.save.success"
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "id": "paralyzed",
+                    "type": "condition",
+                    "subject": "target",
+                    "condition": "paralyzed",
+                    "operation": "add"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 60
+          },
+          "concentration": true,
+          "repeat_save": {
+            "at": "target_turn_end",
+            "ability": "wis",
+            "dc": {
+              "type": "reference",
+              "path": "actor.spell_dc"
+            },
+            "end_on_success": true
+          }
+        },
+        "stacking": {
+          "group": "spell.hold_person",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": []
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "cast",
+    "key": "hold-person",
+    "description": "定身类人",
+    "source_complete": true,
+    "source_group": [
+      "spell.hold_person"
+    ]
+  }
+}

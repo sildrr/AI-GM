@@ -1,0 +1,667 @@
+{
+  "schema_version": "0.2.0",
+  "id": "v2.template.spell",
+  "execution": {
+    "atomic_unit": "single_intent",
+    "idempotency": "request_id",
+    "revalidate": "revision_and_control_version",
+    "randomness": "server_recorded",
+    "decisions": "persisted_suspend_resume",
+    "simultaneous": "priority_then_controller_choice",
+    "source_revision": "pin_at_activation",
+    "unsupported": "reject_or_explicit_adjudication",
+    "max_events_per_intent": 128
+  },
+  "resources": [
+    {
+      "id": "spellcasting.slots",
+      "name": "施法法术位",
+      "kind": "spell_slots",
+      "slot_table": {
+        "type": "reference",
+        "path": "actor.spellcasting.slot_table"
+      },
+      "recoveries": [
+        {
+          "event": "long_rest",
+          "mode": "fill"
+        }
+      ]
+    }
+  ],
+  "imports": [],
+  "definitions": [
+    {
+      "id": "spell.fireball",
+      "kind": "spell",
+      "tags": [
+        "magic",
+        "spell"
+      ],
+      "name": "火球术",
+      "external_mechanisms": [],
+      "level": 3,
+      "school": "evocation",
+      "classes": [
+        "wizard",
+        "sorcerer"
+      ],
+      "components": {
+        "verbal": true,
+        "somatic": true,
+        "material": true,
+        "focus_substitution": true
+      },
+      "provenance": {
+        "edition": "2024",
+        "srd_version": "5.2.1",
+        "content_ids": [
+          "spell:fireball"
+        ],
+        "sources": [
+          {
+            "document": "玩家手册/玩家手册（2024）.md",
+            "locator": "{\"kind\": \"markdown_lines\", \"start_line\": 9600, \"end_line\": 9614}",
+            "sha256": "bf11148e3d7f5e1288c51aff3c0dc125a90d0257892b6bf57097c4dcdca3ec28"
+          }
+        ],
+        "review": "draft",
+        "revision": 1
+      },
+      "parameters": [
+        {
+          "id": "center",
+          "kind": "point",
+          "label": "选择爆炸中心"
+        },
+        {
+          "id": "slot",
+          "kind": "integer",
+          "label": "选择法术位环阶",
+          "minimum": 3,
+          "maximum": 9
+        }
+      ],
+      "triggers": [
+        {
+          "id": "use",
+          "event": "activate"
+        }
+      ],
+      "programs": [
+        {
+          "trigger": "use",
+          "costs": [
+            {
+              "kind": "action",
+              "amount": {
+                "type": "constant",
+                "value": 1
+              },
+              "id": "cost_0"
+            },
+            {
+              "kind": "spell_slot",
+              "amount": {
+                "type": "constant",
+                "value": 1
+              },
+              "resource_id": "spellcasting.slots",
+              "rank": {
+                "type": "reference",
+                "path": "choice.slot"
+              },
+              "id": "cost_1"
+            }
+          ],
+          "target": {
+            "entity": "area",
+            "selection": "all_eligible",
+            "minimum": 0,
+            "maximum": {
+              "type": "constant",
+              "value": 100
+            },
+            "range_ft": {
+              "type": "constant",
+              "value": 150
+            },
+            "area": {
+              "shape": "sphere",
+              "origin": "point",
+              "point_parameter": "center",
+              "radius_ft": 20
+            }
+          },
+          "steps": [
+            {
+              "id": "blast",
+              "type": "roll",
+              "count": {
+                "type": "operation",
+                "op": "add",
+                "args": [
+                  {
+                    "type": "constant",
+                    "value": 8
+                  },
+                  {
+                    "type": "operation",
+                    "op": "subtract",
+                    "args": [
+                      {
+                        "type": "reference",
+                        "path": "choice.slot"
+                      },
+                      {
+                        "type": "constant",
+                        "value": 3
+                      }
+                    ]
+                  }
+                ]
+              },
+              "sides": 6,
+              "sharing": "per_cast"
+            },
+            {
+              "id": "targets",
+              "type": "for_each_target",
+              "steps": [
+                {
+                  "id": "save",
+                  "type": "test",
+                  "kind": "save",
+                  "subject": "target",
+                  "ability": "dex",
+                  "dc": {
+                    "type": "reference",
+                    "path": "actor.spell_dc"
+                  },
+                  "tags": [
+                    "spell"
+                  ]
+                },
+                {
+                  "id": "save_branch",
+                  "type": "branch",
+                  "condition": {
+                    "type": "reference",
+                    "path": "roll.save.success"
+                  },
+                  "then": [
+                    {
+                      "id": "half",
+                      "type": "damage",
+                      "subject": "target",
+                      "damage_type": "fire",
+                      "amount": {
+                        "type": "operation",
+                        "op": "floor",
+                        "args": [
+                          {
+                            "type": "operation",
+                            "op": "divide",
+                            "args": [
+                              {
+                                "type": "reference",
+                                "path": "roll.blast.total"
+                              },
+                              {
+                                "type": "constant",
+                                "value": 2
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "tags": [
+                        "spell"
+                      ]
+                    }
+                  ],
+                  "otherwise": [
+                    {
+                      "id": "full",
+                      "type": "damage",
+                      "subject": "target",
+                      "damage_type": "fire",
+                      "amount": {
+                        "type": "reference",
+                        "path": "roll.blast.total"
+                      },
+                      "tags": [
+                        "spell"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "id": "program_0"
+        },
+        {
+          "id": "ignite",
+          "trigger": "use",
+          "target": {
+            "entity": "area",
+            "selection": "all_eligible",
+            "minimum": 0,
+            "maximum": {
+              "type": "constant",
+              "value": 100
+            },
+            "range_ft": {
+              "type": "constant",
+              "value": 150
+            },
+            "area": {
+              "shape": "sphere",
+              "origin": "point",
+              "point_parameter": "center",
+              "radius_ft": 20
+            },
+            "affected_entities": [
+              "object"
+            ],
+            "predicates": [
+              {
+                "type": "reference",
+                "path": "target.is_flammable"
+              },
+              {
+                "type": "operation",
+                "op": "not",
+                "args": [
+                  {
+                    "type": "reference",
+                    "path": "target.is_worn_or_carried"
+                  }
+                ]
+              }
+            ]
+          },
+          "steps": [
+            {
+              "id": "ignite_objects",
+              "type": "object_operation",
+              "spec_id": "mechanic.objects_inventory",
+              "operation": "ignite"
+            }
+          ]
+        }
+      ],
+      "mechanic_ids": [
+        "mechanic.objects_inventory"
+      ]
+    }
+  ],
+  "context": [
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.id"
+      },
+      "value_type": "actor_id",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "target.id"
+      },
+      "value_type": "actor_id",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.level"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.int_mod"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.dex_mod"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.con_mod"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.spell_dc"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.speed.current"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.speed.maximum"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "target.speed.current"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.save_proficiencies"
+      },
+      "value_type": "string_list",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.spellcasting.slot_table"
+      },
+      "value_type": "slot_table",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.arcane_recovery_window"
+      },
+      "value_type": "boolean",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.ability_scores_before_grant"
+      },
+      "value_type": "map_number",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.id"
+      },
+      "value_type": "event_id",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.actor_id"
+      },
+      "value_type": "actor_id",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.sequence.id"
+      },
+      "value_type": "event_id",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.roll.handle"
+      },
+      "value_type": "event_id",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.window.accepted"
+      },
+      "value_type": "boolean",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.rest_kind"
+      },
+      "value_type": "string",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "instance.active_effect_id"
+      },
+      "value_type": "effect_id",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "target.dead_seconds"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "target.is_flammable"
+      },
+      "value_type": "boolean",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "target.is_worn_or_carried"
+      },
+      "value_type": "boolean",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.trigger_observed"
+      },
+      "value_type": "boolean",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "world.clock.seconds"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.barbarian"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.bard"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.cleric"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.druid"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.fighter"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.monk"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.paladin"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.ranger"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.rogue"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.sorcerer"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.warlock"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.wizard"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    }
+  ],
+  "mechanics": [
+    {
+      "id": "mechanic.objects_inventory",
+      "kind": "objects_inventory",
+      "applies_to": [
+        "spell.fireball"
+      ],
+      "object_kind": "flammable",
+      "operations": [
+        "ignite"
+      ],
+      "quantity": {
+        "type": "constant",
+        "value": 1
+      },
+      "ownership": "preserve",
+      "trade": "gm_review",
+      "duration": {
+        "kind": "instant"
+      },
+      "expiration": "remain"
+    }
+  ]
+}

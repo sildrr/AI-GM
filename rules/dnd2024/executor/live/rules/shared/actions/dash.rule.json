@@ -1,0 +1,58 @@
+{
+  "source_entry": "action:dash",
+  "definition": {
+    "id": "action.dash",
+    "kind": "action",
+    "name": "疾走",
+    "tags": [
+      "movement"
+    ],
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "movement",
+            "type": "grant_budget",
+            "subject": "actor",
+            "budget": "movement",
+            "amount": {
+              "type": "reference",
+              "path": "actor.speed.maximum"
+            },
+            "allowed_actions": [
+              "move"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "binding": {
+    "op": "action",
+    "key": "dash",
+    "combat_only": true,
+    "description": "增加等同当前速度的本回合移动预算。"
+  }
+}

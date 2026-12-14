@@ -1,0 +1,73 @@
+{
+  "source_entry": "feature:wiki-option-commander-s-strike",
+  "definition": {
+    "id": "feature.maneuver_commanders_strike",
+    "kind": "feature",
+    "name": "指挥官奇袭",
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标生物",
+        "minimum": 1,
+        "maximum": 1
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "execute_maneuver",
+            "type": "battle_maneuver",
+            "spec_id": "feature.maneuver_commanders_strike.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.maneuver_commanders_strike",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.maneuver_commanders_strike.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 3,
+    "subclass_id": "battle-master"
+  },
+  "mechanics": [
+    {
+      "id": "feature.maneuver_commanders_strike.policy",
+      "kind": "battle_maneuver",
+      "applies_to": [
+        "feature.maneuver_commanders_strike"
+      ],
+      "operation": "maneuver",
+      "maneuver": "commanders_strike"
+    }
+  ],
+  "binding": {
+    "op": "feature",
+    "key": "maneuver_commanders_strike",
+    "description": "替换攻击动作中的一次攻击，耗一枚卓越骰；伙伴自主选择用反应发动一次武器或徒手攻击，不额外消耗附赠动作。",
+    "source_complete": true,
+    "combat_only": true,
+    "target_ui": "optional"
+  }
+}

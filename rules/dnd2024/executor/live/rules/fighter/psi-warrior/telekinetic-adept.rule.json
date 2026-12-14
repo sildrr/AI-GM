@@ -1,0 +1,71 @@
+{
+  "source_entry": "feature:psi-warrior-7-telekinetic-adept",
+  "definition": {
+    "id": "feature.telekinetic_adept",
+    "kind": "feature",
+    "name": "念力精通",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "grant",
+        "event": "passive_sync"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "grant",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "resolve_power",
+            "type": "psionic_power",
+            "spec_id": "feature.telekinetic_adept.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.telekinetic_adept",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        },
+        "duration": {
+          "kind": "permanent"
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.telekinetic_adept.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 7,
+    "subclass_id": "psi-warrior"
+  },
+  "mechanics": [
+    {
+      "id": "feature.telekinetic_adept.policy",
+      "kind": "psionic_power",
+      "applies_to": [
+        "feature.telekinetic_adept"
+      ],
+      "operation": "training"
+    }
+  ],
+  "binding": {
+    "op": "passive",
+    "key": "telekinetic_adept",
+    "description": "念力精通",
+    "source_complete": true,
+    "source_group": [
+      "feature.psi_powered_leap",
+      "feature.psi_fly_move",
+      "feature.telekinetic_thrust",
+      "feature.telekinetic_adept"
+    ]
+  }
+}

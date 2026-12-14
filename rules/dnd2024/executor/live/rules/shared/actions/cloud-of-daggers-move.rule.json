@@ -1,0 +1,66 @@
+{
+  "source_entry": "spell:cloud-of-daggers",
+  "mechanics": [],
+  "definition": {
+    "id": "action.cloud_of_daggers_move",
+    "name": "匕首之云：传送区域",
+    "kind": "action",
+    "tags": [
+      "magic"
+    ],
+    "parameters": [
+      {
+        "id": "point",
+        "kind": "point",
+        "label": "传送落点"
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "mechanic_ids": [
+      "spell.cloud_of_daggers.control"
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "move_cloud",
+            "type": "ongoing_effect",
+            "operation": "continue",
+            "spec_id": "spell.cloud_of_daggers.control"
+          }
+        ]
+      }
+    ]
+  },
+  "binding": {
+    "op": "feature",
+    "key": "cloud_of_daggers_move",
+    "combat_only": true,
+    "source_complete": true,
+    "description": "后续回合以魔法动作将原匕首区域传送至多30尺，不再次施法。",
+    "source_group": [
+      "spell.cloud_of_daggers",
+      "action.cloud_of_daggers_move"
+    ]
+  }
+}

@@ -1,0 +1,198 @@
+{
+  "source_entry": "spell:darkness",
+  "definition": {
+    "id": "spell.darkness",
+    "kind": "spell",
+    "name": "黑暗术",
+    "level": 2,
+    "school": "evocation",
+    "classes": [
+      "sorcerer",
+      "warlock",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": false,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "point",
+        "kind": "point",
+        "label": "黑暗区域中心"
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 2,
+        "maximum": 9
+      },
+      {
+        "id": "sculpt",
+        "kind": "actor",
+        "label": "塑形法术保护目标",
+        "required": false,
+        "minimum": 0,
+        "maximum": 10
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "area",
+          "minimum": 0,
+          "maximum": {
+            "type": "constant",
+            "value": 100
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 60
+          },
+          "area": {
+            "shape": "sphere",
+            "origin": "point",
+            "point_parameter": "point",
+            "radius_ft": 15,
+            "include_origin": true
+          }
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "components",
+            "type": "consume_components",
+            "spec_id": "spell.darkness.components"
+          },
+          {
+            "id": "darkness",
+            "type": "create_zone",
+            "spec_id": "spell.darkness.zone",
+            "point_parameter": "point"
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 600
+          },
+          "concentration": true
+        },
+        "stacking": {
+          "group": "spell.darkness",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "spell.darkness.components",
+      "spell.darkness.zone"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.darkness.components",
+      "kind": "material_casting",
+      "applies_to": [
+        "spell.darkness"
+      ],
+      "verbal": true,
+      "somatic": false,
+      "free_hand": "focus_hand_allowed",
+      "requirements": [
+        {
+          "id": "fur_and_coal",
+          "tags": [
+            "material.darkness"
+          ],
+          "quantity": 1,
+          "consumed": false,
+          "allow_focus": true
+        }
+      ],
+      "consume_at": "attempt",
+      "inventory_owner": "caster",
+      "failure_releases_reservation": true
+    },
+    {
+      "id": "spell.darkness.zone",
+      "kind": "persistent_zones",
+      "applies_to": [
+        "spell.darkness"
+      ],
+      "source_definition_id": "spell.darkness",
+      "geometry": {
+        "shape": "sphere",
+        "origin": "point",
+        "point_parameter": "point",
+        "radius_ft": 15,
+        "include_origin": true
+      },
+      "anchor": "fixed",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 600
+        },
+        "concentration": true
+      },
+      "affects": [
+        "creature"
+      ],
+      "movement": "normal",
+      "sight": "magical_darkness"
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "darkness",
+    "description": "黑暗术",
+    "source_complete": false,
+    "source_group": [
+      "spell.darkness"
+    ]
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "source_entry": "feature:wiki-option-rally",
+  "definition": {
+    "id": "feature.maneuver_rally",
+    "kind": "feature",
+    "name": "重整旗鼓",
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标生物",
+        "minimum": 1,
+        "maximum": 1
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "bonus",
+            "kind": "bonus",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "execute_maneuver",
+            "type": "battle_maneuver",
+            "spec_id": "feature.maneuver_rally.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.maneuver_rally",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.maneuver_rally.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 3,
+    "subclass_id": "battle-master"
+  },
+  "mechanics": [
+    {
+      "id": "feature.maneuver_rally.policy",
+      "kind": "battle_maneuver",
+      "applies_to": [
+        "feature.maneuver_rally"
+      ],
+      "operation": "maneuver",
+      "maneuver": "rally"
+    }
+  ],
+  "binding": {
+    "op": "feature",
+    "key": "maneuver_rally",
+    "description": "附赠动作，30尺内能看见你或听到你的伙伴获得卓越骰+战士等级一半（向下取整）的临时HP。",
+    "source_complete": true,
+    "combat_only": true,
+    "target_ui": "optional"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "source_entry": "feature:eldritch-knight-10-eldritch-strike",
+  "definition": {
+    "id": "feature.eldritch_strike",
+    "kind": "feature",
+    "name": "奥法打击",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "grant",
+        "event": "passive_sync"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "grant",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "resolve_knight",
+            "type": "eldritch_knight",
+            "spec_id": "feature.eldritch_strike.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.eldritch_strike",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        },
+        "duration": {
+          "kind": "permanent"
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.eldritch_strike.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 10,
+    "subclass_id": "eldritch-knight"
+  },
+  "mechanics": [
+    {
+      "id": "feature.eldritch_strike.policy",
+      "kind": "eldritch_knight",
+      "applies_to": [
+        "feature.eldritch_strike"
+      ],
+      "operation": "eldritch_strike"
+    }
+  ],
+  "binding": {
+    "op": "passive",
+    "key": "eldritch_strike",
+    "description": "奥法打击",
+    "source_complete": true,
+    "source_group": [
+      "feature.eldritch_strike"
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "source_entry": "feature:fighter-9-tactical-master",
+  "definition": {
+    "id": "feature.tactical_master",
+    "kind": "feature",
+    "name": "战术主宰",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "grant",
+        "event": "passive_sync"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "grant",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "install",
+            "type": "apply_martial_training",
+            "spec_id": "feature.tactical_master.policy"
+          }
+        ],
+        "duration": {
+          "kind": "permanent"
+        },
+        "stacking": {
+          "group": "feature.tactical_master",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.tactical_master.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 9
+  },
+  "mechanics": [
+    {
+      "id": "feature.tactical_master.policy",
+      "kind": "martial_training",
+      "applies_to": [
+        "feature.tactical_master"
+      ],
+      "mastery_replacements": [
+        "push",
+        "sap",
+        "slow"
+      ]
+    }
+  ],
+  "binding": {
+    "op": "passive",
+    "key": "tactical_master",
+    "description": "战术主宰",
+    "source_complete": true
+  }
+}

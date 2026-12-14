@@ -1,0 +1,100 @@
+{
+  "source_entry": "feat:defense",
+  "definition": {
+    "id": "feat.defense",
+    "kind": "feat",
+    "name": "防御",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "grant",
+        "event": "passive_sync"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "grant",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "grant",
+            "type": "apply_derived",
+            "spec_id": "feat.defense.stats"
+          }
+        ],
+        "duration": {
+          "kind": "permanent"
+        },
+        "stacking": {
+          "group": "feat.defense",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feat.defense.stats"
+    ],
+    "category": "fighting",
+    "minimum_character_level": 1,
+    "repeatable": false
+  },
+  "mechanics": [
+    {
+      "id": "feat.defense.stats",
+      "kind": "derived_statistics",
+      "applies_to": [
+        "feat.defense"
+      ],
+      "nodes": [
+        {
+          "id": "armor_bonus",
+          "statistic": "ac",
+          "operation": "add",
+          "value": {
+            "type": "constant",
+            "value": 1
+          },
+          "conditions": [
+            {
+              "type": "operation",
+              "op": "ne",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "actor.armor"
+                },
+                {
+                  "type": "constant",
+                  "value": "none"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "base_formula_conflict": "highest_eligible",
+      "recompute_on": [
+        "grant",
+        "level",
+        "ability",
+        "equipment",
+        "effect",
+        "form"
+      ]
+    }
+  ],
+  "binding": {
+    "op": "passive",
+    "key": "defense",
+    "description": "防御",
+    "source_complete": true
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "source_entry": "spell:continual-flame",
+  "definition": {
+    "id": "spell.continual_flame",
+    "kind": "spell",
+    "name": "不灭明焰",
+    "level": 2,
+    "school": "evocation",
+    "classes": ["cleric", "wizard"],
+    "components": {"verbal": true, "somatic": true, "material": true, "focus_substitution": false},
+    "tags": ["magic", "spell"],
+    "parameters": [{"id": "recipient", "kind": "actor", "label": "携带光源的目标", "minimum": 1, "maximum": 1}, {"id": "slot", "kind": "integer", "label": "法术位环阶", "minimum": 2, "maximum": 9}],
+    "triggers": [{"id": "use", "event": "activate"}],
+    "programs": [{
+      "id": "resolve",
+      "trigger": "use",
+      "target": {"entity": "creature", "parameter": "recipient", "maximum": {"type": "constant", "value": 1}, "range_ft": {"type": "constant", "value": 5}},
+      "costs": [{"id": "action", "kind": "action", "amount": {"type": "constant", "value": 1}}, {"id": "spell_slot", "kind": "spell_slot", "amount": {"type": "constant", "value": 1}, "resource_id": "spellcasting.slots", "rank": {"type": "reference", "path": "choice.slot"}}],
+      "steps": [{"id": "glow", "type": "ongoing_effect", "operation": "install", "spec_id": "spell.continual_flame.glow", "subject": "target"}],
+      "duration": {"kind": "until_dispelled"},
+      "stacking": {"group": "spell.continual_flame", "policy": "replace_same_source", "identity": ["definition_id", "target_id"]}
+    }],
+    "mechanic_ids": ["spell.continual_flame.glow"]
+  },
+  "mechanics": [{
+    "id": "spell.continual_flame.glow",
+    "kind": "ongoing_effects",
+    "applies_to": ["spell.continual_flame"],
+    "source_definition_id": "spell.continual_flame",
+    "duration": {"kind": "until_dispelled"},
+    "light": {"bright_ft": 20, "dim_ft": 20}
+  }],
+  "binding": {"op": "cast", "key": "continual-flame", "description": "不灭明焰：持续安装明亮20尺、微光20尺的光源；当前以携带光源的生物模拟目标，物件目标与不可熄灭语义仍待接入。", "source_complete": false}
+}

@@ -1,0 +1,66 @@
+{
+  "source_entry": "feature:battle-master-15-relentless",
+  "definition": {
+    "id": "feature.relentless",
+    "kind": "feature",
+    "name": "坚韧",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "grant",
+        "event": "passive_sync"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "grant",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "execute_maneuver",
+            "type": "battle_maneuver",
+            "spec_id": "feature.relentless.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.relentless",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        },
+        "duration": {
+          "kind": "permanent"
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.relentless.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 15,
+    "subclass_id": "battle-master"
+  },
+  "mechanics": [
+    {
+      "id": "feature.relentless.policy",
+      "kind": "battle_maneuver",
+      "applies_to": [
+        "feature.relentless"
+      ],
+      "operation": "training",
+      "relentless": true
+    }
+  ],
+  "binding": {
+    "op": "passive",
+    "key": "relentless",
+    "description": "坚韧",
+    "source_complete": true
+  }
+}

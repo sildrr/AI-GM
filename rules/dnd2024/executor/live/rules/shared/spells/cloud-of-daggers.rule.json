@@ -1,0 +1,310 @@
+{
+  "source_entry": "spell:cloud-of-daggers",
+  "definition": {
+    "id": "spell.cloud_of_daggers",
+    "kind": "spell",
+    "name": "匕首之云",
+    "level": 2,
+    "school": "conjuration",
+    "classes": [
+      "bard",
+      "sorcerer",
+      "warlock",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "point",
+        "kind": "point",
+        "label": "匕首区域中心"
+      },
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "区域伤害接收者",
+        "required": false,
+        "maximum": 100,
+        "supply_at": "window"
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 2,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "area",
+          "minimum": 0,
+          "maximum": {
+            "type": "constant",
+            "value": 100
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 60
+          },
+          "area": {
+            "shape": "cube",
+            "origin": "point",
+            "point_parameter": "point",
+            "length_ft": 5,
+            "include_origin": true
+          }
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "cloud",
+            "type": "create_zone",
+            "spec_id": "spell.cloud_of_daggers.zone",
+            "point_parameter": "point"
+          },
+          {
+            "id": "control",
+            "type": "ongoing_effect",
+            "operation": "install",
+            "spec_id": "spell.cloud_of_daggers.control",
+            "subject": "actor"
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 60
+          },
+          "concentration": true
+        },
+        "stacking": {
+          "group": "spell.cloud_of_daggers",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      },
+      {
+        "id": "cut",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "requires_line_of_effect": false
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "cuts",
+            "type": "roll",
+            "count": {
+              "type": "operation",
+              "op": "multiply",
+              "args": [
+                {
+                  "type": "constant",
+                  "value": 2
+                },
+                {
+                  "type": "reference",
+                  "path": "choice.slot"
+                }
+              ]
+            },
+            "sides": 4,
+            "add": {
+              "type": "constant",
+              "value": 0
+            }
+          },
+          {
+            "id": "damage",
+            "type": "damage",
+            "subject": "target",
+            "amount": {
+              "type": "reference",
+              "path": "roll.cuts.total"
+            },
+            "damage_type": "slashing"
+          }
+        ]
+      },
+      {
+        "id": "shift",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "shift",
+            "type": "relocate_zone",
+            "spec_id": "spell.cloud_of_daggers.zone",
+            "point_parameter": "point"
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": [
+      "spell.cloud_of_daggers.zone",
+      "spell.cloud_of_daggers.control"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.cloud_of_daggers.zone",
+      "kind": "persistent_zones",
+      "applies_to": [
+        "spell.cloud_of_daggers"
+      ],
+      "geometry": {
+        "shape": "cube",
+        "origin": "point",
+        "point_parameter": "point",
+        "length_ft": 5,
+        "include_origin": true
+      },
+      "anchor": "fixed",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 60
+        },
+        "concentration": true
+      },
+      "affects": [
+        "creature"
+      ],
+      "movement": "normal",
+      "sight": "normal",
+      "relocation_range_ft": 30,
+      "callbacks": [
+        {
+          "event": "created",
+          "program": "cut",
+          "limit": {
+            "count": 1,
+            "scope": "turn",
+            "key_by": [
+              {
+                "type": "reference",
+                "path": "target.id"
+              }
+            ]
+          }
+        },
+        {
+          "event": "enter",
+          "program": "cut",
+          "limit": {
+            "count": 1,
+            "scope": "turn",
+            "key_by": [
+              {
+                "type": "reference",
+                "path": "target.id"
+              }
+            ]
+          }
+        },
+        {
+          "event": "turn_end",
+          "program": "cut",
+          "limit": {
+            "count": 1,
+            "scope": "turn",
+            "key_by": [
+              {
+                "type": "reference",
+                "path": "target.id"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "spell.cloud_of_daggers.control",
+      "kind": "ongoing_effects",
+      "applies_to": [
+        "spell.cloud_of_daggers",
+        "action.cloud_of_daggers_move"
+      ],
+      "source_definition_id": "spell.cloud_of_daggers",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 60
+        },
+        "concentration": true
+      },
+      "required_zone_id": "spell.cloud_of_daggers.zone",
+      "continuation_action": "action.cloud_of_daggers_move",
+      "continuation_program": "shift",
+      "continuation_parameters": [
+        "point"
+      ]
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "cloud-of-daggers",
+    "description": "匕首之云",
+    "source_complete": true,
+    "source_group": [
+      "spell.cloud_of_daggers",
+      "action.cloud_of_daggers_move"
+    ]
+  }
+}

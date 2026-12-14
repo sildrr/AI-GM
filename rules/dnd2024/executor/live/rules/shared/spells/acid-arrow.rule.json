@@ -1,0 +1,285 @@
+{
+  "source_entry": "spell:acid-arrow",
+  "definition": {
+    "id": "spell.acid_arrow",
+    "kind": "spell",
+    "name": "强酸箭",
+    "level": 2,
+    "school": "evocation",
+    "classes": [
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 1
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 2,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 90
+          }
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "attack",
+            "type": "test",
+            "kind": "attack",
+            "subject": "actor",
+            "dc": {
+              "type": "reference",
+              "path": "target.ac"
+            },
+            "tags": [
+              "spell",
+              "ranged"
+            ]
+          },
+          {
+            "id": "hit",
+            "type": "branch",
+            "condition": {
+              "type": "reference",
+              "path": "roll.attack.success"
+            },
+            "then": [
+              {
+                "id": "damage_roll",
+                "type": "roll",
+                "count": {
+                  "type": "operation",
+                  "op": "add",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "choice.slot"
+                    },
+                    {
+                      "type": "constant",
+                      "value": 2
+                    }
+                  ]
+                },
+                "sides": 4,
+                "add": {
+                  "type": "constant",
+                  "value": 0
+                }
+              },
+              {
+                "id": "damage",
+                "type": "damage",
+                "subject": "target",
+                "amount": {
+                  "type": "reference",
+                  "path": "roll.damage_roll.total"
+                },
+                "damage_type": "acid"
+              },
+              {
+                "id": "delay",
+                "type": "ongoing_effect",
+                "operation": "install",
+                "spec_id": "spell.acid_arrow.delayed"
+              }
+            ],
+            "otherwise": [
+              {
+                "id": "splash",
+                "type": "roll",
+                "count": {
+                  "type": "operation",
+                  "op": "add",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "choice.slot"
+                    },
+                    {
+                      "type": "constant",
+                      "value": 2
+                    }
+                  ]
+                },
+                "sides": 4,
+                "add": {
+                  "type": "constant",
+                  "value": 0
+                }
+              },
+              {
+                "id": "splash_damage",
+                "type": "damage",
+                "subject": "target",
+                "amount": {
+                  "type": "operation",
+                  "op": "floor",
+                  "args": [
+                    {
+                      "type": "operation",
+                      "op": "divide",
+                      "args": [
+                        {
+                          "type": "reference",
+                          "path": "roll.splash.total"
+                        },
+                        {
+                          "type": "constant",
+                          "value": 2
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "damage_type": "acid"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "later",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "requires_line_of_effect": false
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "later_damage",
+            "type": "roll",
+            "count": {
+              "type": "reference",
+              "path": "choice.slot"
+            },
+            "sides": 4,
+            "add": {
+              "type": "constant",
+              "value": 0
+            }
+          },
+          {
+            "id": "damage",
+            "type": "damage",
+            "subject": "target",
+            "amount": {
+              "type": "reference",
+              "path": "roll.later_damage.total"
+            },
+            "damage_type": "acid"
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": [
+      "spell.acid_arrow.delayed"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.acid_arrow.delayed",
+      "kind": "ongoing_effects",
+      "applies_to": [
+        "spell.acid_arrow"
+      ],
+      "source_definition_id": "spell.acid_arrow",
+      "duration": {
+        "kind": "rounds",
+        "amount": {
+          "type": "constant",
+          "value": 1
+        },
+        "tick": "target_turn_end"
+      },
+      "outside_combat_timeout": "resolve_ended_callback",
+      "callbacks": [
+        {
+          "event": "turn_end",
+          "program": "later"
+        },
+        {
+          "event": "ended",
+          "program": "later"
+        }
+      ]
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "acid-arrow",
+    "description": "强酸箭",
+    "source_complete": false,
+    "aliases": [
+      "melf-s-acid-arrow"
+    ],
+    "source_group": [
+      "spell.acid_arrow"
+    ]
+  }
+}

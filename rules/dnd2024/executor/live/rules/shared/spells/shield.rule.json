@@ -1,0 +1,173 @@
+{
+  "source_entry": "spell:shield",
+  "definition": {
+    "id": "spell.shield",
+    "kind": "spell",
+    "name": "护盾术",
+    "level": 1,
+    "school": "abjuration",
+    "classes": [
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": false,
+      "focus_substitution": false
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 1,
+        "maximum": 9,
+        "supply_at": "window",
+        "required": false
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "reaction",
+            "kind": "reaction",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "armor",
+            "type": "apply_derived",
+            "spec_id": "spell.shield.ac",
+            "subject": "actor"
+          },
+          {
+            "id": "missile_immunity",
+            "type": "combat_constraint",
+            "subject": "actor",
+            "restriction": "spell_damage_immunity",
+            "spell_ids": [
+              "spell.magic_missile"
+            ]
+          }
+        ],
+        "duration": {
+          "kind": "rounds",
+          "amount": {
+            "type": "constant",
+            "value": 1
+          },
+          "tick": "owner_turn_start"
+        },
+        "stacking": {
+          "group": "spell.shield",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "spell.shield.ac"
+    ],
+    "reactions": [
+      {
+        "id": "hit",
+        "event": "attack_would_hit"
+      },
+      {
+        "id": "missiles",
+        "event": "spell_targeted",
+        "conditions": [
+          {
+            "type": "operation",
+            "op": "eq",
+            "args": [
+              {
+                "type": "reference",
+                "path": "event.spell_id"
+              },
+              {
+                "type": "constant",
+                "value": "spell.magic_missile"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.shield.ac",
+      "kind": "derived_statistics",
+      "applies_to": [
+        "spell.shield"
+      ],
+      "nodes": [
+        {
+          "id": "shield",
+          "statistic": "ac",
+          "operation": "add",
+          "value": {
+            "type": "constant",
+            "value": 5
+          }
+        }
+      ],
+      "base_formula_conflict": "highest_eligible",
+      "recompute_on": [
+        "grant",
+        "level",
+        "ability",
+        "equipment",
+        "effect",
+        "form"
+      ]
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "shield",
+    "description": "护盾术",
+    "source_complete": true,
+    "source_group": [
+      "spell.shield"
+    ]
+  }
+}

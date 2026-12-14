@@ -1,0 +1,174 @@
+{
+  "source_entry": "spell:hypnotic-pattern",
+  "definition": {
+    "id": "spell.hypnotic_pattern",
+    "kind": "spell",
+    "name": "催眠图纹",
+    "level": 3,
+    "school": "illusion",
+    "classes": [
+      "bard",
+      "sorcerer",
+      "warlock",
+      "wizard"
+    ],
+    "components": {
+      "verbal": false,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "point",
+        "kind": "point",
+        "label": "图纹区域中心"
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 3,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "area",
+          "minimum": 0,
+          "maximum": {
+            "type": "constant",
+            "value": 100
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 120
+          },
+          "area": {
+            "shape": "cube",
+            "origin": "point",
+            "point_parameter": "point",
+            "length_ft": 30,
+            "include_origin": true
+          },
+          "area_requires_vision": true
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "each",
+            "type": "for_each_target",
+            "steps": [
+              {
+                "id": "trance",
+                "type": "ongoing_effect",
+                "operation": "install",
+                "spec_id": "spell.hypnotic_pattern.control"
+              }
+            ]
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 60
+          },
+          "concentration": true
+        },
+        "stacking": {
+          "group": "spell.hypnotic_pattern",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "spell.hypnotic_pattern.control"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.hypnotic_pattern.control",
+      "kind": "ongoing_effects",
+      "applies_to": [
+        "spell.hypnotic_pattern"
+      ],
+      "source_definition_id": "spell.hypnotic_pattern",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 60
+        },
+        "concentration": true
+      },
+      "control": {
+        "save_ability": "wis",
+        "save_dc": {
+          "type": "reference",
+          "path": "actor.spell_dc"
+        },
+        "required_condition": "charmed",
+        "damage_response": "end",
+        "rouse_range_ft": 5,
+        "stages": [
+          {
+            "granted_conditions": [
+              "charmed",
+              "incapacitated"
+            ],
+            "speed_zero": true
+          }
+        ]
+      }
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "hypnotic-pattern",
+    "description": "催眠图纹",
+    "source_complete": true,
+    "source_group": [
+      "spell.hypnotic_pattern"
+    ]
+  }
+}

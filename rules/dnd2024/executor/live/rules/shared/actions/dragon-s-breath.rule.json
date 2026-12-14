@@ -1,0 +1,82 @@
+{
+  "source_entry": "spell:dragon-s-breath",
+  "mechanics": [],
+  "definition": {
+    "id": "action.dragon_s_breath",
+    "name": "龙息术：喷吐",
+    "kind": "action",
+    "tags": [
+      "magic"
+    ],
+    "parameters": [
+      {
+        "id": "direction",
+        "kind": "direction",
+        "label": "喷吐方向",
+        "required": false
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "mechanic_ids": [
+      "spell.dragon_s_breath.breath"
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "area",
+          "minimum": 0,
+          "maximum": {
+            "type": "constant",
+            "value": 100
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 0
+          },
+          "area": {
+            "shape": "cone",
+            "origin": "actor",
+            "direction_parameter": "direction",
+            "length_ft": 15
+          }
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "continue_breath",
+            "type": "ongoing_effect",
+            "operation": "continue",
+            "spec_id": "spell.dragon_s_breath.breath"
+          }
+        ]
+      }
+    ]
+  },
+  "binding": {
+    "op": "feature",
+    "key": "dragon_s_breath",
+    "combat_only": true,
+    "source_complete": false,
+    "description": "持续期间以魔法动作向15尺锥形区域喷吐所选伤害类型；当前仅支持施法者自身，触及授予他人待补充。",
+    "source_group": [
+      "spell.dragon_s_breath",
+      "action.dragon_s_breath"
+    ]
+  }
+}

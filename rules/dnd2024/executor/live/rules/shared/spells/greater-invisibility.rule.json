@@ -1,0 +1,152 @@
+{
+  "source_entry": "spell:greater-invisibility",
+  "definition": {
+    "id": "spell.greater_invisibility",
+    "kind": "spell",
+    "name": "高等隐形术",
+    "level": 4,
+    "school": "illusion",
+    "classes": [
+      "bard",
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": false,
+      "focus_substitution": false
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 1
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 4,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 5
+          }
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "components",
+            "type": "consume_components",
+            "spec_id": "spell.greater_invisibility.components"
+          },
+          {
+            "id": "each",
+            "type": "for_each_target",
+            "steps": [
+              {
+                "id": "invisible",
+                "type": "condition",
+                "subject": "target",
+                "condition": "invisible",
+                "operation": "add"
+              }
+            ]
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 60
+          },
+          "concentration": true
+        },
+        "stacking": {
+          "group": "spell.greater_invisibility",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "spell.greater_invisibility.components"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.greater_invisibility.components",
+      "kind": "material_casting",
+      "applies_to": [
+        "spell.greater_invisibility"
+      ],
+      "verbal": true,
+      "somatic": true,
+      "free_hand": "required",
+      "requirements": [],
+      "consume_at": "attempt",
+      "inventory_owner": "caster",
+      "failure_releases_reservation": true
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "greater-invisibility",
+    "description": "高等隐形术",
+    "source_complete": true,
+    "source_group": [
+      "spell.greater_invisibility"
+    ]
+  }
+}

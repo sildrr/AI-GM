@@ -1,0 +1,247 @@
+{
+  "source_entry": "spell:witch-bolt",
+  "definition": {
+    "id": "spell.witch_bolt",
+    "kind": "spell",
+    "name": "巫术箭",
+    "level": 1,
+    "school": "evocation",
+    "classes": [
+      "sorcerer",
+      "warlock",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 1
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 1,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 60
+          }
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "attack",
+            "type": "test",
+            "kind": "attack",
+            "subject": "actor",
+            "dc": {
+              "type": "reference",
+              "path": "target.ac"
+            },
+            "tags": [
+              "spell",
+              "ranged"
+            ]
+          },
+          {
+            "id": "hit",
+            "type": "branch",
+            "condition": {
+              "type": "reference",
+              "path": "roll.attack.success"
+            },
+            "then": [
+              {
+                "id": "damage_roll",
+                "type": "roll",
+                "count": {
+                  "type": "operation",
+                  "op": "add",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "choice.slot"
+                    },
+                    {
+                      "type": "constant",
+                      "value": 1
+                    }
+                  ]
+                },
+                "sides": 12,
+                "add": {
+                  "type": "constant",
+                  "value": 0
+                }
+              },
+              {
+                "id": "damage",
+                "type": "damage",
+                "subject": "target",
+                "amount": {
+                  "type": "reference",
+                  "path": "roll.damage_roll.total"
+                },
+                "damage_type": "lightning"
+              }
+            ]
+          },
+          {
+            "id": "link",
+            "type": "ongoing_effect",
+            "operation": "install",
+            "spec_id": "spell.witch_bolt.link"
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 60
+          },
+          "concentration": true
+        },
+        "stacking": {
+          "group": "spell.witch_bolt",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      },
+      {
+        "id": "pulse",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 60
+          }
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "pulse_damage",
+            "type": "roll",
+            "count": {
+              "type": "constant",
+              "value": 1
+            },
+            "sides": 12,
+            "add": {
+              "type": "constant",
+              "value": 0
+            }
+          },
+          {
+            "id": "damage",
+            "type": "damage",
+            "subject": "target",
+            "amount": {
+              "type": "reference",
+              "path": "roll.pulse_damage.total"
+            },
+            "damage_type": "lightning"
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": [
+      "spell.witch_bolt.link"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.witch_bolt.link",
+      "kind": "ongoing_effects",
+      "applies_to": [
+        "spell.witch_bolt",
+        "action.witch_bolt_pulse"
+      ],
+      "source_definition_id": "spell.witch_bolt",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 60
+        },
+        "concentration": true
+      },
+      "maximum_distance_ft": 60,
+      "requires_line_of_effect": true,
+      "continuation_action": "action.witch_bolt_pulse",
+      "continuation_program": "pulse"
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "witch-bolt",
+    "description": "巫术箭",
+    "source_complete": true,
+    "source_group": [
+      "spell.witch_bolt",
+      "action.witch_bolt_pulse"
+    ]
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "source_entry": "spell:mirror-image",
+  "definition": {
+    "id": "spell.mirror_image",
+    "kind": "spell",
+    "name": "镜影术",
+    "level": 2,
+    "school": "illusion",
+    "classes": [
+      "bard",
+      "sorcerer",
+      "warlock",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": false,
+      "focus_substitution": false
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 2,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "images",
+            "type": "ongoing_effect",
+            "operation": "install",
+            "subject": "actor",
+            "spec_id": "spell.mirror_image.decoys"
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 60
+          }
+        },
+        "stacking": {
+          "group": "spell.mirror_image",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "spell.mirror_image.decoys"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.mirror_image.decoys",
+      "kind": "ongoing_effects",
+      "applies_to": [
+        "spell.mirror_image"
+      ],
+      "source_definition_id": "spell.mirror_image",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 60
+        }
+      },
+      "decoys": {
+        "initial_count": 3,
+        "die_sides": 6,
+        "intercept_at_least": 3,
+        "bypass_senses": [
+          "blindsight",
+          "truesight"
+        ]
+      }
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "mirror-image",
+    "description": "镜影术",
+    "source_complete": true,
+    "source_group": [
+      "spell.mirror_image"
+    ]
+  }
+}

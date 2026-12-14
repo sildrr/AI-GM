@@ -1,0 +1,64 @@
+{
+  "source_entry": "feature:wiki-option-commanding-presence",
+  "definition": {
+    "id": "feature.maneuver_commanding_presence",
+    "kind": "feature",
+    "name": "领导风范",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "check_declared",
+        "phase": "before"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "execute_maneuver",
+            "type": "battle_maneuver",
+            "spec_id": "feature.maneuver_commanding_presence.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.maneuver_commanding_presence",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.maneuver_commanding_presence.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 3,
+    "subclass_id": "battle-master"
+  },
+  "mechanics": [
+    {
+      "id": "feature.maneuver_commanding_presence.policy",
+      "kind": "battle_maneuver",
+      "applies_to": [
+        "feature.maneuver_commanding_presence"
+      ],
+      "operation": "maneuver",
+      "maneuver": "commanding_presence"
+    }
+  ],
+  "binding": {
+    "op": "maneuver",
+    "key": "maneuver_commanding_presence",
+    "description": "领导风范",
+    "source_complete": true
+  }
+}

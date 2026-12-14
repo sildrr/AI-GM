@@ -1,0 +1,6 @@
+{
+  "source_entry": "feature:evoker-3-evocation-savant",
+  "definition": {"id": "feature.evoker_evocation_savant", "kind": "feature", "name": "塑能学者", "class_id": "wizard", "subclass_id": "evoker", "minimum_class_level": 3, "parameters": [], "triggers": [{"id": "grant", "event": "passive_sync"}], "programs": [{"id": "record", "trigger": "grant", "target": {"entity": "self"}, "costs": [], "duration": {"kind": "permanent"}, "stacking": {"group": "feature.passive", "policy": "replace_same_source", "identity": ["definition_id", "target_id"]}, "steps": [{"id": "complete", "type": "complete", "outcome": "completed"}]}], "mechanic_ids": []},
+  "mechanics": [],
+  "binding": {"op": "passive", "key": "evoker-3-evocation-savant", "description": "塑能学者来源登记；免费抄录塑能法术的法书操作尚未接入。", "source_complete": false}
+}

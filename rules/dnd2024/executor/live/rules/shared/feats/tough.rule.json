@@ -1,0 +1,94 @@
+{
+  "source_entry": "feat:tough",
+  "definition": {
+    "id": "feat.tough",
+    "kind": "feat",
+    "name": "健壮",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "grant",
+        "event": "passive_sync"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "grant",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "grant",
+            "type": "apply_derived",
+            "spec_id": "feat.tough.stats"
+          }
+        ],
+        "duration": {
+          "kind": "permanent"
+        },
+        "stacking": {
+          "group": "feat.tough",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feat.tough.stats"
+    ],
+    "category": "origin",
+    "minimum_character_level": 1,
+    "repeatable": false
+  },
+  "mechanics": [
+    {
+      "id": "feat.tough.stats",
+      "kind": "derived_statistics",
+      "applies_to": [
+        "feat.tough"
+      ],
+      "nodes": [
+        {
+          "id": "hp",
+          "statistic": "hp_max",
+          "operation": "add",
+          "value": {
+            "type": "operation",
+            "op": "multiply",
+            "args": [
+              {
+                "type": "constant",
+                "value": 2
+              },
+              {
+                "type": "reference",
+                "path": "actor.level"
+              }
+            ]
+          }
+        }
+      ],
+      "base_formula_conflict": "highest_eligible",
+      "recompute_on": [
+        "grant",
+        "level",
+        "ability",
+        "equipment",
+        "effect",
+        "form"
+      ]
+    }
+  ],
+  "binding": {
+    "op": "passive",
+    "key": "tough",
+    "description": "健壮",
+    "source_complete": true
+  }
+}

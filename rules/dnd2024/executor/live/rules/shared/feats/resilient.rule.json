@@ -1,0 +1,94 @@
+{
+  "source_entry": "feat:resilient",
+  "definition": {
+    "id": "feat.resilient",
+    "kind": "feat",
+    "name": "强健身心",
+    "parameters": [
+      {
+        "id": "ability",
+        "kind": "ability",
+        "label": "强健属性"
+      }
+    ],
+    "triggers": [
+      {
+        "id": "grant",
+        "event": "passive_sync"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "grant",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "grant",
+            "type": "apply_derived",
+            "spec_id": "feat.resilient.stats"
+          }
+        ],
+        "duration": {
+          "kind": "permanent"
+        },
+        "stacking": {
+          "group": "feat.resilient",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feat.resilient.stats"
+    ],
+    "category": "general",
+    "minimum_character_level": 4,
+    "repeatable": false
+  },
+  "mechanics": [
+    {
+      "id": "feat.resilient.stats",
+      "kind": "derived_statistics",
+      "applies_to": [
+        "feat.resilient"
+      ],
+      "nodes": [
+        {
+          "id": "save",
+          "statistic": "save",
+          "selector": {
+            "type": "reference",
+            "path": "choice.ability"
+          },
+          "operation": "proficiency",
+          "value": {
+            "type": "constant",
+            "value": 1
+          }
+        }
+      ],
+      "base_formula_conflict": "highest_eligible",
+      "recompute_on": [
+        "grant",
+        "level",
+        "ability",
+        "equipment",
+        "effect",
+        "form"
+      ]
+    }
+  ],
+  "binding": {
+    "op": "passive",
+    "key": "resilient",
+    "description": "强健身心",
+    "source_complete": true
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "source_entry": "spell:false-life",
+  "definition": {
+    "id": "spell.false_life",
+    "kind": "spell",
+    "name": "虚假生命",
+    "level": 1,
+    "school": "necromancy",
+    "classes": [
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 1,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "buffer",
+            "type": "roll",
+            "count": {
+              "type": "constant",
+              "value": 2
+            },
+            "sides": 4,
+            "add": {
+              "type": "operation",
+              "op": "add",
+              "args": [
+                {
+                  "type": "constant",
+                  "value": 4
+                },
+                {
+                  "type": "operation",
+                  "op": "multiply",
+                  "args": [
+                    {
+                      "type": "constant",
+                      "value": 5
+                    },
+                    {
+                      "type": "operation",
+                      "op": "subtract",
+                      "args": [
+                        {
+                          "type": "reference",
+                          "path": "choice.slot"
+                        },
+                        {
+                          "type": "constant",
+                          "value": 1
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "temp",
+            "type": "temporary_hp",
+            "subject": "actor",
+            "amount": {
+              "type": "reference",
+              "path": "roll.buffer.total"
+            }
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": []
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "cast",
+    "key": "false-life",
+    "description": "虚假生命",
+    "source_complete": true
+  }
+}

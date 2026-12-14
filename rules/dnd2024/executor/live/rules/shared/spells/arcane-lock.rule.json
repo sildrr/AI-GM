@@ -1,0 +1,37 @@
+{
+  "source_entry": "spell:arcane-lock",
+  "definition": {
+    "id": "spell.arcane_lock",
+    "kind": "spell",
+    "name": "秘法锁",
+    "level": 2,
+    "school": "abjuration",
+    "classes": ["wizard"],
+    "components": {"verbal": true, "somatic": true, "material": true, "focus_substitution": false},
+    "tags": ["magic", "spell"],
+    "parameters": [
+      {"id": "object", "kind": "object", "label": "锁定物件"},
+      {"id": "slot", "kind": "integer", "label": "法术位环阶", "minimum": 2, "maximum": 9}
+    ],
+    "triggers": [{"id": "use", "event": "activate"}],
+    "programs": [{
+      "id": "resolve",
+      "trigger": "use",
+      "target": {"entity": "self"},
+      "costs": [
+        {"id": "action", "kind": "action", "amount": {"type": "constant", "value": 1}},
+        {"id": "spell_slot", "kind": "spell_slot", "amount": {"type": "constant", "value": 1}, "resource_id": "spellcasting.slots", "rank": {"type": "reference", "path": "choice.slot"}}
+      ],
+      "steps": [
+        {"id": "components", "type": "consume_components", "spec_id": "spell.arcane_lock.components"},
+        {"id": "lock", "type": "object_operation", "operation": "lock", "spec_id": "spell.arcane_lock.object", "object_reference": {"type": "reference", "path": "choice.object"}}
+      ]
+    }],
+    "mechanic_ids": ["spell.arcane_lock.components", "spell.arcane_lock.object"]
+  },
+  "mechanics": [
+    {"id": "spell.arcane_lock.components", "kind": "material_casting", "applies_to": ["spell.arcane_lock"], "verbal": true, "somatic": true, "free_hand": "required", "requirements": [{"id": "gold_dust", "tags": ["material.arcane_lock"], "quantity": 1, "consumed": true, "allow_focus": false}], "consume_at": "attempt", "inventory_owner": "caster", "failure_releases_reservation": true},
+    {"id": "spell.arcane_lock.object", "kind": "objects_inventory", "applies_to": ["spell.arcane_lock"], "object_kind": "lock", "operations": ["lock"], "quantity": {"type": "constant", "value": 1}, "ownership": "preserve", "trade": "forbidden", "duration": {"kind": "until_dispelled"}, "expiration": "remain"}
+  ],
+  "binding": {"op": "cast", "key": "arcane-lock", "description": "秘法锁", "source_complete": false, "combat_only": true, "source_group": ["spell.arcane_lock"]}
+}

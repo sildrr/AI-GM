@@ -1,0 +1,365 @@
+{
+  "source_entry": "spell:haste",
+  "definition": {
+    "id": "spell.haste",
+    "kind": "spell",
+    "name": "加速术",
+    "level": 3,
+    "school": "transmutation",
+    "classes": [
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 1
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 3,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 30
+          },
+          "requires_sight": true,
+          "willing": true
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "components",
+            "type": "consume_components",
+            "spec_id": "spell.haste.components"
+          },
+          {
+            "id": "armor",
+            "type": "apply_derived",
+            "spec_id": "spell.haste.statistics",
+            "subject": "target"
+          },
+          {
+            "id": "effect",
+            "type": "ongoing_effect",
+            "operation": "install",
+            "spec_id": "spell.haste.effect",
+            "subject": "target"
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 60
+          },
+          "concentration": true
+        },
+        "stacking": {
+          "group": "spell.haste",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      },
+      {
+        "id": "grant_haste_action",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          }
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "grant",
+            "type": "grant_restricted_budget",
+            "spec_id": "spell.haste.action",
+            "subject": "target"
+          }
+        ]
+      },
+      {
+        "id": "haste_lethargy",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "requires_line_of_effect": false
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "speed",
+            "type": "apply_derived",
+            "spec_id": "spell.haste.lethargy",
+            "subject": "target"
+          },
+          {
+            "id": "incapacitated",
+            "type": "condition",
+            "condition": "incapacitated",
+            "operation": "add",
+            "subject": "target"
+          }
+        ],
+        "duration": {
+          "kind": "rounds",
+          "amount": {
+            "type": "constant",
+            "value": 1
+          },
+          "tick": "target_turn_end"
+        },
+        "stacking": {
+          "group": "spell.haste.lethargy",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "spell.haste.components",
+      "spell.haste.statistics",
+      "spell.haste.effect",
+      "spell.haste.action",
+      "spell.haste.lethargy"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.haste.components",
+      "kind": "material_casting",
+      "applies_to": [
+        "spell.haste"
+      ],
+      "verbal": true,
+      "somatic": true,
+      "free_hand": "focus_hand_allowed",
+      "requirements": [
+        {
+          "id": "licorice_root",
+          "tags": [
+            "material.haste"
+          ],
+          "quantity": 1,
+          "consumed": false,
+          "allow_focus": true
+        }
+      ],
+      "consume_at": "attempt",
+      "inventory_owner": "caster",
+      "failure_releases_reservation": true
+    },
+    {
+      "id": "spell.haste.statistics",
+      "kind": "derived_statistics",
+      "applies_to": [
+        "spell.haste"
+      ],
+      "nodes": [
+        {
+          "id": "armor",
+          "statistic": "ac",
+          "operation": "add",
+          "value": {
+            "type": "constant",
+            "value": 2
+          }
+        },
+        {
+          "id": "speed",
+          "statistic": "speed",
+          "operation": "multiply",
+          "value": {
+            "type": "constant",
+            "value": 2
+          }
+        }
+      ],
+      "base_formula_conflict": "highest_eligible",
+      "recompute_on": [
+        "grant",
+        "level",
+        "ability",
+        "equipment",
+        "effect",
+        "form"
+      ]
+    },
+    {
+      "id": "spell.haste.effect",
+      "kind": "ongoing_effects",
+      "applies_to": [
+        "spell.haste"
+      ],
+      "source_definition_id": "spell.haste",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 60
+        },
+        "concentration": true
+      },
+      "end_callback_on_removal": true,
+      "test_modifiers": [
+        {
+          "kinds": [
+            "save"
+          ],
+          "abilities": [
+            "dex"
+          ],
+          "mode": "advantage"
+        }
+      ],
+      "callbacks": [
+        {
+          "event": "created",
+          "program": "grant_haste_action"
+        },
+        {
+          "event": "turn_start",
+          "program": "grant_haste_action"
+        },
+        {
+          "event": "ended",
+          "program": "haste_lethargy"
+        }
+      ]
+    },
+    {
+      "id": "spell.haste.action",
+      "kind": "action_restrictions",
+      "applies_to": [
+        "spell.haste"
+      ],
+      "budget": "action",
+      "amount": {
+        "type": "constant",
+        "value": 1
+      },
+      "allowed_tags": [
+        "attack",
+        "dash",
+        "disengage",
+        "hide",
+        "utilize"
+      ],
+      "forbidden_tags": [
+        "magic"
+      ],
+      "expires": "owner_turn_end",
+      "limit": {
+        "count": 1,
+        "scope": "owner_turn"
+      }
+    },
+    {
+      "id": "spell.haste.lethargy",
+      "kind": "derived_statistics",
+      "applies_to": [
+        "spell.haste"
+      ],
+      "nodes": [
+        {
+          "id": "speed",
+          "statistic": "speed",
+          "operation": "maximum",
+          "value": {
+            "type": "constant",
+            "value": 0
+          }
+        }
+      ],
+      "base_formula_conflict": "highest_eligible",
+      "recompute_on": [
+        "grant",
+        "level",
+        "ability",
+        "equipment",
+        "effect",
+        "form"
+      ]
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "haste",
+    "description": "加速术",
+    "source_complete": false,
+    "source_group": [
+      "spell.haste"
+    ]
+  }
+}

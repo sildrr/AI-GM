@@ -1,0 +1,73 @@
+{
+  "source_entry": "spell:sleep",
+  "mechanics": [],
+  "definition": {
+    "id": "action.rouse",
+    "name": "摇醒生物",
+    "kind": "action",
+    "tags": [
+      "nonmagic"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 1
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "mechanic_ids": [],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 5
+          },
+          "relation": "other"
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "rouse",
+            "type": "rouse_control"
+          }
+        ]
+      }
+    ]
+  },
+  "binding": {
+    "op": "action",
+    "key": "rouse",
+    "combat_only": true,
+    "description": "消耗动作摇醒5尺内受可唤醒法术影响的另一名生物。",
+    "source_group": [
+      "spell.sleep",
+      "action.rouse"
+    ]
+  }
+}

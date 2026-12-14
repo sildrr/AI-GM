@@ -1,0 +1,287 @@
+{
+  "source_entry": "spell:gust-of-wind",
+  "definition": {
+    "id": "spell.gust_of_wind",
+    "kind": "spell",
+    "name": "造风术",
+    "level": 2,
+    "school": "evocation",
+    "classes": [
+      "druid",
+      "ranger",
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "direction",
+        "kind": "direction",
+        "label": "风向"
+      },
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "风道中的生物",
+        "required": false,
+        "maximum": 100,
+        "supply_at": "window"
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 2,
+        "maximum": 9
+      },
+      {
+        "id": "sculpt",
+        "kind": "actor",
+        "label": "塑形法术保护目标",
+        "required": false,
+        "minimum": 0,
+        "maximum": 10
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "area",
+          "minimum": 0,
+          "maximum": {
+            "type": "constant",
+            "value": 100
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 0
+          },
+          "area": {
+            "shape": "line",
+            "origin": "actor",
+            "direction_parameter": "direction",
+            "length_ft": 60,
+            "width_ft": 10
+          }
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "components",
+            "type": "consume_components",
+            "spec_id": "spell.gust_of_wind.components"
+          },
+          {
+            "id": "zone",
+            "type": "create_zone",
+            "spec_id": "spell.gust_of_wind.zone"
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 60
+          },
+          "concentration": true
+        },
+        "stacking": {
+          "group": "spell.gust_of_wind",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      },
+      {
+        "id": "gust",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "requires_line_of_effect": false
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "save",
+            "type": "test",
+            "kind": "save",
+            "subject": "target",
+            "ability": "str",
+            "dc": {
+              "type": "reference",
+              "path": "actor.spell_dc"
+            },
+            "tags": [
+              "spell"
+            ]
+          },
+          {
+            "id": "failed",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "not",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "roll.save.success"
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "push",
+                "type": "push_away",
+                "distance_ft": {
+                  "type": "constant",
+                  "value": 15
+                },
+                "direction_parameter": "direction"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": [
+      "spell.gust_of_wind.components",
+      "spell.gust_of_wind.zone"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.gust_of_wind.components",
+      "kind": "material_casting",
+      "applies_to": [
+        "spell.gust_of_wind"
+      ],
+      "verbal": true,
+      "somatic": true,
+      "free_hand": "focus_hand_allowed",
+      "requirements": [
+        {
+          "id": "bean_seed",
+          "tags": [
+            "material.gust_of_wind"
+          ],
+          "quantity": 1,
+          "consumed": false,
+          "allow_focus": true
+        }
+      ],
+      "consume_at": "attempt",
+      "inventory_owner": "caster",
+      "failure_releases_reservation": true
+    },
+    {
+      "id": "spell.gust_of_wind.zone",
+      "kind": "persistent_zones",
+      "applies_to": [
+        "spell.gust_of_wind"
+      ],
+      "source_definition_id": "spell.gust_of_wind",
+      "geometry": {
+        "shape": "line",
+        "origin": "actor",
+        "direction_parameter": "direction",
+        "length_ft": 60,
+        "width_ft": 10
+      },
+      "anchor": "owner",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 60
+        },
+        "concentration": true
+      },
+      "affects": [
+        "creature"
+      ],
+      "movement": "normal",
+      "sight": "normal",
+      "predicates": [
+        {
+          "type": "operation",
+          "op": "ne",
+          "args": [
+            {
+              "type": "reference",
+              "path": "target.id"
+            },
+            {
+              "type": "reference",
+              "path": "actor.id"
+            }
+          ]
+        }
+      ],
+      "callbacks": [
+        {
+          "event": "created",
+          "program": "gust"
+        },
+        {
+          "event": "turn_end",
+          "program": "gust"
+        }
+      ]
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "gust-of-wind",
+    "description": "造风术",
+    "source_complete": false,
+    "source_group": [
+      "spell.gust_of_wind"
+    ]
+  }
+}

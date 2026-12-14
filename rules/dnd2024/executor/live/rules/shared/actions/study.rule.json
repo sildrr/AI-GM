@@ -1,0 +1,78 @@
+{
+  "source_entry": "action:study",
+  "definition": {
+    "id": "action.study",
+    "kind": "action",
+    "name": "研究",
+    "tags": [
+      "common_action"
+    ],
+    "parameters": [
+      {
+        "id": "skill",
+        "kind": "option",
+        "label": "研究技能",
+        "options": [
+          "arcana",
+          "history",
+          "investigation",
+          "nature",
+          "religion"
+        ],
+        "required": true
+      },
+      {
+        "id": "request",
+        "kind": "text",
+        "label": "研究对象与问题",
+        "required": true
+      },
+      {
+        "id": "target",
+        "kind": "actor",
+        "label": "目标生物",
+        "minimum": 1,
+        "maximum": 1,
+        "required": false
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "resolve_action",
+            "type": "common_action",
+            "operation": "study"
+          }
+        ]
+      }
+    ]
+  },
+  "binding": {
+    "op": "action",
+    "key": "study",
+    "combat_only": true,
+    "description": "选择知识技能并说明问题，依据场景难度进行智力检定。"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "source_entry": "feature:paladin-1-lay-on-hands",
+  "definition": {
+    "id": "feature.lay_on_hands_poison",
+    "kind": "feature",
+    "name": "圣疗·祛毒",
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 1
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 5
+          }
+        },
+        "costs": [
+          {
+            "id": "bonus",
+            "kind": "bonus",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "resource",
+            "kind": "resource",
+            "amount": {
+              "type": "constant",
+              "value": 5
+            },
+            "resource_id": "paladin.lay_on_hands"
+          }
+        ],
+        "steps": [
+          {
+            "id": "poisoned",
+            "type": "condition",
+            "subject": "target",
+            "condition": "poisoned",
+            "operation": "remove"
+          }
+        ],
+        "stacking": {
+          "group": "feature.lay_on_hands_poison",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [],
+    "class_id": "paladin",
+    "minimum_class_level": 1
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "feature",
+    "key": "lay_on_hands_poison",
+    "description": "圣疗",
+    "source_complete": true,
+    "target_ui": "single",
+    "source_group": [
+      "feature.lay_on_hands",
+      "feature.lay_on_hands_poison"
+    ]
+  }
+}

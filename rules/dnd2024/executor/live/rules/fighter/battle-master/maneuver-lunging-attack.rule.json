@@ -1,0 +1,73 @@
+{
+  "source_entry": "feature:wiki-option-lunging-attack",
+  "definition": {
+    "id": "feature.maneuver_lunging_attack",
+    "kind": "feature",
+    "name": "突刺攻击",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "bonus",
+            "kind": "bonus",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "execute_maneuver",
+            "type": "battle_maneuver",
+            "spec_id": "feature.maneuver_lunging_attack.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.maneuver_lunging_attack",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.maneuver_lunging_attack.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 3,
+    "subclass_id": "battle-master"
+  },
+  "mechanics": [
+    {
+      "id": "feature.maneuver_lunging_attack.policy",
+      "kind": "battle_maneuver",
+      "applies_to": [
+        "feature.maneuver_lunging_attack"
+      ],
+      "operation": "maneuver",
+      "maneuver": "lunging_attack"
+    }
+  ],
+  "binding": {
+    "op": "feature",
+    "key": "maneuver_lunging_attack",
+    "description": "突刺攻击",
+    "source_complete": true,
+    "combat_only": true
+  }
+}

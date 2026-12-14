@@ -1,0 +1,147 @@
+{
+  "source_entry": "spell:mass-healing-word",
+  "definition": {
+    "id": "spell.mass_healing_word",
+    "kind": "spell",
+    "name": "群体治疗真言",
+    "level": 3,
+    "school": "abjuration",
+    "classes": [
+      "bard",
+      "cleric"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": false,
+      "material": false,
+      "focus_substitution": false
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 6
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 3,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 6
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 60
+          },
+          "requires_sight": true
+        },
+        "costs": [
+          {
+            "id": "bonus",
+            "kind": "bonus",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "healing",
+            "type": "roll",
+            "count": {
+              "type": "operation",
+              "op": "subtract",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "choice.slot"
+                },
+                {
+                  "type": "constant",
+                  "value": 1
+                }
+              ]
+            },
+            "sides": 4,
+            "add": {
+              "type": "reference",
+              "path": "actor.spellcasting.modifier"
+            },
+            "sharing": "per_cast"
+          },
+          {
+            "id": "each",
+            "type": "for_each_target",
+            "steps": [
+              {
+                "id": "heal",
+                "type": "heal",
+                "subject": "target",
+                "amount": {
+                  "type": "operation",
+                  "op": "max",
+                  "args": [
+                    {
+                      "type": "constant",
+                      "value": 0
+                    },
+                    {
+                      "type": "reference",
+                      "path": "roll.healing.total"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": []
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "cast",
+    "key": "mass-healing-word",
+    "description": "群体治疗真言",
+    "source_complete": true
+  }
+}

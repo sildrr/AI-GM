@@ -1,0 +1,203 @@
+{
+  "source_entry": "spell:charm-person",
+  "definition": {
+    "id": "spell.charm_person",
+    "kind": "spell",
+    "name": "魅惑类人",
+    "level": 1,
+    "school": "enchantment",
+    "classes": [
+      "bard",
+      "druid",
+      "sorcerer",
+      "warlock",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": false,
+      "focus_substitution": false
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 9
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 1,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "operation",
+            "op": "add",
+            "args": [
+              {
+                "type": "constant",
+                "value": 1
+              },
+              {
+                "type": "operation",
+                "op": "subtract",
+                "args": [
+                  {
+                    "type": "reference",
+                    "path": "choice.slot"
+                  },
+                  {
+                    "type": "constant",
+                    "value": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 30
+          },
+          "requires_sight": true,
+          "predicates": [
+            {
+              "type": "operation",
+              "op": "eq",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "target.creature_type"
+                },
+                {
+                  "type": "constant",
+                  "value": "humanoid"
+                }
+              ]
+            }
+          ]
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "each",
+            "type": "for_each_target",
+            "steps": [
+              {
+                "id": "charm",
+                "type": "ongoing_effect",
+                "operation": "install",
+                "spec_id": "spell.charm_person.control"
+              }
+            ]
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 3600
+          }
+        },
+        "stacking": {
+          "group": "spell.charm_person",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "spell.charm_person.control"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.charm_person.control",
+      "kind": "ongoing_effects",
+      "applies_to": [
+        "spell.charm_person"
+      ],
+      "source_definition_id": "spell.charm_person",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 3600
+        }
+      },
+      "control": {
+        "save_ability": "wis",
+        "save_dc": {
+          "type": "reference",
+          "path": "actor.spell_dc"
+        },
+        "damage_response": "end",
+        "initial_save_advantage_if_hostile": true,
+        "damage_source": "caster_or_allies",
+        "required_condition": "charmed",
+        "stages": [
+          {
+            "granted_conditions": [
+              "charmed"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "charm-person",
+    "description": "魅惑类人",
+    "source_complete": true,
+    "source_group": [
+      "spell.charm_person"
+    ]
+  }
+}

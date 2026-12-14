@@ -1,0 +1,469 @@
+{
+  "$defs": {
+    "ActorOptionEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "actor_id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Actor Id",
+          "type": "string"
+        },
+        "option": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Option",
+          "type": "string"
+        }
+      },
+      "required": [
+        "actor_id",
+        "option"
+      ],
+      "title": "ActorOptionEntry",
+      "type": "object"
+    },
+    "ActorOptionsValue": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "actor_options",
+          "title": "Kind",
+          "type": "string"
+        },
+        "entries": {
+          "items": {
+            "$ref": "#/$defs/ActorOptionEntry"
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "title": "Entries",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "entries"
+      ],
+      "title": "ActorOptionsValue",
+      "type": "object"
+    },
+    "ActorValue": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "actor",
+          "title": "Kind",
+          "type": "string"
+        },
+        "actor_ids": {
+          "items": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 100,
+          "minItems": 0,
+          "title": "Actor Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "actor_ids"
+      ],
+      "title": "ActorValue",
+      "type": "object"
+    },
+    "AllocationEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "actor_id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Actor Id",
+          "type": "string"
+        },
+        "amount": {
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Amount",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "actor_id",
+        "amount"
+      ],
+      "title": "AllocationEntry",
+      "type": "object"
+    },
+    "AllocationValue": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "allocation",
+          "title": "Kind",
+          "type": "string"
+        },
+        "entries": {
+          "items": {
+            "$ref": "#/$defs/AllocationEntry"
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "title": "Entries",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "entries"
+      ],
+      "title": "AllocationValue",
+      "type": "object"
+    },
+    "DirectionValue": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "direction",
+          "title": "Kind",
+          "type": "string"
+        },
+        "x": {
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "title": "Y",
+          "type": "number"
+        },
+        "z": {
+          "default": 0.0,
+          "title": "Z",
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind",
+        "x",
+        "y"
+      ],
+      "title": "DirectionValue",
+      "type": "object"
+    },
+    "IntegerValue": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "integer",
+          "title": "Kind",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ],
+      "title": "IntegerValue",
+      "type": "object"
+    },
+    "NumberValue": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "number",
+          "title": "Kind",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ],
+      "title": "NumberValue",
+      "type": "object"
+    },
+    "PointValue": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "point",
+            "location"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "position": {
+          "$ref": "#/$defs/WorldPoint"
+        }
+      },
+      "required": [
+        "kind",
+        "position"
+      ],
+      "title": "PointValue",
+      "type": "object"
+    },
+    "ScalarChoice": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "ability",
+            "option",
+            "entry",
+            "token",
+            "form",
+            "recipe",
+            "effect",
+            "object",
+            "text"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "value": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ],
+      "title": "ScalarChoice",
+      "type": "object"
+    },
+    "Selection": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "value": {
+          "discriminator": {
+            "mapping": {
+              "ability": "#/$defs/ScalarChoice",
+              "actor": "#/$defs/ActorValue",
+              "actor_options": "#/$defs/ActorOptionsValue",
+              "allocation": "#/$defs/AllocationValue",
+              "direction": "#/$defs/DirectionValue",
+              "effect": "#/$defs/ScalarChoice",
+              "entry": "#/$defs/ScalarChoice",
+              "form": "#/$defs/ScalarChoice",
+              "integer": "#/$defs/IntegerValue",
+              "location": "#/$defs/PointValue",
+              "number": "#/$defs/NumberValue",
+              "object": "#/$defs/ScalarChoice",
+              "option": "#/$defs/ScalarChoice",
+              "point": "#/$defs/PointValue",
+              "recipe": "#/$defs/ScalarChoice",
+              "slot_selection": "#/$defs/SlotValue",
+              "text": "#/$defs/ScalarChoice",
+              "token": "#/$defs/ScalarChoice"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ActorValue"
+            },
+            {
+              "$ref": "#/$defs/PointValue"
+            },
+            {
+              "$ref": "#/$defs/DirectionValue"
+            },
+            {
+              "$ref": "#/$defs/ScalarChoice"
+            },
+            {
+              "$ref": "#/$defs/IntegerValue"
+            },
+            {
+              "$ref": "#/$defs/NumberValue"
+            },
+            {
+              "$ref": "#/$defs/AllocationValue"
+            },
+            {
+              "$ref": "#/$defs/ActorOptionsValue"
+            },
+            {
+              "$ref": "#/$defs/SlotValue"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "id",
+        "value"
+      ],
+      "title": "Selection",
+      "type": "object"
+    },
+    "SlotEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "rank": {
+          "maximum": 9,
+          "minimum": 1,
+          "title": "Rank",
+          "type": "integer"
+        },
+        "count": {
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "rank",
+        "count"
+      ],
+      "title": "SlotEntry",
+      "type": "object"
+    },
+    "SlotValue": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "slot_selection",
+          "title": "Kind",
+          "type": "string"
+        },
+        "slots": {
+          "items": {
+            "$ref": "#/$defs/SlotEntry"
+          },
+          "maxItems": 9,
+          "minItems": 1,
+          "title": "Slots",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "slots"
+      ],
+      "title": "SlotValue",
+      "type": "object"
+    },
+    "WorldPoint": {
+      "additionalProperties": false,
+      "properties": {
+        "plane_id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Plane Id",
+          "type": "string"
+        },
+        "map_id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Map Id",
+          "type": "string"
+        },
+        "x_ft": {
+          "title": "X Ft",
+          "type": "number"
+        },
+        "y_ft": {
+          "title": "Y Ft",
+          "type": "number"
+        },
+        "z_ft": {
+          "default": 0.0,
+          "title": "Z Ft",
+          "type": "number"
+        }
+      },
+      "required": [
+        "plane_id",
+        "map_id",
+        "x_ft",
+        "y_ft"
+      ],
+      "title": "WorldPoint",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "0.2.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "request_id": {
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Request Id",
+      "type": "string"
+    },
+    "definition_id": {
+      "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+      "title": "Definition Id",
+      "type": "string"
+    },
+    "trigger_id": {
+      "pattern": "^[a-z][a-z0-9_]{0,63}$",
+      "title": "Trigger Id",
+      "type": "string"
+    },
+    "actor_id": {
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Actor Id",
+      "type": "string"
+    },
+    "expected_revision": {
+      "maximum": 1000000,
+      "minimum": 0,
+      "title": "Expected Revision",
+      "type": "integer"
+    },
+    "expected_control_version": {
+      "maximum": 1000000,
+      "minimum": 0,
+      "title": "Expected Control Version",
+      "type": "integer"
+    },
+    "selections": {
+      "items": {
+        "$ref": "#/$defs/Selection"
+      },
+      "title": "Selections",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "request_id",
+    "definition_id",
+    "trigger_id",
+    "actor_id",
+    "expected_revision",
+    "expected_control_version"
+  ],
+  "title": "RuleIntent",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

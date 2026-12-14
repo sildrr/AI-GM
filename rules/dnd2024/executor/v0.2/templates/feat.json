@@ -1,0 +1,541 @@
+{
+  "schema_version": "0.2.0",
+  "id": "v2.template.feat",
+  "execution": {
+    "atomic_unit": "single_intent",
+    "idempotency": "request_id",
+    "revalidate": "revision_and_control_version",
+    "randomness": "server_recorded",
+    "decisions": "persisted_suspend_resume",
+    "simultaneous": "priority_then_controller_choice",
+    "source_revision": "pin_at_activation",
+    "unsupported": "reject_or_explicit_adjudication",
+    "max_events_per_intent": 128
+  },
+  "resources": [],
+  "imports": [],
+  "definitions": [
+    {
+      "id": "feat.resilient",
+      "kind": "feat",
+      "name": "强健身心",
+      "category": "general",
+      "minimum_character_level": 4,
+      "provenance": {
+        "edition": "2024",
+        "srd_version": "5.2.1",
+        "content_ids": [
+          "feat:resilient"
+        ],
+        "sources": [
+          {
+            "document": "https://5e.kiwee.top/feats.html#%E5%BC%BA%E5%81%A5%E8%BA%AB%E5%BF%83_xphb",
+            "locator": "pages:206",
+            "sha256": "dc3114f04165eef71831d7a507765dfce55275482530eb1663cf76d4bca12769",
+            "url": "https://5e.kiwee.top/feats.html#%E5%BC%BA%E5%81%A5%E8%BA%AB%E5%BF%83_xphb"
+          }
+        ],
+        "review": "draft",
+        "revision": 1
+      },
+      "conditions": [
+        {
+          "type": "operation",
+          "op": "ge",
+          "args": [
+            {
+              "type": "reference",
+              "path": "actor.level"
+            },
+            {
+              "type": "constant",
+              "value": 4
+            }
+          ]
+        },
+        {
+          "type": "operation",
+          "op": "not",
+          "args": [
+            {
+              "type": "operation",
+              "op": "contains",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "actor.save_proficiencies"
+                },
+                {
+                  "type": "reference",
+                  "path": "choice.ability"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "parameters": [
+        {
+          "id": "ability",
+          "kind": "option",
+          "label": "选择尚未获得豁免熟练的属性",
+          "options": [
+            "str",
+            "dex",
+            "con",
+            "int",
+            "wis",
+            "cha"
+          ]
+        }
+      ],
+      "triggers": [
+        {
+          "id": "grant_added",
+          "event": "grant_added"
+        }
+      ],
+      "programs": [
+        {
+          "trigger": "grant_added",
+          "target": {
+            "entity": "self",
+            "relation": "self"
+          },
+          "duration": {
+            "kind": "permanent",
+            "end_events": [
+              "grant_removed"
+            ]
+          },
+          "stacking": {
+            "group": "feat.resilient",
+            "policy": "no_stack",
+            "identity": [
+              "definition_id",
+              "source_id",
+              "target_id"
+            ]
+          },
+          "steps": [
+            {
+              "id": "ability_bonus",
+              "type": "modifier",
+              "subject": "actor",
+              "statistic": "ability",
+              "selector": {
+                "type": "reference",
+                "path": "choice.ability"
+              },
+              "operation": "add",
+              "value": {
+                "type": "operation",
+                "op": "min",
+                "args": [
+                  {
+                    "type": "constant",
+                    "value": 1
+                  },
+                  {
+                    "type": "operation",
+                    "op": "max",
+                    "args": [
+                      {
+                        "type": "constant",
+                        "value": 0
+                      },
+                      {
+                        "type": "operation",
+                        "op": "subtract",
+                        "args": [
+                          {
+                            "type": "constant",
+                            "value": 20
+                          },
+                          {
+                            "type": "operation",
+                            "op": "lookup",
+                            "args": [
+                              {
+                                "type": "reference",
+                                "path": "event.ability_scores_before_grant"
+                              },
+                              {
+                                "type": "reference",
+                                "path": "choice.ability"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "evaluation": "snapshot_on_grant",
+              "stage": "base"
+            },
+            {
+              "id": "save_proficiency",
+              "type": "modifier",
+              "subject": "actor",
+              "statistic": "save",
+              "selector": {
+                "type": "reference",
+                "path": "choice.ability"
+              },
+              "operation": "grant_proficiency"
+            }
+          ],
+          "id": "program_0"
+        }
+      ],
+      "mechanic_ids": []
+    }
+  ],
+  "context": [
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.id"
+      },
+      "value_type": "actor_id",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "target.id"
+      },
+      "value_type": "actor_id",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.level"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.int_mod"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.dex_mod"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.con_mod"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.spell_dc"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.speed.current"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.speed.maximum"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "target.speed.current"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.save_proficiencies"
+      },
+      "value_type": "string_list",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.spellcasting.slot_table"
+      },
+      "value_type": "slot_table",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.arcane_recovery_window"
+      },
+      "value_type": "boolean",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.ability_scores_before_grant"
+      },
+      "value_type": "map_number",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.id"
+      },
+      "value_type": "event_id",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.actor_id"
+      },
+      "value_type": "actor_id",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.sequence.id"
+      },
+      "value_type": "event_id",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.roll.handle"
+      },
+      "value_type": "event_id",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.window.accepted"
+      },
+      "value_type": "boolean",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.rest_kind"
+      },
+      "value_type": "string",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "instance.active_effect_id"
+      },
+      "value_type": "effect_id",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "target.dead_seconds"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "target.is_flammable"
+      },
+      "value_type": "boolean",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "target.is_worn_or_carried"
+      },
+      "value_type": "boolean",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.trigger_observed"
+      },
+      "value_type": "boolean",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "world.clock.seconds"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.barbarian"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.bard"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.cleric"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.druid"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.fighter"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.monk"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.paladin"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.ranger"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.rogue"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.sorcerer"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.warlock"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.wizard"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    }
+  ],
+  "mechanics": []
+}

@@ -1,0 +1,588 @@
+{
+  "version": 1,
+  "baseline_categories": [
+    "conditions_choices",
+    "triggers",
+    "costs_resources",
+    "targets_geometry",
+    "effects",
+    "duration_stacking",
+    "provenance_versions"
+  ],
+  "interpretation": "Patterns identify review candidates, never prove semantic coverage. Missing mechanisms must not silently become generic executable effects.",
+  "mechanisms": [
+    {
+      "id": "derived_statistics",
+      "name": "派生数值与成长重算",
+      "contract_support": "partial",
+      "runtime_binding": "not_connected",
+      "patterns": [
+        "Armor Class",
+        "Unarmored Defense",
+        "Tough",
+        "Resilient",
+        "Expertise",
+        "Unarmored Movement",
+        "属性值",
+        "生命值上限",
+        "护甲等级",
+        "专精",
+        "语言"
+      ],
+      "description": "需要基值公式选择、快照与实时重算、能力来源和前置依赖；已有modifier、grant及scale字段，完整依赖图仍需扩展。",
+      "examples": [
+        "Unarmored Defense",
+        "Tough",
+        "Resilient"
+      ]
+    },
+    {
+      "id": "decision_windows",
+      "name": "中断、信息时点和多人选择",
+      "contract_support": "partial",
+      "runtime_binding": "not_connected",
+      "patterns": [
+        "Portent",
+        "Bardic Inspiration",
+        "Counterspell",
+        "Shield",
+        "Warding Flare",
+        "反应",
+        "失败后",
+        "掷骰前",
+        "知道结果",
+        "预兆"
+      ],
+      "description": "需要挂起／恢复事件、可见信息、反应排序、拒绝和失效重选；trigger.window、choose和成本预留只定义合同。",
+      "examples": [
+        "Portent",
+        "Bardic Inspiration",
+        "Counterspell"
+      ]
+    },
+    {
+      "id": "damage_pipeline",
+      "name": "伤害包、拦截和结算顺序",
+      "contract_support": "partial",
+      "runtime_binding": "not_connected",
+      "patterns": [
+        "Arcane Ward",
+        "Projected Ward",
+        "Uncanny Dodge",
+        "Evasion",
+        "Resistance",
+        "Vulnerability",
+        "抗性",
+        "易伤",
+        "减免",
+        "伤害减半",
+        "抵消"
+      ],
+      "description": "需要共享伤害骰、逐目标减半取整、抵抗／易伤、结界、临时HP、专注与濒死的固定阶段。",
+      "examples": [
+        "Arcane Ward",
+        "Evasion",
+        "Magic Missile"
+      ]
+    },
+    {
+      "id": "attack_replacement",
+      "name": "攻击序列与动作替代",
+      "contract_support": "missing",
+      "runtime_binding": "not_connected",
+      "patterns": [
+        "War Magic",
+        "Extra Attack",
+        "Cunning Strike",
+        "Flurry of Blows",
+        "替换一次",
+        "替换为",
+        "偷袭伤害骰",
+        "双持",
+        "two weapons"
+      ],
+      "description": "需要攻击动作内子预算、换施法或擒抱、减伤害骰换效果；单纯扣一个action或增加一次attack不足。",
+      "examples": [
+        "War Magic",
+        "Cunning Strike"
+      ]
+    },
+    {
+      "id": "action_restrictions",
+      "name": "额外动作与次数作用域",
+      "contract_support": "partial",
+      "runtime_binding": "not_connected",
+      "patterns": [
+        "Action Surge",
+        "Haste",
+        "once per turn",
+        "每回合一次",
+        "每个回合",
+        "本回合",
+        "动作如潮"
+      ],
+      "description": "需要限定可用动作／禁止标签、当前任意回合和自己回合区分、一次施法／一次攻击／每目标的唯一键。",
+      "examples": [
+        "Action Surge",
+        "Haste",
+        "Sneak Attack"
+      ]
+    },
+    {
+      "id": "spellcasting_scaling",
+      "name": "施法授权、准备和上下文改写",
+      "contract_support": "missing",
+      "runtime_binding": "not_connected",
+      "patterns": [
+        "Metamagic",
+        "Pact Magic",
+        "Spell Mastery",
+        "Divine Intervention",
+        "Favored Enemy",
+        "Ritual",
+        "升环",
+        "超魔法",
+        "法术书",
+        "始终准备",
+        "无需法术位",
+        "法术位环阶"
+      ],
+      "description": "需要施法来源、准备额度、法术书、替代施法、超魔法限制、升环目标与施法覆盖项；不能仅按角色总等级缩放。",
+      "examples": [
+        "Metamagic",
+        "Pact Magic",
+        "Divine Intervention"
+      ]
+    },
+    {
+      "id": "material_casting",
+      "name": "成分、器材和材料经济",
+      "contract_support": "partial",
+      "runtime_binding": "not_connected",
+      "patterns": [
+        "Material",
+        "Components",
+        "consumes",
+        "消耗材料",
+        "施法材料",
+        "材料成分",
+        "施法法器",
+        "金币",
+        "gp worth"
+      ],
+      "description": "components可声明言语／姿势／价值／消耗，仍需手部、器材替代、背包扣除与施法中断的时点结算。",
+      "examples": [
+        "Revivify",
+        "Heroes’ Feast"
+      ]
+    },
+    {
+      "id": "long_workflows",
+      "name": "持续施法、仪式、准备动作和休息过程",
+      "contract_support": "missing",
+      "runtime_binding": "not_connected",
+      "patterns": [
+        "Ready",
+        "Contingency",
+        "Glyph of Warding",
+        "Ritual",
+        "准备动作",
+        "持续施法",
+        "仪式",
+        "施法时间:** 1 分钟",
+        "施法时间:** 10 分钟",
+        "施法时间:** 1 小时",
+        "施法时间:** 8 小时",
+        "施法时间:** 12 小时"
+      ],
+      "description": "需要任务进度、反复投入动作、专注、触发失效、超时和中断后成本；不能只设置一个持续时间。",
+      "examples": [
+        "Ready",
+        "Glyph of Warding",
+        "Contingency"
+      ]
+    },
+    {
+      "id": "persistent_zones",
+      "name": "持续区域、障碍与场景实体",
+      "contract_support": "missing",
+      "runtime_binding": "not_connected",
+      "patterns": [
+        "Spirit Guardians",
+        "Wall of",
+        "Cloudkill",
+        "Spike Growth",
+        "魔法黑暗",
+        "光环",
+        "区域",
+        "进入",
+        "墙",
+        "困难地形"
+      ],
+      "description": "需要区域实例、跟随施法者、跨边界事件、遮挡、层高、起止回合与每回合首次触发；静态形状只是选目标。",
+      "examples": [
+        "Spirit Guardians",
+        "Wall of Force",
+        "Spike Growth"
+      ]
+    },
+    {
+      "id": "summoned_entities",
+      "name": "召唤物、控制权与独立行动",
+      "contract_support": "missing",
+      "runtime_binding": "not_connected",
+      "patterns": [
+        "Summon",
+        "Conjure",
+        "Animate",
+        "Find Familiar",
+        "召唤",
+        "生物数据卡",
+        "魔宠",
+        "伙伴",
+        "操控",
+        "由DM控制"
+      ],
+      "description": "需要实体模板、站位、先攻、控制者、指令成本、数量上限、集中控制与消失清理。",
+      "examples": [
+        "Find Familiar",
+        "Animate Objects",
+        "Summon Beast"
+      ]
+    },
+    {
+      "id": "transformation",
+      "name": "变形和属性表覆盖",
+      "contract_support": "missing",
+      "runtime_binding": "not_connected",
+      "patterns": [
+        "Wild Shape",
+        "Polymorph",
+        "Shapechange",
+        "Gaseous Form",
+        "荒野形态",
+        "变形",
+        "新形态",
+        "融合",
+        "取代"
+      ],
+      "description": "需要保留／覆盖属性、临时HP或独立HP、装备处理、施法限制、体型和退出时状态传递。",
+      "examples": [
+        "Wild Shape",
+        "Polymorph",
+        "Shapechange"
+      ]
+    },
+    {
+      "id": "perception_knowledge",
+      "name": "感知、隐蔽和私有知识",
+      "contract_support": "missing",
+      "runtime_binding": "not_connected",
+      "patterns": [
+        "Invisibility",
+        "Darkness",
+        "Scrying",
+        "Detect Thoughts",
+        "See Invisibility",
+        "隐匿",
+        "隐形",
+        "可见",
+        "听见",
+        "感知",
+        "盲视",
+        "真实视觉",
+        "黑暗视觉",
+        "思想"
+      ],
+      "description": "需要按观察者维护可见／可听／已知信息，区分几何通视、感官与线效；不可将所有隐形简单改为不可选。",
+      "examples": [
+        "Hide",
+        "Invisibility",
+        "Scrying"
+      ]
+    },
+    {
+      "id": "objects_inventory",
+      "name": "物件、背包和世界资产",
+      "contract_support": "missing",
+      "runtime_binding": "not_connected",
+      "patterns": [
+        "Fabricate",
+        "Creation",
+        "Knock",
+        "Arcane Lock",
+        "Goodberry",
+        "打造",
+        "创造",
+        "物件",
+        "物品",
+        "锁",
+        "武器绑定",
+        "装备"
+      ],
+      "description": "需要物件ID、所有权、容器、创造与销毁、重量容量、可交易性和到期回收；物件目标类型不代表已实现物件系统。",
+      "examples": [
+        "Fabricate",
+        "Creation",
+        "Goodberry"
+      ]
+    },
+    {
+      "id": "topology_planes",
+      "name": "传送、位面和特殊空间",
+      "contract_support": "missing",
+      "runtime_binding": "not_connected",
+      "patterns": [
+        "Teleport",
+        "Misty Step",
+        "Banishment",
+        "Plane Shift",
+        "Demiplane",
+        "传送",
+        "位面",
+        "异次元",
+        "放逐"
+      ],
+      "description": "需要位置／位面标识、未知目的地、落点失败、跨地图迁移和返回锚点；mode=teleport本身不足以表达。",
+      "examples": [
+        "Teleport",
+        "Banishment",
+        "Demiplane"
+      ]
+    },
+    {
+      "id": "effect_dependencies",
+      "name": "依附、重复豁免与联动结束",
+      "contract_support": "partial",
+      "runtime_binding": "not_connected",
+      "patterns": [
+        "grapple",
+        "Grappled",
+        "restrained",
+        "repeat the saving throw",
+        "ends early",
+        "repeats the",
+        "擒抱",
+        "再次豁免",
+        "重复豁免",
+        "提前结束",
+        "失能",
+        "专注"
+      ],
+      "description": "需要owner/source/target实例引用、距离或失能解除、重复豁免、状态阶梯和一处结束清理多处效果。",
+      "examples": [
+        "Grapple",
+        "Hold Person",
+        "Hex"
+      ]
+    },
+    {
+      "id": "dispel_suppression",
+      "name": "解除、反制、压制和恢复",
+      "contract_support": "missing",
+      "runtime_binding": "not_connected",
+      "patterns": [
+        "Counterspell",
+        "Dispel Magic",
+        "Antimagic",
+        "Remove Curse",
+        "反制",
+        "解除魔法",
+        "反魔法",
+        "压制",
+        "诅咒"
+      ],
+      "description": "需标识可解除的效果实例及环阶；压制保留剩余状态与依附关系，不能等同remove_condition。",
+      "examples": [
+        "Counterspell",
+        "Dispel Magic",
+        "Antimagic Field"
+      ]
+    },
+    {
+      "id": "stored_rolls",
+      "name": "预存骰、转交骰和可消耗标记",
+      "contract_support": "missing",
+      "runtime_binding": "not_connected",
+      "patterns": [
+        "Portent",
+        "Bardic Inspiration",
+        "Soulknife",
+        "预兆",
+        "激励骰",
+        "预存",
+        "保留骰",
+        "储存"
+      ],
+      "description": "需要有ID的骰结果／骰令牌、拥有者、授予者、可见性、有效期和一次性原子消费；仅counter或reroll不够。",
+      "examples": [
+        "Portent",
+        "Bardic Inspiration"
+      ]
+    },
+    {
+      "id": "random_tables",
+      "name": "随机表、嵌套结果与排除重抽",
+      "contract_support": "missing",
+      "runtime_binding": "not_connected",
+      "patterns": [
+        "Wild Magic Surge",
+        "wild magic",
+        "random",
+        "随机",
+        "重骰本表",
+        "狂野魔法浪涌",
+        "d100"
+      ],
+      "description": "需要带权区间、嵌套表、排除结果、确定性随机种子和原子事件日志。",
+      "examples": [
+        "Wild Magic Surge"
+      ]
+    },
+    {
+      "id": "death_restoration",
+      "name": "死亡、复活与生命上限损失",
+      "contract_support": "missing",
+      "runtime_binding": "not_connected",
+      "patterns": [
+        "Revivify",
+        "Resurrection",
+        "Raise Dead",
+        "Power Word Kill",
+        "Disintegrate",
+        "复活",
+        "死亡时间",
+        "立即死亡",
+        "尸体",
+        "生命值上限降低"
+      ],
+      "description": "需要死亡状态、遗体条件、离世时间、灵魂自愿、复活惩罚和上限恢复，不能用普通heal替代。",
+      "examples": [
+        "Revivify",
+        "Power Word Kill",
+        "Disintegrate"
+      ]
+    },
+    {
+      "id": "resource_conversion",
+      "name": "资源转换、替代支付和骰消耗",
+      "contract_support": "partial",
+      "runtime_binding": "not_connected",
+      "patterns": [
+        "Flexible Casting",
+        "Font of Magic",
+        "Cunning Strike",
+        "术法点",
+        "转换",
+        "替代",
+        "消耗一枚",
+        "消耗一个法术位"
+      ],
+      "description": "需要双向转换表、可选择支付路径、部分骰池支出和失败返还；cost.alternative_group只是声明。",
+      "examples": [
+        "Font of Magic",
+        "Cunning Strike",
+        "Arcane Recovery"
+      ]
+    },
+    {
+      "id": "growth_retraining",
+      "name": "授予、替换、多职业和重新选择",
+      "contract_support": "partial",
+      "runtime_binding": "not_connected",
+      "patterns": [
+        "Multiclass",
+        "Magical Secrets",
+        "Additional Fighting Style",
+        "Epic Boon",
+        "替换",
+        "更换",
+        "多职业",
+        "额外法术",
+        "专长",
+        "已知形态"
+      ],
+      "description": "需要授予来源和撤销、选择额度、同名不重复、多职业施法等级、重训和存档迁移。",
+      "examples": [
+        "Magical Secrets",
+        "Additional Fighting Style",
+        "Spell Mastery"
+      ]
+    },
+    {
+      "id": "narrative_adjudication",
+      "name": "叙事、社交和不可穷举裁定",
+      "contract_support": "missing",
+      "runtime_binding": "not_connected",
+      "patterns": [
+        "Wish",
+        "Suggestion",
+        "Major Image",
+        "Illusory Reality",
+        "Influence",
+        "Study",
+        "Search",
+        "幻象",
+        "祈愿",
+        "建议",
+        "由DM决定",
+        "DM决定",
+        "取决于"
+      ],
+      "description": "需要裁定请求、对玩家隐私友好的上下文、等待／继续协议与受限结果；不能允许AI自由修改状态。",
+      "examples": [
+        "Wish",
+        "Suggestion",
+        "Major Image",
+        "Influence"
+      ]
+    },
+    {
+      "id": "exploration_environment",
+      "name": "探索、环境与非战斗时间",
+      "contract_support": "missing",
+      "runtime_binding": "not_connected",
+      "patterns": [
+        "Water Breathing",
+        "Fly",
+        "Control Weather",
+        "食物",
+        "呼吸",
+        "游泳",
+        "攀爬",
+        "飞行",
+        "天气",
+        "旅行",
+        "窒息",
+        "重力",
+        "睡眠"
+      ],
+      "description": "需要移动模式、跌落、光照天气、补给、旅程与日历；六边形距离加速度值不足以描述。",
+      "examples": [
+        "Fly",
+        "Water Breathing",
+        "Control Weather"
+      ]
+    },
+    {
+      "id": "external_statblocks",
+      "name": "外部数据卡、实体模板与规则引用",
+      "contract_support": "missing",
+      "runtime_binding": "not_connected",
+      "patterns": [
+        "stat block",
+        "Monster Manual",
+        "生物数据卡",
+        "怪物图鉴",
+        "XMM",
+        "附录B"
+      ],
+      "description": "需要可验证的数据卡目录和引用解析；索引存在不代表引用对象已导入。",
+      "examples": [
+        "Wild Shape",
+        "Find Familiar",
+        "Summon Beast"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "source_entry": "spell:dancing-lights",
+  "definition": {
+    "id": "spell.dancing_lights",
+    "kind": "spell",
+    "name": "舞光术",
+    "level": 0,
+    "school": "illusion",
+    "classes": ["bard", "sorcerer", "wizard"],
+    "components": {"verbal": true, "somatic": true, "material": true, "focus_substitution": false},
+    "tags": ["magic", "spell"],
+    "parameters": [{"id": "point", "kind": "point", "label": "光团中心"}],
+    "triggers": [{"id": "use", "event": "activate"}],
+    "programs": [{
+      "id": "resolve",
+      "trigger": "use",
+      "target": {"entity": "area", "minimum": 0, "maximum": {"type": "constant", "value": 1}, "range_ft": {"type": "constant", "value": 120}, "area": {"shape": "sphere", "origin": "point", "point_parameter": "point", "radius_ft": 1, "include_origin": true}},
+      "costs": [{"id": "action", "kind": "action", "amount": {"type": "constant", "value": 1}}],
+      "steps": [
+        {"id": "lights", "type": "create_zone", "spec_id": "spell.dancing_lights.zone", "point_parameter": "point"},
+        {"id": "control", "type": "ongoing_effect", "operation": "install", "spec_id": "spell.dancing_lights.control", "subject": "actor"}
+      ],
+      "duration": {"kind": "seconds", "amount": {"type": "constant", "value": 60}, "concentration": true},
+      "stacking": {"group": "spell.dancing_lights", "policy": "replace_same_source", "identity": ["definition_id", "target_id"]}
+    }, {
+      "id": "move",
+      "trigger": "use",
+      "target": {"entity": "self"},
+      "costs": [],
+      "steps": [{"id": "move", "type": "relocate_zone", "spec_id": "spell.dancing_lights.zone", "point_parameter": "point"}]
+    }],
+    "mechanic_ids": ["spell.dancing_lights.zone", "spell.dancing_lights.control"]
+  },
+  "mechanics": [{
+    "id": "spell.dancing_lights.zone",
+    "kind": "persistent_zones",
+    "applies_to": ["spell.dancing_lights"],
+    "source_definition_id": "spell.dancing_lights",
+    "geometry": {"shape": "sphere", "origin": "point", "point_parameter": "point", "radius_ft": 1, "include_origin": true},
+    "anchor": "fixed",
+    "duration": {"kind": "seconds", "amount": {"type": "constant", "value": 60}, "concentration": true},
+    "affects": ["creature"],
+    "movement": "normal",
+    "sight": "normal",
+    "light": {"bright_ft": 0, "dim_ft": 10},
+    "relocation_range_ft": 60,
+    "requires_unoccupied_ground": true
+  }, {
+    "id": "spell.dancing_lights.control",
+    "kind": "ongoing_effects",
+    "applies_to": ["spell.dancing_lights", "action.dancing_lights_move"],
+    "source_definition_id": "spell.dancing_lights",
+    "duration": {"kind": "seconds", "amount": {"type": "constant", "value": 60}, "concentration": true},
+    "required_zone_id": "spell.dancing_lights.zone",
+    "continuation_action": "action.dancing_lights_move",
+    "continuation_program": "move",
+    "continuation_parameters": ["point"]
+  }],
+  "binding": {
+    "op": "cast",
+    "key": "dancing-lights",
+    "description": "舞光术：当前执行器实现一个持续十尺微光光团；四光点、形态和附赠动作移动尚未接入。",
+    "source_complete": false
+  }
+}

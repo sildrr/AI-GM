@@ -1,0 +1,600 @@
+{
+  "schema_version": "0.2.0",
+  "id": "example.portent",
+  "execution": {
+    "atomic_unit": "single_intent",
+    "idempotency": "request_id",
+    "revalidate": "revision_and_control_version",
+    "randomness": "server_recorded",
+    "decisions": "persisted_suspend_resume",
+    "simultaneous": "priority_then_controller_choice",
+    "source_revision": "pin_at_activation",
+    "unsupported": "reject_or_explicit_adjudication",
+    "max_events_per_intent": 128
+  },
+  "context": [
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.id"
+      },
+      "value_type": "actor_id",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "target.id"
+      },
+      "value_type": "actor_id",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.level"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.int_mod"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.dex_mod"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.con_mod"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.spell_dc"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.speed.current"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.speed.maximum"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "target.speed.current"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.save_proficiencies"
+      },
+      "value_type": "string_list",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.spellcasting.slot_table"
+      },
+      "value_type": "slot_table",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.arcane_recovery_window"
+      },
+      "value_type": "boolean",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.ability_scores_before_grant"
+      },
+      "value_type": "map_number",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.id"
+      },
+      "value_type": "event_id",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.actor_id"
+      },
+      "value_type": "actor_id",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.sequence.id"
+      },
+      "value_type": "event_id",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.roll.handle"
+      },
+      "value_type": "event_id",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.window.accepted"
+      },
+      "value_type": "boolean",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.rest_kind"
+      },
+      "value_type": "string",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "instance.active_effect_id"
+      },
+      "value_type": "effect_id",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "target.dead_seconds"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "target.is_flammable"
+      },
+      "value_type": "boolean",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "target.is_worn_or_carried"
+      },
+      "value_type": "boolean",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.trigger_observed"
+      },
+      "value_type": "boolean",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "world.clock.seconds"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.barbarian"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.bard"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.cleric"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.druid"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.fighter"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.monk"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.paladin"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.ranger"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.rogue"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.sorcerer"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.warlock"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.wizard"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    }
+  ],
+  "resources": [],
+  "imports": [],
+  "mechanics": [
+    {
+      "id": "mechanic.stored_rolls",
+      "kind": "stored_rolls",
+      "applies_to": [
+        "probe.portent"
+      ],
+      "value_kind": "rolled_result",
+      "dice_count": {
+        "type": "constant",
+        "value": 1
+      },
+      "dice_sides": {
+        "type": "constant",
+        "value": 20
+      },
+      "capacity": {
+        "type": "constant",
+        "value": 2
+      },
+      "per_holder_maximum": 2,
+      "transferable": false,
+      "visibility": "holder",
+      "duration": {
+        "kind": "until_event",
+        "end_events": [
+          "rest_finished"
+        ]
+      },
+      "conflict": "replace",
+      "quota": {
+        "count": 1,
+        "scope": "turn"
+      }
+    },
+    {
+      "id": "mechanic.decision_windows",
+      "kind": "decision_windows",
+      "applies_to": [
+        "probe.portent"
+      ],
+      "authority": "owner",
+      "information": "before_roll",
+      "ordering": "priority_then_active_controller",
+      "resolution": "last_in_first_out",
+      "choices": [
+        "use",
+        "decline"
+      ],
+      "decline": "decline",
+      "resume_program": "replace"
+    }
+  ],
+  "definitions": [
+    {
+      "id": "probe.portent",
+      "kind": "feature",
+      "name": "预兆：跨事件组合探针",
+      "authoring_scope": "mechanism_probe",
+      "provenance": {
+        "edition": "2024",
+        "srd_version": "5.2.1",
+        "content_ids": [
+          "feature:diviner-3-portent"
+        ],
+        "sources": [
+          {
+            "document": "https://5e.kiwee.top/classes.html#%E6%B3%95%E5%B8%88_xphb,state:sub_%E9%A2%84%E8%A8%80%E5%B8%88_xphb=b1",
+            "locator": "pages:173",
+            "sha256": "68eb94f42275c1909a7b5b77553ebc3621f046df131be268a2313a828dd627a3",
+            "url": "https://5e.kiwee.top/classes.html#%E6%B3%95%E5%B8%88_xphb,state:sub_%E9%A2%84%E8%A8%80%E5%B8%88_xphb=b1"
+          }
+        ],
+        "review": "draft",
+        "revision": 1
+      },
+      "parameters": [
+        {
+          "id": "token",
+          "kind": "token",
+          "label": "选择预存骰",
+          "for_triggers": [
+            "test"
+          ],
+          "supply_at": "window"
+        }
+      ],
+      "triggers": [
+        {
+          "id": "rest",
+          "event": "rest_finished",
+          "conditions": [
+            {
+              "type": "operation",
+              "op": "eq",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "event.rest_kind"
+                },
+                {
+                  "type": "constant",
+                  "value": "long"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "test",
+          "event": "check_declared",
+          "phase": "before",
+          "optional": true,
+          "information": "before_roll",
+          "window": "interrupt"
+        }
+      ],
+      "mechanic_ids": [
+        "mechanic.stored_rolls",
+        "mechanic.decision_windows"
+      ],
+      "programs": [
+        {
+          "id": "prepare",
+          "trigger": "rest",
+          "target": {
+            "entity": "self"
+          },
+          "steps": [
+            {
+              "id": "first",
+              "type": "roll",
+              "count": {
+                "type": "constant",
+                "value": 1
+              },
+              "sides": 20
+            },
+            {
+              "id": "first_token",
+              "type": "token_operation",
+              "spec_id": "mechanic.stored_rolls",
+              "operation": "create",
+              "result_reference": {
+                "type": "reference",
+                "path": "roll.first.total"
+              }
+            },
+            {
+              "id": "second",
+              "type": "roll",
+              "count": {
+                "type": "constant",
+                "value": 1
+              },
+              "sides": 20
+            },
+            {
+              "id": "second_token",
+              "type": "token_operation",
+              "spec_id": "mechanic.stored_rolls",
+              "operation": "create",
+              "result_reference": {
+                "type": "reference",
+                "path": "roll.second.total"
+              }
+            }
+          ]
+        },
+        {
+          "id": "offer",
+          "trigger": "test",
+          "target": {
+            "entity": "self"
+          },
+          "steps": [
+            {
+              "id": "offer",
+              "type": "open_window",
+              "spec_id": "mechanic.decision_windows",
+              "event_reference": {
+                "type": "reference",
+                "path": "event.id"
+              }
+            }
+          ]
+        },
+        {
+          "id": "replace",
+          "trigger": "test",
+          "target": {
+            "entity": "self"
+          },
+          "steps": [
+            {
+              "id": "accepted",
+              "type": "branch",
+              "condition": {
+                "type": "reference",
+                "path": "event.window.accepted"
+              },
+              "then": [
+                {
+                  "id": "consume",
+                  "type": "token_operation",
+                  "spec_id": "mechanic.stored_rolls",
+                  "operation": "consume",
+                  "token_reference": {
+                    "type": "reference",
+                    "path": "choice.token"
+                  }
+                },
+                {
+                  "id": "replace_roll",
+                  "type": "replace_roll",
+                  "roll_reference": {
+                    "type": "reference",
+                    "path": "event.roll.handle"
+                  },
+                  "replacement": {
+                    "type": "reference",
+                    "path": "instance.bindings.consume.value"
+                  },
+                  "use": "new"
+                }
+              ],
+              "otherwise": [
+                {
+                  "id": "decline",
+                  "type": "complete",
+                  "outcome": "declined"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

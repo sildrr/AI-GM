@@ -1,0 +1,89 @@
+{
+  "source_entry": "feature:life-domain-3-disciple-of-life",
+  "definition": {
+    "id": "feature.disciple_of_life",
+    "kind": "feature",
+    "name": "生命门徒",
+    "class_id": "cleric",
+    "minimum_class_level": 3,
+    "tags": [],
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "healing_incoming",
+        "phase": "before",
+        "conditions": [
+          {
+            "type": "operation",
+            "op": "eq",
+            "args": [
+              {
+                "type": "reference",
+                "path": "event.source_kind"
+              },
+              {
+                "type": "constant",
+                "value": "spell"
+              }
+            ]
+          },
+          {
+            "type": "operation",
+            "op": "gt",
+            "args": [
+              {
+                "type": "reference",
+                "path": "event.slot_level"
+              },
+              {
+                "type": "constant",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "bonus",
+            "type": "modifier",
+            "subject": "event",
+            "statistic": "healing",
+            "operation": "add",
+            "value": {
+              "type": "operation",
+              "op": "add",
+              "args": [
+                {
+                  "type": "constant",
+                  "value": 2
+                },
+                {
+                  "type": "reference",
+                  "path": "event.slot_level"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": [],
+    "subclass_id": "life-domain"
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "event",
+    "description": "消耗法术位的法术治疗额外增加2+环阶。"
+  }
+}

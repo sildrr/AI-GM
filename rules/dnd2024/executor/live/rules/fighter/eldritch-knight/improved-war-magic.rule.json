@@ -1,0 +1,110 @@
+{
+  "source_entry": "feature:eldritch-knight-18-improved-war-magic",
+  "definition": {
+    "id": "feature.improved_war_magic",
+    "kind": "feature",
+    "name": "精通战争魔法",
+    "parameters": [
+      {
+        "id": "spell",
+        "kind": "text",
+        "label": "法师法术"
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 1,
+        "maximum": 2
+      },
+      {
+        "id": "recipients",
+        "kind": "actor",
+        "label": "法术目标",
+        "minimum": 1,
+        "maximum": 20,
+        "required": false
+      },
+      {
+        "id": "x",
+        "kind": "integer",
+        "label": "区域格X",
+        "minimum": 0,
+        "maximum": 31,
+        "required": false
+      },
+      {
+        "id": "y",
+        "kind": "integer",
+        "label": "区域格Y",
+        "minimum": 0,
+        "maximum": 31,
+        "required": false
+      },
+      {
+        "id": "spell_parameters",
+        "kind": "text",
+        "label": "法术选项",
+        "required": false
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "resolve_knight",
+            "type": "eldritch_knight",
+            "spec_id": "feature.improved_war_magic.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.improved_war_magic",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.improved_war_magic.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 18,
+    "subclass_id": "eldritch-knight"
+  },
+  "mechanics": [
+    {
+      "id": "feature.improved_war_magic.policy",
+      "kind": "eldritch_knight",
+      "applies_to": [
+        "feature.improved_war_magic"
+      ],
+      "operation": "improved_war_magic"
+    }
+  ],
+  "binding": {
+    "op": "feature",
+    "key": "improved_war_magic",
+    "description": "精通战争魔法",
+    "source_complete": true,
+    "combat_only": true,
+    "target_ui": "optional_multiple",
+    "source_group": [
+      "feature.improved_war_magic"
+    ]
+  }
+}

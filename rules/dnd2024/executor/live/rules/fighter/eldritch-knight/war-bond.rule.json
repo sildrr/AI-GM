@@ -1,0 +1,70 @@
+{
+  "source_entry": "feature:eldritch-knight-3-war-bond",
+  "definition": {
+    "id": "feature.war_bond",
+    "kind": "feature",
+    "name": "战争联结",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "grant",
+        "event": "passive_sync"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "grant",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "resolve_knight",
+            "type": "eldritch_knight",
+            "spec_id": "feature.war_bond.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.war_bond",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        },
+        "duration": {
+          "kind": "permanent"
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.war_bond.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 3,
+    "subclass_id": "eldritch-knight"
+  },
+  "mechanics": [
+    {
+      "id": "feature.war_bond.policy",
+      "kind": "eldritch_knight",
+      "applies_to": [
+        "feature.war_bond"
+      ],
+      "operation": "training"
+    }
+  ],
+  "binding": {
+    "op": "passive",
+    "key": "war_bond",
+    "description": "战争联结",
+    "source_complete": true,
+    "source_group": [
+      "feature.war_bond",
+      "feature.bond_weapon",
+      "feature.summon_bonded_weapon"
+    ]
+  }
+}

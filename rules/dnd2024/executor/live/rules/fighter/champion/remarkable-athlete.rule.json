@@ -1,0 +1,70 @@
+{
+  "source_entry": "feature:champion-3-remarkable-athlete",
+  "definition": {
+    "id": "feature.remarkable_athlete",
+    "kind": "feature",
+    "name": "运动健将",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "grant",
+        "event": "passive_sync"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "grant",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "install",
+            "type": "apply_martial_training",
+            "spec_id": "feature.remarkable_athlete.policy"
+          }
+        ],
+        "duration": {
+          "kind": "permanent"
+        },
+        "stacking": {
+          "group": "feature.remarkable_athlete",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.remarkable_athlete.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 3,
+    "subclass_id": "champion"
+  },
+  "mechanics": [
+    {
+      "id": "feature.remarkable_athlete.policy",
+      "kind": "martial_training",
+      "applies_to": [
+        "feature.remarkable_athlete"
+      ],
+      "initiative_advantage": true,
+      "strength_athletics_advantage": true
+    }
+  ],
+  "binding": {
+    "op": "passive",
+    "key": "remarkable_athlete",
+    "description": "Remarkable Athlete",
+    "source_complete": true,
+    "source_group": [
+      "feature.remarkable_athlete",
+      "feature.remarkable_athlete_movement"
+    ]
+  }
+}

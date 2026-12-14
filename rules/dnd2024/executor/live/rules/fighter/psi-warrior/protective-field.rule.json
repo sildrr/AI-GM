@@ -1,0 +1,87 @@
+{
+  "source_entry": "feature:psi-warrior-3-protective-field",
+  "definition": {
+    "id": "feature.protective_field",
+    "kind": "feature",
+    "name": "庇护力场",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "damage_incoming",
+        "phase": "before",
+        "subject": "any",
+        "optional": true,
+        "priority": 20
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "reaction",
+            "kind": "reaction",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "resource",
+            "kind": "resource",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "psi.energy"
+          }
+        ],
+        "steps": [
+          {
+            "id": "resolve_power",
+            "type": "psionic_power",
+            "spec_id": "feature.protective_field.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.protective_field",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.protective_field.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 3,
+    "subclass_id": "psi-warrior"
+  },
+  "mechanics": [
+    {
+      "id": "feature.protective_field.policy",
+      "kind": "psionic_power",
+      "applies_to": [
+        "feature.protective_field"
+      ],
+      "operation": "protective_field"
+    }
+  ],
+  "binding": {
+    "op": "event",
+    "key": "protective_field",
+    "description": "庇护力场",
+    "source_complete": true,
+    "source_group": [
+      "feature.protective_field"
+    ]
+  }
+}

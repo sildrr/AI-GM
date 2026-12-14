@@ -1,0 +1,89 @@
+{
+  "source_entry": "feature:eldritch-knight-3-war-bond",
+  "definition": {
+    "id": "feature.bond_weapon",
+    "kind": "feature",
+    "name": "战争联结：一小时仪式",
+    "parameters": [
+      {
+        "id": "item",
+        "kind": "text",
+        "label": "联结武器"
+      },
+      {
+        "id": "replace",
+        "kind": "text",
+        "label": "解除旧联结",
+        "required": false
+      },
+      {
+        "id": "rest",
+        "kind": "option",
+        "label": "仪式方式",
+        "options": [
+          "ritual",
+          "short"
+        ]
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "resolve_knight",
+            "type": "eldritch_knight",
+            "spec_id": "feature.bond_weapon.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.bond_weapon",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.bond_weapon.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 3,
+    "subclass_id": "eldritch-knight"
+  },
+  "mechanics": [
+    {
+      "id": "feature.bond_weapon.policy",
+      "kind": "eldritch_knight",
+      "applies_to": [
+        "feature.bond_weapon"
+      ],
+      "operation": "bond_weapon"
+    }
+  ],
+  "binding": {
+    "op": "feature",
+    "key": "bond_weapon",
+    "description": "战争联结：一小时仪式",
+    "source_complete": true,
+    "out_of_combat": true,
+    "source_group": [
+      "feature.war_bond",
+      "feature.bond_weapon",
+      "feature.summon_bonded_weapon"
+    ]
+  }
+}

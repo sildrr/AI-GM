@@ -1,0 +1,28 @@
+{
+  "source_entry": "spell:dancing-lights",
+  "mechanics": [],
+  "definition": {
+    "id": "action.dancing_lights_move",
+    "name": "舞光术：移动光团",
+    "kind": "action",
+    "tags": ["magic"],
+    "parameters": [{"id": "point", "kind": "point", "label": "光团移动落点"}],
+    "triggers": [{"id": "use", "event": "activate"}],
+    "mechanic_ids": ["spell.dancing_lights.control", "spell.dancing_lights.zone"],
+    "programs": [{
+      "id": "resolve",
+      "trigger": "use",
+      "target": {"entity": "self"},
+      "costs": [{"id": "bonus", "kind": "bonus", "amount": {"type": "constant", "value": 1}}],
+      "steps": [{"id": "move_lights", "type": "ongoing_effect", "operation": "continue", "spec_id": "spell.dancing_lights.control"}]
+    }]
+  },
+  "binding": {
+    "op": "feature",
+    "key": "dancing_lights_move",
+    "combat_only": true,
+    "source_complete": false,
+    "description": "舞光术后续以附赠动作将固定光团移动至多60尺。",
+    "source_group": ["spell.dancing_lights", "action.dancing_lights_move"]
+  }
+}

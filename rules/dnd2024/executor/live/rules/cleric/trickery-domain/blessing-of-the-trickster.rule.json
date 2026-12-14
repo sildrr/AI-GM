@@ -1,0 +1,91 @@
+{
+  "source_entry": "feature:trickery-domain-3-blessing-of-the-trickster",
+  "definition": {
+    "id": "feature.blessing_of_the_trickster",
+    "kind": "feature",
+    "name": "诡术祝福",
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 1
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 30
+          },
+          "willing": true
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "stealth",
+            "type": "modifier",
+            "subject": "target",
+            "statistic": "skill",
+            "selector": "stealth",
+            "operation": "advantage"
+          }
+        ],
+        "duration": {
+          "kind": "permanent"
+        },
+        "stacking": {
+          "group": "feature.blessing_of_the_trickster",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [],
+    "class_id": "cleric",
+    "minimum_class_level": 3,
+    "subclass_id": "trickery-domain",
+    "tags": [
+      "magic"
+    ]
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "feature",
+    "key": "blessing_of_trickster",
+    "description": "诡术祝福",
+    "source_complete": true,
+    "target_ui": "single",
+    "end_on_rest": "long",
+    "replace_previous_targets": true,
+    "legacy_effect_type": "trickster-blessing"
+  }
+}

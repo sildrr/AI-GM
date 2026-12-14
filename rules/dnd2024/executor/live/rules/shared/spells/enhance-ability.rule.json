@@ -1,0 +1,536 @@
+{
+  "source_entry": "spell:enhance-ability",
+  "definition": {
+    "id": "spell.enhance_ability",
+    "kind": "spell",
+    "name": "强化属性",
+    "level": 2,
+    "school": "transmutation",
+    "classes": [
+      "bard",
+      "cleric",
+      "druid",
+      "ranger",
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 9
+      },
+      {
+        "id": "ability",
+        "kind": "option",
+        "label": "统一强化属性",
+        "options": [
+          "str",
+          "dex",
+          "int",
+          "wis",
+          "cha"
+        ],
+        "required": false
+      },
+      {
+        "id": "abilities",
+        "kind": "actor_options",
+        "label": "逐目标强化属性",
+        "options": [
+          "str",
+          "dex",
+          "int",
+          "wis",
+          "cha"
+        ],
+        "required": false,
+        "recipient_parameter": "recipient",
+        "fallback_option_parameter": "ability"
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 2,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "operation",
+            "op": "add",
+            "args": [
+              {
+                "type": "constant",
+                "value": 1
+              },
+              {
+                "type": "operation",
+                "op": "subtract",
+                "args": [
+                  {
+                    "type": "reference",
+                    "path": "choice.slot"
+                  },
+                  {
+                    "type": "constant",
+                    "value": 2
+                  }
+                ]
+              }
+            ]
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 5
+          }
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "components",
+            "type": "consume_components",
+            "spec_id": "spell.enhance_ability.components"
+          },
+          {
+            "id": "each",
+            "type": "for_each_target",
+            "steps": [
+              {
+                "id": "install_str",
+                "type": "branch",
+                "condition": {
+                  "type": "operation",
+                  "op": "eq",
+                  "args": [
+                    {
+                      "type": "operation",
+                      "op": "lookup",
+                      "args": [
+                        {
+                          "type": "reference",
+                          "path": "choice.abilities"
+                        },
+                        {
+                          "type": "reference",
+                          "path": "target.id"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "constant",
+                      "value": "str"
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "id": "effect_str",
+                    "type": "ongoing_effect",
+                    "operation": "install",
+                    "spec_id": "spell.enhance_ability.str",
+                    "subject": "target"
+                  }
+                ]
+              },
+              {
+                "id": "install_dex",
+                "type": "branch",
+                "condition": {
+                  "type": "operation",
+                  "op": "eq",
+                  "args": [
+                    {
+                      "type": "operation",
+                      "op": "lookup",
+                      "args": [
+                        {
+                          "type": "reference",
+                          "path": "choice.abilities"
+                        },
+                        {
+                          "type": "reference",
+                          "path": "target.id"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "constant",
+                      "value": "dex"
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "id": "effect_dex",
+                    "type": "ongoing_effect",
+                    "operation": "install",
+                    "spec_id": "spell.enhance_ability.dex",
+                    "subject": "target"
+                  }
+                ]
+              },
+              {
+                "id": "install_int",
+                "type": "branch",
+                "condition": {
+                  "type": "operation",
+                  "op": "eq",
+                  "args": [
+                    {
+                      "type": "operation",
+                      "op": "lookup",
+                      "args": [
+                        {
+                          "type": "reference",
+                          "path": "choice.abilities"
+                        },
+                        {
+                          "type": "reference",
+                          "path": "target.id"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "constant",
+                      "value": "int"
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "id": "effect_int",
+                    "type": "ongoing_effect",
+                    "operation": "install",
+                    "spec_id": "spell.enhance_ability.int",
+                    "subject": "target"
+                  }
+                ]
+              },
+              {
+                "id": "install_wis",
+                "type": "branch",
+                "condition": {
+                  "type": "operation",
+                  "op": "eq",
+                  "args": [
+                    {
+                      "type": "operation",
+                      "op": "lookup",
+                      "args": [
+                        {
+                          "type": "reference",
+                          "path": "choice.abilities"
+                        },
+                        {
+                          "type": "reference",
+                          "path": "target.id"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "constant",
+                      "value": "wis"
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "id": "effect_wis",
+                    "type": "ongoing_effect",
+                    "operation": "install",
+                    "spec_id": "spell.enhance_ability.wis",
+                    "subject": "target"
+                  }
+                ]
+              },
+              {
+                "id": "install_cha",
+                "type": "branch",
+                "condition": {
+                  "type": "operation",
+                  "op": "eq",
+                  "args": [
+                    {
+                      "type": "operation",
+                      "op": "lookup",
+                      "args": [
+                        {
+                          "type": "reference",
+                          "path": "choice.abilities"
+                        },
+                        {
+                          "type": "reference",
+                          "path": "target.id"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "constant",
+                      "value": "cha"
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "id": "effect_cha",
+                    "type": "ongoing_effect",
+                    "operation": "install",
+                    "spec_id": "spell.enhance_ability.cha",
+                    "subject": "target"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 3600
+          },
+          "concentration": true
+        },
+        "stacking": {
+          "group": "spell.enhance_ability",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "spell.enhance_ability.components",
+      "spell.enhance_ability.str",
+      "spell.enhance_ability.dex",
+      "spell.enhance_ability.int",
+      "spell.enhance_ability.wis",
+      "spell.enhance_ability.cha"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.enhance_ability.components",
+      "kind": "material_casting",
+      "applies_to": [
+        "spell.enhance_ability"
+      ],
+      "verbal": true,
+      "somatic": true,
+      "free_hand": "focus_hand_allowed",
+      "requirements": [
+        {
+          "id": "fur_or_feather",
+          "tags": [
+            "material.enhance_ability"
+          ],
+          "quantity": 1,
+          "consumed": false,
+          "allow_focus": true
+        }
+      ],
+      "consume_at": "attempt",
+      "inventory_owner": "caster",
+      "failure_releases_reservation": true
+    },
+    {
+      "id": "spell.enhance_ability.str",
+      "kind": "ongoing_effects",
+      "applies_to": [
+        "spell.enhance_ability"
+      ],
+      "source_definition_id": "spell.enhance_ability",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 3600
+        },
+        "concentration": true
+      },
+      "test_stacking_group": "spell.enhance_ability",
+      "test_modifiers": [
+        {
+          "kinds": [
+            "check"
+          ],
+          "abilities": [
+            "str"
+          ],
+          "mode": "advantage"
+        }
+      ]
+    },
+    {
+      "id": "spell.enhance_ability.dex",
+      "kind": "ongoing_effects",
+      "applies_to": [
+        "spell.enhance_ability"
+      ],
+      "source_definition_id": "spell.enhance_ability",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 3600
+        },
+        "concentration": true
+      },
+      "test_stacking_group": "spell.enhance_ability",
+      "test_modifiers": [
+        {
+          "kinds": [
+            "check"
+          ],
+          "abilities": [
+            "dex"
+          ],
+          "mode": "advantage"
+        }
+      ]
+    },
+    {
+      "id": "spell.enhance_ability.int",
+      "kind": "ongoing_effects",
+      "applies_to": [
+        "spell.enhance_ability"
+      ],
+      "source_definition_id": "spell.enhance_ability",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 3600
+        },
+        "concentration": true
+      },
+      "test_stacking_group": "spell.enhance_ability",
+      "test_modifiers": [
+        {
+          "kinds": [
+            "check"
+          ],
+          "abilities": [
+            "int"
+          ],
+          "mode": "advantage"
+        }
+      ]
+    },
+    {
+      "id": "spell.enhance_ability.wis",
+      "kind": "ongoing_effects",
+      "applies_to": [
+        "spell.enhance_ability"
+      ],
+      "source_definition_id": "spell.enhance_ability",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 3600
+        },
+        "concentration": true
+      },
+      "test_stacking_group": "spell.enhance_ability",
+      "test_modifiers": [
+        {
+          "kinds": [
+            "check"
+          ],
+          "abilities": [
+            "wis"
+          ],
+          "mode": "advantage"
+        }
+      ]
+    },
+    {
+      "id": "spell.enhance_ability.cha",
+      "kind": "ongoing_effects",
+      "applies_to": [
+        "spell.enhance_ability"
+      ],
+      "source_definition_id": "spell.enhance_ability",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 3600
+        },
+        "concentration": true
+      },
+      "test_stacking_group": "spell.enhance_ability",
+      "test_modifiers": [
+        {
+          "kinds": [
+            "check"
+          ],
+          "abilities": [
+            "cha"
+          ],
+          "mode": "advantage"
+        }
+      ]
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "enhance-ability",
+    "description": "强化属性",
+    "source_complete": true,
+    "source_group": [
+      "spell.enhance_ability"
+    ]
+  }
+}

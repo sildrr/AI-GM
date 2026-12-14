@@ -1,0 +1,365 @@
+{
+  "source_entry": "spell:vampiric-touch",
+  "definition": {
+    "id": "spell.vampiric_touch",
+    "kind": "spell",
+    "name": "吸血鬼之触",
+    "level": 3,
+    "school": "necromancy",
+    "classes": [
+      "sorcerer",
+      "warlock",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": false,
+      "focus_substitution": false
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 1
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 3,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 5
+          }
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "components",
+            "type": "consume_components",
+            "spec_id": "spell.vampiric_touch.components"
+          },
+          {
+            "id": "hand",
+            "type": "ongoing_effect",
+            "operation": "install",
+            "spec_id": "spell.vampiric_touch.hand",
+            "subject": "actor"
+          },
+          {
+            "id": "attack",
+            "type": "test",
+            "kind": "attack",
+            "subject": "actor",
+            "dc": {
+              "type": "reference",
+              "path": "target.ac"
+            },
+            "tags": [
+              "spell",
+              "melee"
+            ]
+          },
+          {
+            "id": "hit",
+            "type": "branch",
+            "condition": {
+              "type": "reference",
+              "path": "roll.attack.success"
+            },
+            "then": [
+              {
+                "id": "damage_roll",
+                "type": "roll",
+                "count": {
+                  "type": "reference",
+                  "path": "choice.slot"
+                },
+                "sides": 6,
+                "add": {
+                  "type": "constant",
+                  "value": 0
+                }
+              },
+              {
+                "id": "drain",
+                "type": "damage",
+                "subject": "target",
+                "amount": {
+                  "type": "reference",
+                  "path": "roll.damage_roll.total"
+                },
+                "damage_type": "necrotic"
+              },
+              {
+                "id": "living",
+                "type": "branch",
+                "condition": {
+                  "type": "operation",
+                  "op": "not",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "actor.dead"
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "id": "recovery",
+                    "type": "heal",
+                    "subject": "actor",
+                    "amount": {
+                      "type": "operation",
+                      "op": "floor",
+                      "args": [
+                        {
+                          "type": "operation",
+                          "op": "divide",
+                          "args": [
+                            {
+                              "type": "reference",
+                              "path": "roll.drain.applied"
+                            },
+                            {
+                              "type": "constant",
+                              "value": 2
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 60
+          },
+          "concentration": true
+        },
+        "stacking": {
+          "group": "spell.vampiric_touch",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      },
+      {
+        "id": "touch",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 5
+          }
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "attack",
+            "type": "test",
+            "kind": "attack",
+            "subject": "actor",
+            "dc": {
+              "type": "reference",
+              "path": "target.ac"
+            },
+            "tags": [
+              "spell",
+              "melee"
+            ]
+          },
+          {
+            "id": "hit",
+            "type": "branch",
+            "condition": {
+              "type": "reference",
+              "path": "roll.attack.success"
+            },
+            "then": [
+              {
+                "id": "damage_roll",
+                "type": "roll",
+                "count": {
+                  "type": "reference",
+                  "path": "choice.slot"
+                },
+                "sides": 6,
+                "add": {
+                  "type": "constant",
+                  "value": 0
+                }
+              },
+              {
+                "id": "drain",
+                "type": "damage",
+                "subject": "target",
+                "amount": {
+                  "type": "reference",
+                  "path": "roll.damage_roll.total"
+                },
+                "damage_type": "necrotic"
+              },
+              {
+                "id": "living",
+                "type": "branch",
+                "condition": {
+                  "type": "operation",
+                  "op": "not",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "actor.dead"
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "id": "recovery",
+                    "type": "heal",
+                    "subject": "actor",
+                    "amount": {
+                      "type": "operation",
+                      "op": "floor",
+                      "args": [
+                        {
+                          "type": "operation",
+                          "op": "divide",
+                          "args": [
+                            {
+                              "type": "reference",
+                              "path": "roll.drain.applied"
+                            },
+                            {
+                              "type": "constant",
+                              "value": 2
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": [
+      "spell.vampiric_touch.components",
+      "spell.vampiric_touch.hand"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.vampiric_touch.components",
+      "kind": "material_casting",
+      "applies_to": [
+        "spell.vampiric_touch"
+      ],
+      "verbal": true,
+      "somatic": true,
+      "free_hand": "required",
+      "requirements": [],
+      "consume_at": "attempt",
+      "inventory_owner": "caster",
+      "failure_releases_reservation": true
+    },
+    {
+      "id": "spell.vampiric_touch.hand",
+      "kind": "ongoing_effects",
+      "applies_to": [
+        "spell.vampiric_touch",
+        "action.vampiric_touch_attack"
+      ],
+      "source_definition_id": "spell.vampiric_touch",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 60
+        },
+        "concentration": true
+      },
+      "continuation_action": "action.vampiric_touch_attack",
+      "continuation_program": "touch",
+      "continuation_parameters": [
+        "recipient"
+      ]
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "vampiric-touch",
+    "description": "吸血鬼之触",
+    "source_complete": true,
+    "source_group": [
+      "spell.vampiric_touch",
+      "action.vampiric_touch_attack"
+    ]
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "source_entry": "spell:ray-of-sickness",
+  "definition": {
+    "id": "spell.ray_of_sickness",
+    "kind": "spell",
+    "name": "致病射线",
+    "level": 1,
+    "school": "necromancy",
+    "classes": [
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": false,
+      "focus_substitution": false
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 1
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 1,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 60
+          }
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "attack",
+            "type": "test",
+            "kind": "attack",
+            "subject": "actor",
+            "ability": null,
+            "dc": {
+              "type": "reference",
+              "path": "target.ac"
+            },
+            "tags": [
+              "spell",
+              "ranged"
+            ]
+          },
+          {
+            "id": "hit",
+            "type": "branch",
+            "condition": {
+              "type": "reference",
+              "path": "roll.attack.success"
+            },
+            "then": [
+              {
+                "id": "damage",
+                "type": "roll",
+                "count": {
+                  "type": "operation",
+                  "op": "add",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "choice.slot"
+                    },
+                    {
+                      "type": "constant",
+                      "value": 1
+                    }
+                  ]
+                },
+                "sides": 8,
+                "add": {
+                  "type": "constant",
+                  "value": 0
+                }
+              },
+              {
+                "id": "hurt",
+                "type": "damage",
+                "subject": "target",
+                "damage_type": "poison",
+                "amount": {
+                  "type": "reference",
+                  "path": "roll.damage.total"
+                }
+              },
+              {
+                "id": "poisoned",
+                "type": "condition",
+                "subject": "target",
+                "condition": "poisoned",
+                "operation": "add"
+              }
+            ]
+          }
+        ],
+        "duration": {
+          "kind": "rounds",
+          "amount": {
+            "type": "constant",
+            "value": 1
+          },
+          "tick": "owner_turn_end"
+        },
+        "stacking": {
+          "group": "spell.ray_of_sickness",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": []
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "cast",
+    "key": "ray-of-sickness",
+    "description": "致病射线",
+    "source_complete": true
+  }
+}

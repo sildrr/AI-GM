@@ -1,0 +1,234 @@
+{
+  "source_entry": "spell:ice-knife",
+  "definition": {
+    "id": "spell.ice_knife",
+    "kind": "spell",
+    "name": "冰刃",
+    "level": 1,
+    "school": "conjuration",
+    "classes": [
+      "druid",
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": false,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 1
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 1,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 60
+          }
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "attack",
+            "type": "test",
+            "kind": "attack",
+            "subject": "actor",
+            "dc": {
+              "type": "reference",
+              "path": "target.ac"
+            },
+            "tags": [
+              "spell",
+              "ranged"
+            ]
+          },
+          {
+            "id": "hit",
+            "type": "branch",
+            "condition": {
+              "type": "reference",
+              "path": "roll.attack.success"
+            },
+            "then": [
+              {
+                "id": "impact_damage",
+                "type": "roll",
+                "count": {
+                  "type": "constant",
+                  "value": 1
+                },
+                "sides": 10,
+                "add": {
+                  "type": "constant",
+                  "value": 0
+                }
+              },
+              {
+                "id": "impact",
+                "type": "damage",
+                "subject": "target",
+                "amount": {
+                  "type": "reference",
+                  "path": "roll.impact_damage.total"
+                },
+                "damage_type": "piercing"
+              }
+            ]
+          },
+          {
+            "id": "burst",
+            "type": "for_each_area",
+            "target": {
+              "entity": "area",
+              "parameter": "recipient",
+              "minimum": 0,
+              "maximum": {
+                "type": "constant",
+                "value": 100
+              },
+              "requires_line_of_effect": false,
+              "area": {
+                "shape": "sphere",
+                "origin": "target",
+                "radius_ft": 5,
+                "include_origin": true
+              }
+            },
+            "steps": [
+              {
+                "id": "cold_damage",
+                "type": "roll",
+                "count": {
+                  "type": "operation",
+                  "op": "add",
+                  "args": [
+                    {
+                      "type": "constant",
+                      "value": 1
+                    },
+                    {
+                      "type": "reference",
+                      "path": "choice.slot"
+                    }
+                  ]
+                },
+                "sides": 6,
+                "add": {
+                  "type": "constant",
+                  "value": 0
+                },
+                "sharing": "per_cast"
+              },
+              {
+                "id": "save",
+                "type": "test",
+                "kind": "save",
+                "subject": "target",
+                "ability": "dex",
+                "dc": {
+                  "type": "reference",
+                  "path": "actor.spell_dc"
+                },
+                "tags": [
+                  "spell"
+                ]
+              },
+              {
+                "id": "failed",
+                "type": "branch",
+                "condition": {
+                  "type": "operation",
+                  "op": "not",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "roll.save.success"
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "id": "explosion",
+                    "type": "damage",
+                    "subject": "target",
+                    "amount": {
+                      "type": "reference",
+                      "path": "roll.cold_damage.total"
+                    },
+                    "damage_type": "cold"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": []
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "cast",
+    "key": "ice-knife",
+    "description": "冰刃",
+    "source_complete": true,
+    "source_group": [
+      "spell.ice_knife"
+    ]
+  }
+}

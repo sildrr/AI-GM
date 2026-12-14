@@ -1,0 +1,69 @@
+{
+  "source_entry": "feat:great-weapon-fighting",
+  "definition": {
+    "id": "feat.great_weapon_fighting",
+    "kind": "feat",
+    "name": "巨武器战斗",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "grant",
+        "event": "passive_sync"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "grant",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "install",
+            "type": "apply_combat_style",
+            "spec_id": "feat.great_weapon_fighting.policy"
+          }
+        ],
+        "duration": {
+          "kind": "permanent"
+        },
+        "stacking": {
+          "group": "feat.great_weapon_fighting",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feat.great_weapon_fighting.policy"
+    ],
+    "category": "fighting",
+    "minimum_character_level": 1,
+    "repeatable": false
+  },
+  "mechanics": [
+    {
+      "id": "feat.great_weapon_fighting.policy",
+      "kind": "combat_style",
+      "applies_to": [
+        "feat.great_weapon_fighting"
+      ],
+      "selector": {
+        "category": "melee_weapon",
+        "hands": "two"
+      },
+      "damage_die_floor": 3
+    }
+  ],
+  "binding": {
+    "op": "passive",
+    "key": "great_weapon_fighting",
+    "description": "巨武器战斗",
+    "source_complete": true
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "source_entry": "feature:wiki-option-bait-and-switch",
+  "definition": {
+    "id": "feature.maneuver_bait_and_switch",
+    "kind": "feature",
+    "name": "换位诈术",
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标生物",
+        "minimum": 1,
+        "maximum": 1
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "execute_maneuver",
+            "type": "battle_maneuver",
+            "spec_id": "feature.maneuver_bait_and_switch.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.maneuver_bait_and_switch",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.maneuver_bait_and_switch.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 3,
+    "subclass_id": "battle-master"
+  },
+  "mechanics": [
+    {
+      "id": "feature.maneuver_bait_and_switch.policy",
+      "kind": "battle_maneuver",
+      "applies_to": [
+        "feature.maneuver_bait_and_switch"
+      ],
+      "operation": "maneuver",
+      "maneuver": "bait_and_switch"
+    }
+  ],
+  "binding": {
+    "op": "feature",
+    "key": "maneuver_bait_and_switch",
+    "description": "自己回合中，消耗至少5尺移动力及一枚卓越骰，与5尺内自愿且未失能的生物换位；选择一人获得AC加值。",
+    "source_complete": true,
+    "combat_only": true,
+    "target_ui": "optional"
+  }
+}

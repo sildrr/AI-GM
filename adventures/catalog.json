@@ -1,0 +1,235 @@
+{
+  "schema_version": 1,
+  "retrieved_date": "2026-11-10",
+  "audience": "gm_only",
+  "adventures": [
+    {
+      "id": "wolves-of-welton",
+      "name_zh": "威尔顿之狼",
+      "name_en": "The Wolves of Welton",
+      "levels": [
+        2,
+        3
+      ],
+      "publisher": "Winghorn Press / Richard Jansen-Parkes",
+      "source_url": "https://winghornpress.com/adventures/wolves-of-welton/",
+      "format": "pdf",
+      "status": "acquired",
+      "status_note": "Public author/official source downloaded; copyright retained.",
+      "original_rules": "D&D 5e (2014)",
+      "rights": {
+        "open_license": false,
+        "redistribution": "not_granted_or_not_verified",
+        "scope": "local research collection; not an AGPL asset or bundled adventure",
+        "notice": "Free access does not grant redistribution, translation or adaptation rights. Preserve original credits."
+      },
+      "download_url": "https://www.dropbox.com/s/vj5noyyq9hglxjf/5E_Wolves_Of_Welton.pdf?dl=1"
+    },
+    {
+      "id": "wild-sheep-chase",
+      "name_zh": "追逐野羊",
+      "name_en": "The Wild Sheep Chase",
+      "levels": [
+        4,
+        5
+      ],
+      "publisher": "Winghorn Press / Richard Jansen-Parkes",
+      "source_url": "https://winghornpress.com/adventures/a-wild-sheep-chase/",
+      "format": "pdf",
+      "status": "acquired",
+      "status_note": "Public author/official source downloaded; copyright retained.",
+      "original_rules": "D&D 5e (2014)",
+      "rights": {
+        "open_license": false,
+        "redistribution": "not_granted_or_not_verified",
+        "scope": "local research collection; not an AGPL asset or bundled adventure",
+        "notice": "Free access does not grant redistribution, translation or adaptation rights. Preserve original credits."
+      },
+      "download_url": "https://winghornpress.com/wp-content/uploads/2018/02/the_wild_sheep_chase_v2.pdf"
+    },
+    {
+      "id": "death-house",
+      "name_zh": "死亡之屋",
+      "name_en": "Death House",
+      "levels": [
+        1,
+        3
+      ],
+      "publisher": "Wizards of the Coast",
+      "source_url": "https://media.wizards.com/2016/downloads/DND/Curse%20of%20Strahd%20Introductory%20Adventure.pdf",
+      "format": "pdf",
+      "status": "acquired",
+      "status_note": "Public author/official source downloaded; copyright retained.",
+      "original_rules": "D&D 5e (2014)",
+      "rights": {
+        "open_license": false,
+        "redistribution": "not_granted_or_not_verified",
+        "scope": "local research collection; not an AGPL asset or bundled adventure",
+        "notice": "Free access does not grant redistribution, translation or adaptation rights. Preserve original credits."
+      },
+      "download_url": "https://media.wizards.com/2016/downloads/DND/Curse%20of%20Strahd%20Introductory%20Adventure.pdf",
+      "collection": "Curse of Strahd, Appendix B (standalone public PDF)"
+    },
+    {
+      "id": "frozen-sick",
+      "name_zh": "冰封之疾",
+      "name_en": "Frozen Sick",
+      "levels": [
+        1,
+        3
+      ],
+      "publisher": "Wizards of the Coast / Critical Role",
+      "source_url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick",
+      "format": "html",
+      "status": "acquired",
+      "status_note": "Public author/official source downloaded; copyright retained.",
+      "original_rules": "D&D 5e (2014)",
+      "rights": {
+        "open_license": false,
+        "redistribution": "not_granted_or_not_verified",
+        "scope": "local research collection; not an AGPL asset or bundled adventure",
+        "notice": "Free access does not grant redistribution, translation or adaptation rights. Preserve original credits."
+      },
+      "download_url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick"
+    },
+    {
+      "id": "lost-mine-of-phandelver",
+      "name_zh": "失落的凡戴尔矿坑",
+      "name_en": "Lost Mine of Phandelver",
+      "levels": [
+        1,
+        5
+      ],
+      "publisher": "Wizards of the Coast",
+      "source_url": "https://www.dndbeyond.com/sources/dnd/lmop",
+      "format": null,
+      "status": "not_acquired",
+      "status_note": "Catalog verified only; former D&D Beyond free-claim promotion reports it has ended. No full text acquired.",
+      "original_rules": "D&D 5e (2014)",
+      "rights": {
+        "open_license": false,
+        "redistribution": "not_granted_or_not_verified",
+        "scope": "local research collection; not an AGPL asset or bundled adventure",
+        "notice": "Free access does not grant redistribution, translation or adaptation rights. Preserve original credits."
+      },
+      "alternate_sources": [
+        {
+          "provider": "灰机Wiki DND中文维基",
+          "title": "凡戴尔的失落矿坑",
+          "url": "https://dnd.huijiwiki.com/wiki/%E5%87%A1%E6%88%B4%E5%B0%94%E7%9A%84%E5%A4%B1%E8%90%BD%E7%9F%BF%E5%9D%91",
+          "status": "local_navigation_acquired",
+          "checked_date": "2026-11-10",
+          "content_verified": true,
+          "content_scope": "navigation_only",
+          "full_text_acquired": false,
+          "local_snapshot": "wiki/lost-mine-of-phandelver/52801fa99d7f26071912332bc55cf1dae9d58e39e6ff9b1eff3bc875067061f5"
+        }
+      ]
+    },
+    {
+      "id": "sunless-citadel",
+      "name_zh": "暗无天日的堡垒",
+      "name_en": "The Sunless Citadel",
+      "levels": [
+        1,
+        3
+      ],
+      "publisher": "Wizards of the Coast",
+      "source_url": "https://www.dndbeyond.com/sources/dnd/tftyp",
+      "format": null,
+      "status": "not_acquired",
+      "status_note": "Catalog verified only; full text requires authorized source. No access controls bypassed.",
+      "original_rules": "D&D 5e (2014)",
+      "rights": {
+        "open_license": false,
+        "redistribution": "not_granted_or_not_verified",
+        "scope": "local research collection; not an AGPL asset or bundled adventure",
+        "notice": "Free access does not grant redistribution, translation or adaptation rights. Preserve original credits."
+      },
+      "collection": "Tales from the Yawning Portal",
+      "alternate_sources": [
+        {
+          "provider": "灰机Wiki DND中文维基",
+          "title": "哈欠传送门故事集：暗无天日",
+          "url": "https://dnd.huijiwiki.com/wiki/%E5%93%88%E6%AC%A0%E4%BC%A0%E9%80%81%E9%97%A8%E6%95%85%E4%BA%8B%E9%9B%86%EF%BC%9A%E6%9A%97%E6%97%A0%E5%A4%A9%E6%97%A5",
+          "status": "local_navigation_acquired",
+          "checked_date": "2026-11-10",
+          "content_verified": true,
+          "content_scope": "navigation_only",
+          "full_text_acquired": false,
+          "local_snapshot": "wiki/sunless-citadel/fd6eb089fdab41b80c5a171e6b45269c39990d32cb59f115006803f755ddddfc"
+        }
+      ]
+    },
+    {
+      "id": "sinister-secret-of-saltmarsh",
+      "name_zh": "盐沼的阴险秘密",
+      "name_en": "The Sinister Secret of Saltmarsh",
+      "levels": [
+        1,
+        3
+      ],
+      "publisher": "Wizards of the Coast",
+      "source_url": "https://www.dndbeyond.com/sources/dnd/gos",
+      "format": null,
+      "status": "not_acquired",
+      "status_note": "Catalog verified only; full text requires authorized source. No access controls bypassed.",
+      "original_rules": "D&D 5e (2014)",
+      "rights": {
+        "open_license": false,
+        "redistribution": "not_granted_or_not_verified",
+        "scope": "local research collection; not an AGPL asset or bundled adventure",
+        "notice": "Free access does not grant redistribution, translation or adaptation rights. Preserve original credits."
+      },
+      "collection": "Ghosts of Saltmarsh",
+      "alternate_sources": [
+        {
+          "provider": "灰机Wiki DND中文维基",
+          "title": "盐沼幽魂",
+          "url": "https://dnd.huijiwiki.com/wiki/%E7%9B%90%E6%B2%BC%E5%B9%BD%E9%AD%82",
+          "status": "local_navigation_acquired",
+          "checked_date": "2026-11-10",
+          "content_verified": true,
+          "content_scope": "navigation_only",
+          "full_text_acquired": false,
+          "local_snapshot": "wiki/ghosts-of-saltmarsh/2761d8296f6b57c0d2dfe7db57f191792c78f9b79431eb7089473be0772e0430",
+          "chapter_title": "盐沼幽魂/第二章：盐沼诡秘"
+        }
+      ]
+    },
+    {
+      "id": "curse-of-strahd",
+      "name_zh": "施特拉德的诅咒",
+      "name_en": "Curse of Strahd",
+      "levels": [
+        1,
+        10
+      ],
+      "publisher": "Wizards of the Coast",
+      "source_url": "https://www.dndbeyond.com/sources/dnd/cos",
+      "format": null,
+      "status": "not_acquired",
+      "status_note": "Catalog verified only; full text requires authorized source. No access controls bypassed.",
+      "original_rules": "D&D 5e (2014)",
+      "rights": {
+        "open_license": false,
+        "redistribution": "not_granted_or_not_verified",
+        "scope": "local research collection; not an AGPL asset or bundled adventure",
+        "notice": "Free access does not grant redistribution, translation or adaptation rights. Preserve original credits."
+      },
+      "alternate_sources": [
+        {
+          "provider": "灰机Wiki DND中文维基",
+          "title": "施特拉德的诅咒",
+          "url": "https://dnd.huijiwiki.com/wiki/%E6%96%BD%E7%89%B9%E6%8B%89%E5%BE%B7%E7%9A%84%E8%AF%85%E5%92%92",
+          "status": "local_navigation_acquired",
+          "checked_date": "2026-11-10",
+          "content_verified": true,
+          "content_scope": "navigation_only",
+          "full_text_acquired": false,
+          "local_snapshot": "wiki/curse-of-strahd/a037b6173ddfdf8d244f4cc5809e2398e971a33bef0a0471eedc4061251695b5"
+        }
+      ]
+    }
+  ]
+}

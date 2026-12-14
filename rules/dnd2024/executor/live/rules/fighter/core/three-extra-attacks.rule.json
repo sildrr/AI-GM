@@ -1,0 +1,67 @@
+{
+  "source_entry": "feature:fighter-20-three-extra-attacks",
+  "definition": {
+    "id": "feature.three_extra_attacks",
+    "kind": "feature",
+    "name": "额外攻击（三）",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "grant",
+        "event": "passive_sync"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "grant",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "install",
+            "type": "apply_martial_training",
+            "spec_id": "feature.three_extra_attacks.policy"
+          }
+        ],
+        "duration": {
+          "kind": "permanent"
+        },
+        "stacking": {
+          "group": "feature.three_extra_attacks",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.three_extra_attacks.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 20
+  },
+  "mechanics": [
+    {
+      "id": "feature.three_extra_attacks.policy",
+      "kind": "martial_training",
+      "applies_to": [
+        "feature.three_extra_attacks"
+      ],
+      "attack_count": {
+        "type": "constant",
+        "value": 4
+      }
+    }
+  ],
+  "binding": {
+    "op": "passive",
+    "key": "three_extra_attacks",
+    "description": "额外攻击（三）",
+    "source_complete": true
+  }
+}

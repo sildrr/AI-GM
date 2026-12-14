@@ -1,0 +1,488 @@
+{
+  "source_entry": "spell:chromatic-orb",
+  "definition": {
+    "id": "spell.chromatic_orb",
+    "kind": "spell",
+    "name": "繁彩球",
+    "level": 1,
+    "school": "evocation",
+    "classes": [
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 1
+      },
+      {
+        "id": "damage_type",
+        "kind": "option",
+        "label": "伤害类型",
+        "options": [
+          "acid",
+          "cold",
+          "fire",
+          "lightning",
+          "poison",
+          "thunder"
+        ]
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 1,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 90
+          }
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "components",
+            "type": "consume_components",
+            "spec_id": "spell.chromatic_orb.components"
+          },
+          {
+            "id": "attack",
+            "type": "test",
+            "kind": "attack",
+            "subject": "actor",
+            "dc": {
+              "type": "reference",
+              "path": "target.ac"
+            },
+            "tags": [
+              "spell",
+              "ranged"
+            ]
+          },
+          {
+            "id": "hit",
+            "type": "branch",
+            "condition": {
+              "type": "reference",
+              "path": "roll.attack.success"
+            },
+            "then": [
+              {
+                "id": "damage_acid",
+                "type": "branch",
+                "condition": {
+                  "type": "operation",
+                  "op": "eq",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "choice.damage_type"
+                    },
+                    {
+                      "type": "constant",
+                      "value": "acid"
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "id": "orb_roll_acid",
+                    "type": "roll",
+                    "count": {
+                      "type": "operation",
+                      "op": "add",
+                      "args": [
+                        {
+                          "type": "constant",
+                          "value": 2
+                        },
+                        {
+                          "type": "reference",
+                          "path": "choice.slot"
+                        }
+                      ]
+                    },
+                    "sides": 8,
+                    "add": {
+                      "type": "constant",
+                      "value": 0
+                    }
+                  },
+                  {
+                    "id": "orb_damage_acid",
+                    "type": "damage",
+                    "subject": "target",
+                    "amount": {
+                      "type": "reference",
+                      "path": "roll.orb_roll_acid.total"
+                    },
+                    "damage_type": "acid"
+                  }
+                ]
+              },
+              {
+                "id": "damage_cold",
+                "type": "branch",
+                "condition": {
+                  "type": "operation",
+                  "op": "eq",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "choice.damage_type"
+                    },
+                    {
+                      "type": "constant",
+                      "value": "cold"
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "id": "orb_roll_cold",
+                    "type": "roll",
+                    "count": {
+                      "type": "operation",
+                      "op": "add",
+                      "args": [
+                        {
+                          "type": "constant",
+                          "value": 2
+                        },
+                        {
+                          "type": "reference",
+                          "path": "choice.slot"
+                        }
+                      ]
+                    },
+                    "sides": 8,
+                    "add": {
+                      "type": "constant",
+                      "value": 0
+                    }
+                  },
+                  {
+                    "id": "orb_damage_cold",
+                    "type": "damage",
+                    "subject": "target",
+                    "amount": {
+                      "type": "reference",
+                      "path": "roll.orb_roll_cold.total"
+                    },
+                    "damage_type": "cold"
+                  }
+                ]
+              },
+              {
+                "id": "damage_fire",
+                "type": "branch",
+                "condition": {
+                  "type": "operation",
+                  "op": "eq",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "choice.damage_type"
+                    },
+                    {
+                      "type": "constant",
+                      "value": "fire"
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "id": "orb_roll_fire",
+                    "type": "roll",
+                    "count": {
+                      "type": "operation",
+                      "op": "add",
+                      "args": [
+                        {
+                          "type": "constant",
+                          "value": 2
+                        },
+                        {
+                          "type": "reference",
+                          "path": "choice.slot"
+                        }
+                      ]
+                    },
+                    "sides": 8,
+                    "add": {
+                      "type": "constant",
+                      "value": 0
+                    }
+                  },
+                  {
+                    "id": "orb_damage_fire",
+                    "type": "damage",
+                    "subject": "target",
+                    "amount": {
+                      "type": "reference",
+                      "path": "roll.orb_roll_fire.total"
+                    },
+                    "damage_type": "fire"
+                  }
+                ]
+              },
+              {
+                "id": "damage_lightning",
+                "type": "branch",
+                "condition": {
+                  "type": "operation",
+                  "op": "eq",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "choice.damage_type"
+                    },
+                    {
+                      "type": "constant",
+                      "value": "lightning"
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "id": "orb_roll_lightning",
+                    "type": "roll",
+                    "count": {
+                      "type": "operation",
+                      "op": "add",
+                      "args": [
+                        {
+                          "type": "constant",
+                          "value": 2
+                        },
+                        {
+                          "type": "reference",
+                          "path": "choice.slot"
+                        }
+                      ]
+                    },
+                    "sides": 8,
+                    "add": {
+                      "type": "constant",
+                      "value": 0
+                    }
+                  },
+                  {
+                    "id": "orb_damage_lightning",
+                    "type": "damage",
+                    "subject": "target",
+                    "amount": {
+                      "type": "reference",
+                      "path": "roll.orb_roll_lightning.total"
+                    },
+                    "damage_type": "lightning"
+                  }
+                ]
+              },
+              {
+                "id": "damage_poison",
+                "type": "branch",
+                "condition": {
+                  "type": "operation",
+                  "op": "eq",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "choice.damage_type"
+                    },
+                    {
+                      "type": "constant",
+                      "value": "poison"
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "id": "orb_roll_poison",
+                    "type": "roll",
+                    "count": {
+                      "type": "operation",
+                      "op": "add",
+                      "args": [
+                        {
+                          "type": "constant",
+                          "value": 2
+                        },
+                        {
+                          "type": "reference",
+                          "path": "choice.slot"
+                        }
+                      ]
+                    },
+                    "sides": 8,
+                    "add": {
+                      "type": "constant",
+                      "value": 0
+                    }
+                  },
+                  {
+                    "id": "orb_damage_poison",
+                    "type": "damage",
+                    "subject": "target",
+                    "amount": {
+                      "type": "reference",
+                      "path": "roll.orb_roll_poison.total"
+                    },
+                    "damage_type": "poison"
+                  }
+                ]
+              },
+              {
+                "id": "damage_thunder",
+                "type": "branch",
+                "condition": {
+                  "type": "operation",
+                  "op": "eq",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "choice.damage_type"
+                    },
+                    {
+                      "type": "constant",
+                      "value": "thunder"
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "id": "orb_roll_thunder",
+                    "type": "roll",
+                    "count": {
+                      "type": "operation",
+                      "op": "add",
+                      "args": [
+                        {
+                          "type": "constant",
+                          "value": 2
+                        },
+                        {
+                          "type": "reference",
+                          "path": "choice.slot"
+                        }
+                      ]
+                    },
+                    "sides": 8,
+                    "add": {
+                      "type": "constant",
+                      "value": 0
+                    }
+                  },
+                  {
+                    "id": "orb_damage_thunder",
+                    "type": "damage",
+                    "subject": "target",
+                    "amount": {
+                      "type": "reference",
+                      "path": "roll.orb_roll_thunder.total"
+                    },
+                    "damage_type": "thunder"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": [
+      "spell.chromatic_orb.components"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.chromatic_orb.components",
+      "kind": "material_casting",
+      "applies_to": [
+        "spell.chromatic_orb"
+      ],
+      "verbal": true,
+      "somatic": true,
+      "free_hand": "focus_hand_allowed",
+      "requirements": [
+        {
+          "id": "diamond",
+          "tags": [
+            "material.diamond"
+          ],
+          "quantity": 1,
+          "minimum_value_cp_each": 5000,
+          "consumed": false,
+          "allow_focus": false
+        }
+      ],
+      "consume_at": "attempt",
+      "inventory_owner": "caster",
+      "failure_releases_reservation": true
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "chromatic-orb",
+    "description": "繁彩球",
+    "source_complete": false,
+    "source_group": [
+      "spell.chromatic_orb"
+    ]
+  }
+}

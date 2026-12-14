@@ -1,0 +1,336 @@
+{
+  "source_entry": "spell:phantasmal-killer",
+  "definition": {
+    "id": "spell.phantasmal_killer",
+    "kind": "spell",
+    "name": "魅影杀手",
+    "level": 4,
+    "school": "illusion",
+    "classes": [
+      "bard",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": false,
+      "focus_substitution": false
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 1
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 4,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 120
+          },
+          "requires_sight": true
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "components",
+            "type": "consume_components",
+            "spec_id": "spell.phantasmal_killer.components"
+          },
+          {
+            "id": "save",
+            "type": "test",
+            "kind": "save",
+            "subject": "target",
+            "ability": "wis",
+            "dc": {
+              "type": "reference",
+              "path": "actor.spell_dc"
+            },
+            "tags": [
+              "spell"
+            ]
+          },
+          {
+            "id": "nightmare_damage",
+            "type": "roll",
+            "count": {
+              "type": "reference",
+              "path": "choice.slot"
+            },
+            "sides": 10,
+            "add": {
+              "type": "constant",
+              "value": 0
+            }
+          },
+          {
+            "id": "result",
+            "type": "branch",
+            "condition": {
+              "type": "reference",
+              "path": "roll.save.success"
+            },
+            "then": [
+              {
+                "id": "half",
+                "type": "damage",
+                "subject": "target",
+                "amount": {
+                  "type": "operation",
+                  "op": "floor",
+                  "args": [
+                    {
+                      "type": "operation",
+                      "op": "divide",
+                      "args": [
+                        {
+                          "type": "reference",
+                          "path": "roll.nightmare_damage.total"
+                        },
+                        {
+                          "type": "constant",
+                          "value": 2
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "damage_type": "psychic"
+              }
+            ],
+            "otherwise": [
+              {
+                "id": "damage",
+                "type": "damage",
+                "subject": "target",
+                "amount": {
+                  "type": "reference",
+                  "path": "roll.nightmare_damage.total"
+                },
+                "damage_type": "psychic"
+              },
+              {
+                "id": "nightmare",
+                "type": "ongoing_effect",
+                "operation": "install",
+                "spec_id": "spell.phantasmal_killer.nightmare"
+              }
+            ]
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 60
+          },
+          "concentration": true
+        },
+        "stacking": {
+          "group": "spell.phantasmal_killer",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      },
+      {
+        "id": "nightmare",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "requires_line_of_effect": false
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "save",
+            "type": "test",
+            "kind": "save",
+            "subject": "target",
+            "ability": "wis",
+            "dc": {
+              "type": "reference",
+              "path": "actor.spell_dc"
+            },
+            "tags": [
+              "spell"
+            ]
+          },
+          {
+            "id": "result",
+            "type": "branch",
+            "condition": {
+              "type": "reference",
+              "path": "roll.save.success"
+            },
+            "then": [
+              {
+                "id": "end",
+                "type": "alter_effect",
+                "spec_id": "spell.phantasmal_killer.end",
+                "effect_reference": {
+                  "type": "reference",
+                  "path": "event.effect.id"
+                }
+              }
+            ],
+            "otherwise": [
+              {
+                "id": "nightmare_damage",
+                "type": "roll",
+                "count": {
+                  "type": "reference",
+                  "path": "choice.slot"
+                },
+                "sides": 10,
+                "add": {
+                  "type": "constant",
+                  "value": 0
+                }
+              },
+              {
+                "id": "damage",
+                "type": "damage",
+                "subject": "target",
+                "amount": {
+                  "type": "reference",
+                  "path": "roll.nightmare_damage.total"
+                },
+                "damage_type": "psychic"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": [
+      "spell.phantasmal_killer.components",
+      "spell.phantasmal_killer.nightmare",
+      "spell.phantasmal_killer.end"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.phantasmal_killer.components",
+      "kind": "material_casting",
+      "applies_to": [
+        "spell.phantasmal_killer"
+      ],
+      "verbal": true,
+      "somatic": true,
+      "free_hand": "required",
+      "requirements": [],
+      "consume_at": "attempt",
+      "inventory_owner": "caster",
+      "failure_releases_reservation": true
+    },
+    {
+      "id": "spell.phantasmal_killer.nightmare",
+      "kind": "ongoing_effects",
+      "applies_to": [
+        "spell.phantasmal_killer"
+      ],
+      "source_definition_id": "spell.phantasmal_killer",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 60
+        },
+        "concentration": true
+      },
+      "test_modifiers": [
+        {
+          "kinds": [
+            "attack",
+            "check"
+          ],
+          "mode": "disadvantage"
+        }
+      ],
+      "callbacks": [
+        {
+          "event": "turn_end",
+          "program": "nightmare"
+        }
+      ]
+    },
+    {
+      "id": "spell.phantasmal_killer.end",
+      "kind": "dispel_suppression",
+      "applies_to": [
+        "spell.phantasmal_killer"
+      ],
+      "operation": "end_effect",
+      "preserves_instance": false
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "phantasmal-killer",
+    "description": "魅影杀手",
+    "source_complete": false,
+    "source_group": [
+      "spell.phantasmal_killer"
+    ]
+  }
+}

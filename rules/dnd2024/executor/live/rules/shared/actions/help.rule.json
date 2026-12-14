@@ -1,0 +1,101 @@
+{
+  "source_entry": "action:help",
+  "definition": {
+    "id": "action.help",
+    "kind": "action",
+    "name": "协助",
+    "tags": [
+      "common_action"
+    ],
+    "parameters": [
+      {
+        "id": "mode",
+        "kind": "option",
+        "label": "协助方式",
+        "options": [
+          "attack",
+          "check"
+        ],
+        "required": true
+      },
+      {
+        "id": "target",
+        "kind": "actor",
+        "label": "目标生物",
+        "minimum": 1,
+        "maximum": 1,
+        "required": true
+      },
+      {
+        "id": "skill",
+        "kind": "option",
+        "label": "协助的技能",
+        "options": [
+          "athletics",
+          "acrobatics",
+          "sleight-of-hand",
+          "stealth",
+          "arcana",
+          "history",
+          "investigation",
+          "nature",
+          "religion",
+          "animal-handling",
+          "insight",
+          "medicine",
+          "perception",
+          "survival",
+          "deception",
+          "intimidation",
+          "performance",
+          "persuasion"
+        ],
+        "required": false
+      },
+      {
+        "id": "request",
+        "kind": "text",
+        "label": "协助方式说明",
+        "required": false
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "resolve_action",
+            "type": "common_action",
+            "operation": "help"
+          }
+        ]
+      }
+    ]
+  },
+  "binding": {
+    "op": "action",
+    "key": "help",
+    "combat_only": true,
+    "description": "干扰5英尺内的敌人，或以自己熟练的技能协助队友，使下一次相应检定获得优势。"
+  }
+}

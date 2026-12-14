@@ -1,0 +1,131 @@
+{
+  "source_entry": "spell:find-familiar",
+  "definition": {
+    "id": "spell.find_familiar",
+    "kind": "spell",
+    "name": "寻获魔宠",
+    "level": 1,
+    "school": "conjuration",
+    "classes": ["wizard"],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": false
+    },
+    "tags": ["magic", "spell", "ritual"],
+    "parameters": [
+      {"id": "position", "kind": "point", "label": "魔宠出现位置"},
+      {"id": "form", "kind": "option", "label": "魔宠形态", "options": ["catalogue.owl", "catalogue.cat", "catalogue.bat", "catalogue.frog", "catalogue.hawk", "catalogue.lizard", "catalogue.octopus", "catalogue.rat", "catalogue.raven", "catalogue.spider", "catalogue.weasel"]},
+      {"id": "spirit_type", "kind": "option", "label": "魔宠精魄类型", "options": ["celestial", "fey", "fiend"]}
+    ],
+    "triggers": [{"id": "use", "event": "activate"}],
+    "programs": [{
+      "id": "resolve",
+      "trigger": "use",
+      "target": {"entity": "self", "range_ft": {"type": "constant", "value": 10}},
+      "costs": [{"id": "action", "kind": "action", "amount": {"type": "constant", "value": 1}}],
+      "steps": [{
+        "id": "summon",
+        "type": "spawn_entity",
+        "spec_id": "spell.find_familiar.entity",
+        "template_id": {"type": "reference", "path": "choice.form"},
+        "point_parameter": "position"
+      }]
+    }],
+    "mechanic_ids": ["spell.find_familiar.entity", "spell.find_familiar.catalogue"]
+  },
+  "mechanics": [
+    {
+      "id": "spell.find_familiar.entity",
+      "kind": "summoned_entities",
+      "applies_to": ["spell.find_familiar"],
+      "catalogue_ids": ["catalogue.owl", "catalogue.cat", "catalogue.bat", "catalogue.frog", "catalogue.hawk", "catalogue.lizard", "catalogue.octopus", "catalogue.rat", "catalogue.raven", "catalogue.spider", "catalogue.weasel"],
+      "maximum_count": {"type": "constant", "value": 1},
+      "placement_range_ft": {"type": "constant", "value": 10},
+      "creature_type_override": {"type": "reference", "path": "choice.spirit_type"},
+      "control": {
+        "controller": "owner",
+        "initiative": "independent",
+        "command_cost": "none",
+        "uncommanded": "defend_self",
+        "forbidden_action_tags": ["attack"]
+      },
+      "duration": {"kind": "until_dispelled"},
+      "on_replaced": "dismiss_previous",
+      "on_owner_incapacitated": "remain",
+      "at_zero_hp": "disappear"
+    },
+    {
+      "id": "spell.find_familiar.catalogue",
+      "kind": "external_statblocks",
+      "applies_to": ["spell.find_familiar"],
+      "entries": [{
+        "id": "catalogue.owl",
+        "kind": "statblock",
+        "content_id": "srd:owl",
+        "sources": [{
+          "document": "玩家手册/玩家手册（2024）.md",
+          "locator": "spell:find-familiar",
+          "sha256": "bf11148e3d7f5e1288c51aff3c0dc125a90d0257892b6bf57097c4dcdca3ec28"
+        }],
+        "resolution": "catalogue_verified"
+      }, {
+        "id": "catalogue.cat",
+        "kind": "statblock",
+        "content_id": "srd:cat",
+        "sources": [{
+          "document": "玩家手册/玩家手册（2024）.md",
+          "locator": "monster:cat",
+          "sha256": "bf11148e3d7f5e1288c51aff3c0dc125a90d0257892b6bf57097c4dcdca3ec28"
+        }],
+        "resolution": "catalogue_verified"
+      }, {
+        "id": "catalogue.bat",
+        "kind": "statblock",
+        "content_id": "srd:bat",
+        "sources": [{"document": "玩家手册/玩家手册（2024）.md", "locator": "monster:bat", "sha256": "bf11148e3d7f5e1288c51aff3c0dc125a90d0257892b6bf57097c4dcdca3ec28"}],
+        "resolution": "catalogue_verified"
+      }, {
+        "id": "catalogue.frog",
+        "kind": "statblock",
+        "content_id": "srd:frog",
+        "sources": [{"document": "玩家手册/玩家手册（2024）.md", "locator": "monster:frog", "sha256": "bf11148e3d7f5e1288c51aff3c0dc125a90d0257892b6bf57097c4dcdca3ec28"}],
+        "resolution": "catalogue_verified"
+      }, {
+        "id": "catalogue.hawk",
+        "kind": "statblock",
+        "content_id": "srd:hawk",
+        "sources": [{"document": "玩家手册/玩家手册（2024）.md", "locator": "monster:hawk", "sha256": "bf11148e3d7f5e1288c51aff3c0dc125a90d0257892b6bf57097c4dcdca3ec28"}],
+        "resolution": "catalogue_verified"
+      }, {
+        "id": "catalogue.lizard",
+        "kind": "statblock",
+        "content_id": "srd:lizard",
+        "sources": [{"document": "玩家手册/玩家手册（2024）.md", "locator": "monster:lizard", "sha256": "bf11148e3d7f5e1288c51aff3c0dc125a90d0257892b6bf57097c4dcdca3ec28"}],
+        "resolution": "catalogue_verified"
+      }, {
+        "id": "catalogue.rat", "kind": "statblock", "content_id": "srd:rat",
+        "sources": [{"document": "玩家手册/玩家手册（2024）.md", "locator": "monster:rat", "sha256": "bf11148e3d7f5e1288c51aff3c0dc125a90d0257892b6bf57097c4dcdca3ec28"}], "resolution": "catalogue_verified"
+      }, {
+        "id": "catalogue.octopus", "kind": "statblock", "content_id": "srd:octopus",
+        "sources": [{"document": "玩家手册/玩家手册（2024）.md", "locator": "monster:octopus", "sha256": "bf11148e3d7f5e1288c51aff3c0dc125a90d0257892b6bf57097c4dcdca3ec28"}], "resolution": "catalogue_verified"
+      }, {
+        "id": "catalogue.raven", "kind": "statblock", "content_id": "srd:raven",
+        "sources": [{"document": "玩家手册/玩家手册（2024）.md", "locator": "monster:raven", "sha256": "bf11148e3d7f5e1288c51aff3c0dc125a90d0257892b6bf57097c4dcdca3ec28"}], "resolution": "catalogue_verified"
+      }, {
+        "id": "catalogue.spider", "kind": "statblock", "content_id": "srd:spider",
+        "sources": [{"document": "玩家手册/玩家手册（2024）.md", "locator": "monster:spider", "sha256": "bf11148e3d7f5e1288c51aff3c0dc125a90d0257892b6bf57097c4dcdca3ec28"}], "resolution": "catalogue_verified"
+      }, {
+        "id": "catalogue.weasel", "kind": "statblock", "content_id": "srd:weasel",
+        "sources": [{"document": "玩家手册/玩家手册（2024）.md", "locator": "monster:weasel", "sha256": "bf11148e3d7f5e1288c51aff3c0dc125a90d0257892b6bf57097c4dcdca3ec28"}], "resolution": "catalogue_verified"
+      }]
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "find-familiar",
+    "description": "寻获魔宠：已接入魔宠召唤、独立先攻、主人控制和不可攻击约束；其他形态、心灵连接、感官切换、触碰法术传递、口袋位面和一小时仪式时间仍待接入。",
+    "source_complete": false
+  }
+}

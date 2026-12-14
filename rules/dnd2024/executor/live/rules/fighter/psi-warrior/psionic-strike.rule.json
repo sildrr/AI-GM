@@ -1,0 +1,81 @@
+{
+  "source_entry": "feature:psi-warrior-3-psionic-strike",
+  "definition": {
+    "id": "feature.psionic_strike",
+    "kind": "feature",
+    "name": "灵能打击",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "weapon_damage_dealt",
+        "subject": "owner",
+        "optional": true,
+        "limit": {
+          "count": 1,
+          "scope": "owner_turn"
+        }
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "resource",
+            "kind": "resource",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "psi.energy"
+          }
+        ],
+        "steps": [
+          {
+            "id": "resolve_power",
+            "type": "psionic_power",
+            "spec_id": "feature.psionic_strike.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.psionic_strike",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.psionic_strike.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 3,
+    "subclass_id": "psi-warrior"
+  },
+  "mechanics": [
+    {
+      "id": "feature.psionic_strike.policy",
+      "kind": "psionic_power",
+      "applies_to": [
+        "feature.psionic_strike"
+      ],
+      "operation": "psionic_strike"
+    }
+  ],
+  "binding": {
+    "op": "event",
+    "key": "psionic_strike",
+    "description": "灵能打击",
+    "source_complete": true,
+    "source_group": [
+      "feature.psionic_strike"
+    ]
+  }
+}

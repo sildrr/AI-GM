@@ -1,0 +1,229 @@
+{
+  "source_entry": "spell:grease",
+  "definition": {
+    "id": "spell.grease",
+    "kind": "spell",
+    "name": "油腻术",
+    "level": 1,
+    "school": "conjuration",
+    "classes": [
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "point",
+        "kind": "point",
+        "label": "油腻区域中心"
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 1,
+        "maximum": 9
+      },
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "区域触发生物",
+        "maximum": 100,
+        "required": false,
+        "supply_at": "window"
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "area",
+          "minimum": 0,
+          "maximum": {
+            "type": "constant",
+            "value": 100
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 60
+          },
+          "area": {
+            "shape": "cube",
+            "origin": "point",
+            "point_parameter": "point",
+            "length_ft": 10,
+            "include_origin": true
+          },
+          "predicates": [
+            {
+              "type": "reference",
+              "path": "target.grounded"
+            }
+          ]
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "grease",
+            "type": "create_zone",
+            "spec_id": "spell.grease.zone",
+            "point_parameter": "point"
+          }
+        ]
+      },
+      {
+        "id": "slip",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "range_ft": null,
+          "requires_line_of_effect": false
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "save",
+            "type": "test",
+            "kind": "save",
+            "subject": "target",
+            "ability": "dex",
+            "dc": {
+              "type": "reference",
+              "path": "actor.spell_dc"
+            },
+            "tags": [
+              "spell"
+            ]
+          },
+          {
+            "id": "failed",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "not",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "roll.save.success"
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "prone",
+                "type": "condition",
+                "subject": "target",
+                "condition": "prone",
+                "operation": "add"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": [
+      "spell.grease.zone"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.grease.zone",
+      "kind": "persistent_zones",
+      "applies_to": [
+        "spell.grease"
+      ],
+      "geometry": {
+        "shape": "cube",
+        "origin": "point",
+        "point_parameter": "point",
+        "length_ft": 10,
+        "include_origin": true
+      },
+      "anchor": "fixed",
+      "affects": [
+        "creature"
+      ],
+      "movement": "difficult",
+      "sight": "normal",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 60
+        }
+      },
+      "predicates": [
+        {
+          "type": "reference",
+          "path": "target.grounded"
+        }
+      ],
+      "callbacks": [
+        {
+          "event": "created",
+          "program": "slip"
+        },
+        {
+          "event": "enter",
+          "program": "slip"
+        },
+        {
+          "event": "turn_end",
+          "program": "slip"
+        }
+      ]
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "grease",
+    "description": "油腻术",
+    "source_complete": true,
+    "source_group": [
+      "spell.grease"
+    ]
+  }
+}

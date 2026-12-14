@@ -1,0 +1,180 @@
+{
+  "source_entry": "spell:dispel-magic",
+  "definition": {
+    "id": "spell.dispel_magic",
+    "kind": "spell",
+    "name": "解除魔法",
+    "level": 3,
+    "school": "abjuration",
+    "classes": [
+      "bard",
+      "cleric",
+      "druid",
+      "paladin",
+      "sorcerer",
+      "warlock",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": false,
+      "focus_substitution": false
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 1
+      },
+      {
+        "id": "effect",
+        "kind": "effect",
+        "label": "要解除的魔法效果"
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 3,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 120
+          },
+          "requires_sight": true
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "dispel",
+            "type": "alter_effect",
+            "spec_id": "spell.dispel_magic.end",
+            "effect_reference": {
+              "type": "reference",
+              "path": "choice.effect"
+            }
+          }
+        ]
+      },
+      {
+        "id": "dispel_check",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "check",
+            "type": "test",
+            "kind": "check",
+            "subject": "actor",
+            "dc": {
+              "type": "operation",
+              "op": "add",
+              "args": [
+                {
+                  "type": "constant",
+                  "value": 10
+                },
+                {
+                  "type": "reference",
+                  "path": "event.effect.level"
+                }
+              ]
+            },
+            "tags": [
+              "spell"
+            ]
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": [
+      "spell.dispel_magic.end"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.dispel_magic.end",
+      "kind": "dispel_suppression",
+      "applies_to": [
+        "spell.dispel_magic"
+      ],
+      "operation": "end_effect",
+      "preserves_instance": false,
+      "check_program": "dispel_check",
+      "check_required_if": {
+        "type": "operation",
+        "op": "gt",
+        "args": [
+          {
+            "type": "reference",
+            "path": "event.effect.level"
+          },
+          {
+            "type": "reference",
+            "path": "choice.slot"
+          }
+        ]
+      }
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "dispel-magic",
+    "description": "解除魔法",
+    "source_complete": false,
+    "source_group": [
+      "spell.dispel_magic"
+    ]
+  }
+}

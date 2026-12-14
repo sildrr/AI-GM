@@ -1,0 +1,190 @@
+{
+  "source_entry": "spell:fog-cloud",
+  "definition": {
+    "id": "spell.fog_cloud",
+    "kind": "spell",
+    "name": "云雾术",
+    "level": 1,
+    "school": "conjuration",
+    "classes": [
+      "druid",
+      "ranger",
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": false,
+      "focus_substitution": false
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "point",
+        "kind": "point",
+        "label": "浓雾中心"
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 1,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "area",
+          "minimum": 0,
+          "maximum": {
+            "type": "constant",
+            "value": 100
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 120
+          },
+          "area": {
+            "shape": "sphere",
+            "origin": "point",
+            "point_parameter": "point",
+            "radius_ft": 20,
+            "radius_multiplier": {
+              "type": "reference",
+              "path": "choice.slot"
+            },
+            "include_origin": true
+          }
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "components",
+            "type": "consume_components",
+            "spec_id": "spell.fog_cloud.components"
+          },
+          {
+            "id": "fog",
+            "type": "create_zone",
+            "spec_id": "spell.fog_cloud.fog",
+            "point_parameter": "point"
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 3600
+          },
+          "concentration": true
+        },
+        "stacking": {
+          "group": "spell.fog_cloud",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "spell.fog_cloud.components",
+      "spell.fog_cloud.fog"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.fog_cloud.components",
+      "kind": "material_casting",
+      "applies_to": [
+        "spell.fog_cloud"
+      ],
+      "verbal": true,
+      "somatic": true,
+      "free_hand": "required",
+      "requirements": [],
+      "consume_at": "attempt",
+      "inventory_owner": "caster",
+      "failure_releases_reservation": true
+    },
+    {
+      "id": "spell.fog_cloud.fog",
+      "kind": "persistent_zones",
+      "applies_to": [
+        "spell.fog_cloud"
+      ],
+      "source_definition_id": "spell.fog_cloud",
+      "geometry": {
+        "shape": "sphere",
+        "origin": "point",
+        "point_parameter": "point",
+        "radius_ft": 20,
+        "radius_multiplier": {
+          "type": "reference",
+          "path": "choice.slot"
+        },
+        "include_origin": true
+      },
+      "anchor": "fixed",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 3600
+        },
+        "concentration": true
+      },
+      "affects": [
+        "creature"
+      ],
+      "movement": "normal",
+      "sight": "heavily_obscured",
+      "dispersed_by_strong_wind": true
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "fog-cloud",
+    "description": "云雾术",
+    "source_complete": true,
+    "source_group": [
+      "spell.fog_cloud"
+    ]
+  }
+}

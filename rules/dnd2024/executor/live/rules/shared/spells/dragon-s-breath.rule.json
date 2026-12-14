@@ -1,0 +1,767 @@
+{
+  "source_entry": "spell:dragon-s-breath",
+  "definition": {
+    "id": "spell.dragon_s_breath",
+    "kind": "spell",
+    "name": "龙息术",
+    "level": 2,
+    "school": "transmutation",
+    "classes": [
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "damage_type",
+        "kind": "option",
+        "label": "伤害类型",
+        "options": [
+          "acid",
+          "cold",
+          "fire",
+          "lightning",
+          "poison"
+        ]
+      },
+      {
+        "id": "direction",
+        "kind": "direction",
+        "label": "喷吐方向",
+        "required": false
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 2,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "bonus",
+            "kind": "bonus",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "components",
+            "type": "consume_components",
+            "spec_id": "spell.dragon_s_breath.components"
+          },
+          {
+            "id": "link",
+            "type": "ongoing_effect",
+            "operation": "install",
+            "spec_id": "spell.dragon_s_breath.breath",
+            "subject": "actor"
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 60
+          },
+          "concentration": true
+        },
+        "stacking": {
+          "group": "spell.dragon_s_breath",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      },
+      {
+        "id": "breath",
+        "trigger": "use",
+        "target": {
+          "entity": "area",
+          "minimum": 0,
+          "maximum": {
+            "type": "constant",
+            "value": 100
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 0
+          },
+          "area": {
+            "shape": "cone",
+            "origin": "actor",
+            "direction_parameter": "direction",
+            "length_ft": 15
+          }
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "branch_acid",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "eq",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "choice.damage_type"
+                },
+                {
+                  "type": "constant",
+                  "value": "acid"
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "breath_roll_acid",
+                "type": "roll",
+                "count": {
+                  "type": "operation",
+                  "op": "add",
+                  "args": [
+                    {
+                      "type": "constant",
+                      "value": 1
+                    },
+                    {
+                      "type": "reference",
+                      "path": "choice.slot"
+                    }
+                  ]
+                },
+                "sides": 6,
+                "add": {
+                  "type": "constant",
+                  "value": 0
+                },
+                "sharing": "per_cast"
+              },
+              {
+                "id": "targets_acid",
+                "type": "for_each_target",
+                "steps": [
+                  {
+                    "id": "save_acid",
+                    "type": "test",
+                    "kind": "save",
+                    "subject": "target",
+                    "ability": "dex",
+                    "dc": {
+                      "type": "reference",
+                      "path": "actor.spell_dc"
+                    },
+                    "tags": [
+                      "spell"
+                    ]
+                  },
+                  {
+                    "id": "saved_acid",
+                    "type": "branch",
+                    "condition": {
+                      "type": "reference",
+                      "path": "roll.save_acid.success"
+                    },
+                    "then": [
+                      {
+                        "id": "half_acid",
+                        "type": "damage",
+                        "subject": "target",
+                        "amount": {
+                          "type": "operation",
+                          "op": "floor",
+                          "args": [
+                            {
+                              "type": "operation",
+                              "op": "divide",
+                              "args": [
+                                {
+                                  "type": "reference",
+                                  "path": "roll.breath_roll_acid.total"
+                                },
+                                {
+                                  "type": "constant",
+                                  "value": 2
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "damage_type": "acid"
+                      }
+                    ],
+                    "otherwise": [
+                      {
+                        "id": "full_acid",
+                        "type": "damage",
+                        "subject": "target",
+                        "amount": {
+                          "type": "reference",
+                          "path": "roll.breath_roll_acid.total"
+                        },
+                        "damage_type": "acid"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "branch_cold",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "eq",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "choice.damage_type"
+                },
+                {
+                  "type": "constant",
+                  "value": "cold"
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "breath_roll_cold",
+                "type": "roll",
+                "count": {
+                  "type": "operation",
+                  "op": "add",
+                  "args": [
+                    {
+                      "type": "constant",
+                      "value": 1
+                    },
+                    {
+                      "type": "reference",
+                      "path": "choice.slot"
+                    }
+                  ]
+                },
+                "sides": 6,
+                "add": {
+                  "type": "constant",
+                  "value": 0
+                },
+                "sharing": "per_cast"
+              },
+              {
+                "id": "targets_cold",
+                "type": "for_each_target",
+                "steps": [
+                  {
+                    "id": "save_cold",
+                    "type": "test",
+                    "kind": "save",
+                    "subject": "target",
+                    "ability": "dex",
+                    "dc": {
+                      "type": "reference",
+                      "path": "actor.spell_dc"
+                    },
+                    "tags": [
+                      "spell"
+                    ]
+                  },
+                  {
+                    "id": "saved_cold",
+                    "type": "branch",
+                    "condition": {
+                      "type": "reference",
+                      "path": "roll.save_cold.success"
+                    },
+                    "then": [
+                      {
+                        "id": "half_cold",
+                        "type": "damage",
+                        "subject": "target",
+                        "amount": {
+                          "type": "operation",
+                          "op": "floor",
+                          "args": [
+                            {
+                              "type": "operation",
+                              "op": "divide",
+                              "args": [
+                                {
+                                  "type": "reference",
+                                  "path": "roll.breath_roll_cold.total"
+                                },
+                                {
+                                  "type": "constant",
+                                  "value": 2
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "damage_type": "cold"
+                      }
+                    ],
+                    "otherwise": [
+                      {
+                        "id": "full_cold",
+                        "type": "damage",
+                        "subject": "target",
+                        "amount": {
+                          "type": "reference",
+                          "path": "roll.breath_roll_cold.total"
+                        },
+                        "damage_type": "cold"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "branch_fire",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "eq",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "choice.damage_type"
+                },
+                {
+                  "type": "constant",
+                  "value": "fire"
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "breath_roll_fire",
+                "type": "roll",
+                "count": {
+                  "type": "operation",
+                  "op": "add",
+                  "args": [
+                    {
+                      "type": "constant",
+                      "value": 1
+                    },
+                    {
+                      "type": "reference",
+                      "path": "choice.slot"
+                    }
+                  ]
+                },
+                "sides": 6,
+                "add": {
+                  "type": "constant",
+                  "value": 0
+                },
+                "sharing": "per_cast"
+              },
+              {
+                "id": "targets_fire",
+                "type": "for_each_target",
+                "steps": [
+                  {
+                    "id": "save_fire",
+                    "type": "test",
+                    "kind": "save",
+                    "subject": "target",
+                    "ability": "dex",
+                    "dc": {
+                      "type": "reference",
+                      "path": "actor.spell_dc"
+                    },
+                    "tags": [
+                      "spell"
+                    ]
+                  },
+                  {
+                    "id": "saved_fire",
+                    "type": "branch",
+                    "condition": {
+                      "type": "reference",
+                      "path": "roll.save_fire.success"
+                    },
+                    "then": [
+                      {
+                        "id": "half_fire",
+                        "type": "damage",
+                        "subject": "target",
+                        "amount": {
+                          "type": "operation",
+                          "op": "floor",
+                          "args": [
+                            {
+                              "type": "operation",
+                              "op": "divide",
+                              "args": [
+                                {
+                                  "type": "reference",
+                                  "path": "roll.breath_roll_fire.total"
+                                },
+                                {
+                                  "type": "constant",
+                                  "value": 2
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "damage_type": "fire"
+                      }
+                    ],
+                    "otherwise": [
+                      {
+                        "id": "full_fire",
+                        "type": "damage",
+                        "subject": "target",
+                        "amount": {
+                          "type": "reference",
+                          "path": "roll.breath_roll_fire.total"
+                        },
+                        "damage_type": "fire"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "branch_lightning",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "eq",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "choice.damage_type"
+                },
+                {
+                  "type": "constant",
+                  "value": "lightning"
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "breath_roll_lightning",
+                "type": "roll",
+                "count": {
+                  "type": "operation",
+                  "op": "add",
+                  "args": [
+                    {
+                      "type": "constant",
+                      "value": 1
+                    },
+                    {
+                      "type": "reference",
+                      "path": "choice.slot"
+                    }
+                  ]
+                },
+                "sides": 6,
+                "add": {
+                  "type": "constant",
+                  "value": 0
+                },
+                "sharing": "per_cast"
+              },
+              {
+                "id": "targets_lightning",
+                "type": "for_each_target",
+                "steps": [
+                  {
+                    "id": "save_lightning",
+                    "type": "test",
+                    "kind": "save",
+                    "subject": "target",
+                    "ability": "dex",
+                    "dc": {
+                      "type": "reference",
+                      "path": "actor.spell_dc"
+                    },
+                    "tags": [
+                      "spell"
+                    ]
+                  },
+                  {
+                    "id": "saved_lightning",
+                    "type": "branch",
+                    "condition": {
+                      "type": "reference",
+                      "path": "roll.save_lightning.success"
+                    },
+                    "then": [
+                      {
+                        "id": "half_lightning",
+                        "type": "damage",
+                        "subject": "target",
+                        "amount": {
+                          "type": "operation",
+                          "op": "floor",
+                          "args": [
+                            {
+                              "type": "operation",
+                              "op": "divide",
+                              "args": [
+                                {
+                                  "type": "reference",
+                                  "path": "roll.breath_roll_lightning.total"
+                                },
+                                {
+                                  "type": "constant",
+                                  "value": 2
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "damage_type": "lightning"
+                      }
+                    ],
+                    "otherwise": [
+                      {
+                        "id": "full_lightning",
+                        "type": "damage",
+                        "subject": "target",
+                        "amount": {
+                          "type": "reference",
+                          "path": "roll.breath_roll_lightning.total"
+                        },
+                        "damage_type": "lightning"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "branch_poison",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "eq",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "choice.damage_type"
+                },
+                {
+                  "type": "constant",
+                  "value": "poison"
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "breath_roll_poison",
+                "type": "roll",
+                "count": {
+                  "type": "operation",
+                  "op": "add",
+                  "args": [
+                    {
+                      "type": "constant",
+                      "value": 1
+                    },
+                    {
+                      "type": "reference",
+                      "path": "choice.slot"
+                    }
+                  ]
+                },
+                "sides": 6,
+                "add": {
+                  "type": "constant",
+                  "value": 0
+                },
+                "sharing": "per_cast"
+              },
+              {
+                "id": "targets_poison",
+                "type": "for_each_target",
+                "steps": [
+                  {
+                    "id": "save_poison",
+                    "type": "test",
+                    "kind": "save",
+                    "subject": "target",
+                    "ability": "dex",
+                    "dc": {
+                      "type": "reference",
+                      "path": "actor.spell_dc"
+                    },
+                    "tags": [
+                      "spell"
+                    ]
+                  },
+                  {
+                    "id": "saved_poison",
+                    "type": "branch",
+                    "condition": {
+                      "type": "reference",
+                      "path": "roll.save_poison.success"
+                    },
+                    "then": [
+                      {
+                        "id": "half_poison",
+                        "type": "damage",
+                        "subject": "target",
+                        "amount": {
+                          "type": "operation",
+                          "op": "floor",
+                          "args": [
+                            {
+                              "type": "operation",
+                              "op": "divide",
+                              "args": [
+                                {
+                                  "type": "reference",
+                                  "path": "roll.breath_roll_poison.total"
+                                },
+                                {
+                                  "type": "constant",
+                                  "value": 2
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "damage_type": "poison"
+                      }
+                    ],
+                    "otherwise": [
+                      {
+                        "id": "full_poison",
+                        "type": "damage",
+                        "subject": "target",
+                        "amount": {
+                          "type": "reference",
+                          "path": "roll.breath_roll_poison.total"
+                        },
+                        "damage_type": "poison"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": [
+      "spell.dragon_s_breath.components",
+      "spell.dragon_s_breath.breath"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.dragon_s_breath.components",
+      "kind": "material_casting",
+      "applies_to": [
+        "spell.dragon_s_breath"
+      ],
+      "verbal": true,
+      "somatic": true,
+      "free_hand": "focus_hand_allowed",
+      "requirements": [
+        {
+          "id": "pepper",
+          "tags": [
+            "material.dragon_breath"
+          ],
+          "quantity": 1,
+          "consumed": false,
+          "allow_focus": true
+        }
+      ],
+      "consume_at": "attempt",
+      "inventory_owner": "caster",
+      "failure_releases_reservation": true
+    },
+    {
+      "id": "spell.dragon_s_breath.breath",
+      "kind": "ongoing_effects",
+      "applies_to": [
+        "spell.dragon_s_breath",
+        "action.dragon_s_breath"
+      ],
+      "source_definition_id": "spell.dragon_s_breath",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 60
+        },
+        "concentration": true
+      },
+      "continuation_action": "action.dragon_s_breath",
+      "continuation_program": "breath",
+      "continuation_parameters": [
+        "direction"
+      ],
+      "subsequent_turns_only": false
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "dragon-s-breath",
+    "description": "龙息术",
+    "source_complete": false,
+    "source_group": [
+      "spell.dragon_s_breath",
+      "action.dragon_s_breath"
+    ]
+  }
+}

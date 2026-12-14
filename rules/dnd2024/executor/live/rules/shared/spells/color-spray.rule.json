@@ -1,0 +1,164 @@
+{
+  "source_entry": "spell:color-spray",
+  "definition": {
+    "id": "spell.color_spray",
+    "kind": "spell",
+    "name": "七彩喷射",
+    "level": 1,
+    "school": "illusion",
+    "classes": [
+      "bard",
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "direction",
+        "kind": "direction",
+        "label": "彩光方向"
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 1,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "area",
+          "minimum": 0,
+          "maximum": {
+            "type": "constant",
+            "value": 100
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 0
+          },
+          "area": {
+            "shape": "cone",
+            "origin": "actor",
+            "direction_parameter": "direction",
+            "length_ft": 15
+          }
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "each",
+            "type": "for_each_target",
+            "steps": [
+              {
+                "id": "save",
+                "type": "test",
+                "kind": "save",
+                "subject": "target",
+                "ability": "con",
+                "dc": {
+                  "type": "reference",
+                  "path": "actor.spell_dc"
+                },
+                "tags": [
+                  "spell"
+                ]
+              },
+              {
+                "id": "failed",
+                "type": "branch",
+                "condition": {
+                  "type": "operation",
+                  "op": "not",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "roll.save.success"
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "id": "blinded",
+                    "type": "condition",
+                    "subject": "target",
+                    "condition": "blinded",
+                    "operation": "add"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "duration": {
+          "kind": "rounds",
+          "amount": {
+            "type": "constant",
+            "value": 1
+          },
+          "tick": "owner_turn_end"
+        },
+        "stacking": {
+          "group": "spell.color_spray",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": []
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "cast",
+    "key": "color-spray",
+    "description": "七彩喷射",
+    "source_complete": true,
+    "source_group": [
+      "spell.color_spray"
+    ]
+  }
+}

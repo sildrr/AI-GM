@@ -1,0 +1,4 @@
+# Extraction tools only. Not required by the application or offline search CLI.
+PyMuPDF==1.28.2
+beautifulsoup4==4.15.0
+Pillow==13.0.0

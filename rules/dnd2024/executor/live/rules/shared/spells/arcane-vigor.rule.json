@@ -1,0 +1,386 @@
+{
+  "source_entry": "spell:arcane-vigor",
+  "definition": {
+    "id": "spell.arcane_vigor",
+    "kind": "spell",
+    "name": "复苏秘法",
+    "level": 2,
+    "school": "abjuration",
+    "classes": [
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": false,
+      "focus_substitution": false
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "dice",
+        "kind": "integer",
+        "label": "消耗生命骰（至多法术位环阶）",
+        "minimum": 1,
+        "maximum": 9
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 2,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "bonus",
+            "kind": "bonus",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          },
+          {
+            "id": "hit_die",
+            "kind": "hit_die",
+            "amount": {
+              "type": "reference",
+              "path": "choice.dice"
+            },
+            "resource_id": "character.hit_dice"
+          }
+        ],
+        "steps": [
+          {
+            "id": "die_6",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "eq",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "actor.hit_die"
+                },
+                {
+                  "type": "constant",
+                  "value": 6
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "vigor_6",
+                "type": "roll",
+                "count": {
+                  "type": "reference",
+                  "path": "choice.dice"
+                },
+                "sides": 6,
+                "add": {
+                  "type": "reference",
+                  "path": "actor.spellcasting.modifier"
+                }
+              },
+              {
+                "id": "heal_6",
+                "type": "heal",
+                "subject": "actor",
+                "amount": {
+                  "type": "operation",
+                  "op": "max",
+                  "args": [
+                    {
+                      "type": "constant",
+                      "value": 0
+                    },
+                    {
+                      "type": "reference",
+                      "path": "roll.vigor_6.total"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "die_8",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "eq",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "actor.hit_die"
+                },
+                {
+                  "type": "constant",
+                  "value": 8
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "vigor_8",
+                "type": "roll",
+                "count": {
+                  "type": "reference",
+                  "path": "choice.dice"
+                },
+                "sides": 8,
+                "add": {
+                  "type": "reference",
+                  "path": "actor.spellcasting.modifier"
+                }
+              },
+              {
+                "id": "heal_8",
+                "type": "heal",
+                "subject": "actor",
+                "amount": {
+                  "type": "operation",
+                  "op": "max",
+                  "args": [
+                    {
+                      "type": "constant",
+                      "value": 0
+                    },
+                    {
+                      "type": "reference",
+                      "path": "roll.vigor_8.total"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "die_10",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "eq",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "actor.hit_die"
+                },
+                {
+                  "type": "constant",
+                  "value": 10
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "vigor_10",
+                "type": "roll",
+                "count": {
+                  "type": "reference",
+                  "path": "choice.dice"
+                },
+                "sides": 10,
+                "add": {
+                  "type": "reference",
+                  "path": "actor.spellcasting.modifier"
+                }
+              },
+              {
+                "id": "heal_10",
+                "type": "heal",
+                "subject": "actor",
+                "amount": {
+                  "type": "operation",
+                  "op": "max",
+                  "args": [
+                    {
+                      "type": "constant",
+                      "value": 0
+                    },
+                    {
+                      "type": "reference",
+                      "path": "roll.vigor_10.total"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": "die_12",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "eq",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "actor.hit_die"
+                },
+                {
+                  "type": "constant",
+                  "value": 12
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "vigor_12",
+                "type": "roll",
+                "count": {
+                  "type": "reference",
+                  "path": "choice.dice"
+                },
+                "sides": 12,
+                "add": {
+                  "type": "reference",
+                  "path": "actor.spellcasting.modifier"
+                }
+              },
+              {
+                "id": "heal_12",
+                "type": "heal",
+                "subject": "actor",
+                "amount": {
+                  "type": "operation",
+                  "op": "max",
+                  "args": [
+                    {
+                      "type": "constant",
+                      "value": 0
+                    },
+                    {
+                      "type": "reference",
+                      "path": "roll.vigor_12.total"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": [],
+    "conditions": [
+      {
+        "type": "operation",
+        "op": "le",
+        "args": [
+          {
+            "type": "reference",
+            "path": "choice.dice"
+          },
+          {
+            "type": "reference",
+            "path": "choice.slot"
+          }
+        ]
+      },
+      {
+        "type": "operation",
+        "op": "any",
+        "args": [
+          {
+            "type": "operation",
+            "op": "eq",
+            "args": [
+              {
+                "type": "reference",
+                "path": "actor.hit_die"
+              },
+              {
+                "type": "constant",
+                "value": 6
+              }
+            ]
+          },
+          {
+            "type": "operation",
+            "op": "eq",
+            "args": [
+              {
+                "type": "reference",
+                "path": "actor.hit_die"
+              },
+              {
+                "type": "constant",
+                "value": 8
+              }
+            ]
+          },
+          {
+            "type": "operation",
+            "op": "eq",
+            "args": [
+              {
+                "type": "reference",
+                "path": "actor.hit_die"
+              },
+              {
+                "type": "constant",
+                "value": 10
+              }
+            ]
+          },
+          {
+            "type": "operation",
+            "op": "eq",
+            "args": [
+              {
+                "type": "reference",
+                "path": "actor.hit_die"
+              },
+              {
+                "type": "constant",
+                "value": 12
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "cast",
+    "key": "arcane-vigor",
+    "description": "复苏秘法",
+    "source_complete": true,
+    "source_group": [
+      "spell.arcane_vigor"
+    ]
+  }
+}

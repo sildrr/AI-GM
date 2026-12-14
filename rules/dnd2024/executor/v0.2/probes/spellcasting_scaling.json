@@ -1,0 +1,443 @@
+{
+  "schema_version": "0.2.0",
+  "id": "probe_pack.spellcasting_scaling",
+  "execution": {
+    "atomic_unit": "single_intent",
+    "idempotency": "request_id",
+    "revalidate": "revision_and_control_version",
+    "randomness": "server_recorded",
+    "decisions": "persisted_suspend_resume",
+    "simultaneous": "priority_then_controller_choice",
+    "source_revision": "pin_at_activation",
+    "unsupported": "reject_or_explicit_adjudication",
+    "max_events_per_intent": 128
+  },
+  "context": [
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.id"
+      },
+      "value_type": "actor_id",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "target.id"
+      },
+      "value_type": "actor_id",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.level"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.int_mod"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.dex_mod"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.con_mod"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.spell_dc"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.speed.current"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.speed.maximum"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "target.speed.current"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.save_proficiencies"
+      },
+      "value_type": "string_list",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.spellcasting.slot_table"
+      },
+      "value_type": "slot_table",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.arcane_recovery_window"
+      },
+      "value_type": "boolean",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.ability_scores_before_grant"
+      },
+      "value_type": "map_number",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.id"
+      },
+      "value_type": "event_id",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.actor_id"
+      },
+      "value_type": "actor_id",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.sequence.id"
+      },
+      "value_type": "event_id",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.roll.handle"
+      },
+      "value_type": "event_id",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.window.accepted"
+      },
+      "value_type": "boolean",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.rest_kind"
+      },
+      "value_type": "string",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "instance.active_effect_id"
+      },
+      "value_type": "effect_id",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "target.dead_seconds"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "target.is_flammable"
+      },
+      "value_type": "boolean",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "target.is_worn_or_carried"
+      },
+      "value_type": "boolean",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "event.trigger_observed"
+      },
+      "value_type": "boolean",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "world.clock.seconds"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.barbarian"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.bard"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.cleric"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.druid"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.fighter"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.monk"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.paladin"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.ranger"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.rogue"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.sorcerer"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.warlock"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    },
+    {
+      "path": {
+        "type": "reference",
+        "path": "actor.class_levels.wizard"
+      },
+      "value_type": "integer",
+      "visibility": "public",
+      "available_at": "always"
+    }
+  ],
+  "resources": [],
+  "imports": [
+    {
+      "id": "spell.fire_bolt",
+      "kind": "spell",
+      "content_id": "spell:fire-bolt"
+    }
+  ],
+  "mechanics": [
+    {
+      "id": "mechanic.spellcasting_scaling",
+      "kind": "spellcasting_scaling",
+      "applies_to": [
+        "probe.spellcasting_scaling"
+      ],
+      "authorization": "feature_list",
+      "spell_ids": [
+        "spell.fire_bolt"
+      ],
+      "maximum_level": 0,
+      "ability": "int",
+      "cantrip_scaling": "character_level",
+      "overrides": {
+        "action": "as_part_of_parent",
+        "spend_slot": false
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "id": "probe.spellcasting_scaling",
+      "kind": "feature",
+      "name": "spellcasting_scaling：结构验证探针",
+      "authoring_scope": "mechanism_probe",
+      "provenance": {
+        "edition": "2024",
+        "srd_version": "5.2.1",
+        "content_ids": [
+          "design:spellcasting_scaling"
+        ],
+        "sources": [
+          {
+            "document": "scripts/build_rule_contract_v2.py",
+            "locator": "probe:spellcasting_scaling",
+            "sha256": "ca2c3a1a54caf3a0083ee4f451803f2035c87aeed200e25c802c2a2750cd7ca3"
+          }
+        ],
+        "review": "draft",
+        "revision": 1
+      },
+      "parameters": [],
+      "triggers": [
+        {
+          "id": "use",
+          "event": "activate"
+        }
+      ],
+      "mechanic_ids": [
+        "mechanic.spellcasting_scaling"
+      ],
+      "programs": [
+        {
+          "id": "main",
+          "trigger": "use",
+          "target": {
+            "entity": "self",
+            "relation": "self"
+          },
+          "steps": [
+            {
+              "id": "effect",
+              "type": "cast_from_source",
+              "spec_id": "mechanic.spellcasting_scaling",
+              "spell": "spell.fire_bolt",
+              "rank": {
+                "type": "constant",
+                "value": 0
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

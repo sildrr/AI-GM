@@ -1,0 +1,181 @@
+{
+  "source_entry": "spell:inflict-wounds",
+  "definition": {
+    "id": "spell.inflict_wounds",
+    "kind": "spell",
+    "name": "致伤术",
+    "level": 1,
+    "school": "necromancy",
+    "classes": [
+      "cleric"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": false,
+      "focus_substitution": false
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 1
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 1,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 5
+          }
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "save",
+            "type": "test",
+            "kind": "save",
+            "subject": "target",
+            "ability": "con",
+            "dc": {
+              "type": "reference",
+              "path": "actor.spell_dc"
+            },
+            "tags": [
+              "spell"
+            ]
+          },
+          {
+            "id": "damage",
+            "type": "roll",
+            "count": {
+              "type": "operation",
+              "op": "add",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "choice.slot"
+                },
+                {
+                  "type": "constant",
+                  "value": 1
+                }
+              ]
+            },
+            "sides": 10,
+            "add": {
+              "type": "constant",
+              "value": 0
+            }
+          },
+          {
+            "id": "result",
+            "type": "branch",
+            "condition": {
+              "type": "reference",
+              "path": "roll.save.success"
+            },
+            "then": [
+              {
+                "id": "half",
+                "type": "damage",
+                "subject": "target",
+                "damage_type": "necrotic",
+                "amount": {
+                  "type": "operation",
+                  "op": "floor",
+                  "args": [
+                    {
+                      "type": "operation",
+                      "op": "divide",
+                      "args": [
+                        {
+                          "type": "reference",
+                          "path": "roll.damage.total"
+                        },
+                        {
+                          "type": "constant",
+                          "value": 2
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "otherwise": [
+              {
+                "id": "full",
+                "type": "damage",
+                "subject": "target",
+                "damage_type": "necrotic",
+                "amount": {
+                  "type": "reference",
+                  "path": "roll.damage.total"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": []
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "cast",
+    "key": "inflict-wounds",
+    "description": "致伤术",
+    "source_complete": true
+  }
+}

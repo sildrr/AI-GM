@@ -1,0 +1,64 @@
+{
+  "source_entry": "feature:wiki-option-menacing-attack",
+  "definition": {
+    "id": "feature.maneuver_menacing_attack",
+    "kind": "feature",
+    "name": "恐吓攻击",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "attack_hit",
+        "phase": "after"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "execute_maneuver",
+            "type": "battle_maneuver",
+            "spec_id": "feature.maneuver_menacing_attack.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.maneuver_menacing_attack",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.maneuver_menacing_attack.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 3,
+    "subclass_id": "battle-master"
+  },
+  "mechanics": [
+    {
+      "id": "feature.maneuver_menacing_attack.policy",
+      "kind": "battle_maneuver",
+      "applies_to": [
+        "feature.maneuver_menacing_attack"
+      ],
+      "operation": "maneuver",
+      "maneuver": "menacing_attack"
+    }
+  ],
+  "binding": {
+    "op": "maneuver",
+    "key": "maneuver_menacing_attack",
+    "description": "恐吓攻击",
+    "source_complete": true
+  }
+}

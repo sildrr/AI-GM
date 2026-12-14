@@ -1,0 +1,59 @@
+{
+  "source_entry": "spell:web",
+  "mechanics": [],
+  "definition": {
+    "id": "action.web_escape",
+    "name": "挣脱蛛网",
+    "kind": "action",
+    "tags": [
+      "nonmagic"
+    ],
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "mechanic_ids": [
+      "spell.web.zone"
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "escape",
+            "type": "escape_zone",
+            "spec_id": "spell.web.zone"
+          }
+        ]
+      }
+    ]
+  },
+  "binding": {
+    "op": "feature",
+    "key": "web_escape",
+    "combat_only": true,
+    "source_complete": true,
+    "description": "消耗动作进行力量（运动）检定，成功解除这片蛛网施加的束缚。",
+    "source_group": [
+      "spell.web",
+      "action.web_escape"
+    ]
+  }
+}

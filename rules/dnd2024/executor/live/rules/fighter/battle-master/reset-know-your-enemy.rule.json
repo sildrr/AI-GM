@@ -1,0 +1,67 @@
+{
+  "source_entry": "feature:battle-master-7-know-your-enemy",
+  "definition": {
+    "id": "feature.reset_know_your_enemy",
+    "kind": "feature",
+    "name": "重置料敌机先",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "execute_maneuver",
+            "type": "battle_maneuver",
+            "spec_id": "feature.reset_know_your_enemy.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.reset_know_your_enemy",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.reset_know_your_enemy.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 7,
+    "subclass_id": "battle-master"
+  },
+  "mechanics": [
+    {
+      "id": "feature.reset_know_your_enemy.policy",
+      "kind": "battle_maneuver",
+      "applies_to": [
+        "feature.reset_know_your_enemy"
+      ],
+      "operation": "reset_know_your_enemy"
+    }
+  ],
+  "binding": {
+    "op": "feature",
+    "key": "reset_know_your_enemy",
+    "description": "重置料敌机先",
+    "source_complete": true,
+    "combat_only": true,
+    "source_group": [
+      "feature.know_your_enemy",
+      "feature.reset_know_your_enemy"
+    ]
+  }
+}

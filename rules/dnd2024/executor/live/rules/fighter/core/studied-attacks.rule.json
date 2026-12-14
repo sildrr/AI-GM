@@ -1,0 +1,64 @@
+{
+  "source_entry": "feature:fighter-13-studied-attacks",
+  "definition": {
+    "id": "feature.studied_attacks",
+    "kind": "feature",
+    "name": "究明攻击",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "grant",
+        "event": "passive_sync"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "grant",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "install",
+            "type": "apply_martial_training",
+            "spec_id": "feature.studied_attacks.policy"
+          }
+        ],
+        "duration": {
+          "kind": "permanent"
+        },
+        "stacking": {
+          "group": "feature.studied_attacks",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.studied_attacks.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 13
+  },
+  "mechanics": [
+    {
+      "id": "feature.studied_attacks.policy",
+      "kind": "martial_training",
+      "applies_to": [
+        "feature.studied_attacks"
+      ],
+      "miss_advantage": true
+    }
+  ],
+  "binding": {
+    "op": "passive",
+    "key": "studied_attacks",
+    "description": "究明攻击",
+    "source_complete": true
+  }
+}

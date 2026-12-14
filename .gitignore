@@ -13,10 +13,31 @@ knowledge/visuals/
 knowledge/visual-sources/
 
 .runtime-preview/
-/rules
-/knowledge
-/adventures
-/assets
-/vendor
 
 /web/node_modules
+.DS_Store
+.env*
+*.sqlite*
+*.db
+*.log
+*.pem
+*.key
+*.tgz
+.runtime*/
+apikey*.txt
+model-profiles*.toml
+campaign*.json
+/knowledge/*
+!/knowledge/README.md
+!/knowledge/story-frameworks.json
+/adventures/*
+!/adventures/README.zh-CN.md
+!/adventures/catalog.json
+!/adventures/wiki-sources.json
+/assets/*
+!/assets/ai-girls/
+/assets/ai-girls/originals/
+/assets/ai-girls/portraits/
+/assets/ai-girls/redrawn/
+/rules/dnd2024/content.json
+/rules/dnd2024/wiki-supplement.json

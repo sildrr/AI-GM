@@ -1,0 +1,14 @@
+{
+  "source_entry": "spell:message",
+  "definition": {
+    "id": "spell.message", "kind": "spell", "name": "传讯术", "level": 0, "school": "transmutation",
+    "classes": ["bard", "sorcerer", "wizard"],
+    "components": {"verbal": true, "somatic": true, "material": true, "focus_substitution": false},
+    "tags": ["magic", "spell"],
+    "parameters": [{"id": "recipient", "kind": "actor", "label": "传讯目标", "minimum": 1, "maximum": 1}, {"id": "message", "kind": "text", "label": "传讯内容"}],
+    "triggers": [{"id": "use", "event": "activate"}],
+    "programs": [{"id": "resolve", "trigger": "use", "target": {"entity": "creature", "parameter": "recipient", "maximum": {"type": "constant", "value": 1}, "range_ft": {"type": "constant", "value": 120}, "requires_line_of_effect": false}, "costs": [{"id": "action", "kind": "action", "amount": {"type": "constant", "value": 1}}], "steps": [{"id": "send", "type": "emit_message", "text": {"type": "reference", "path": "choice.message"}}]}],
+    "mechanic_ids": []
+  },
+  "binding": {"op": "cast", "key": "message", "description": "传讯术：向120尺内目标发送服务器记录的私密消息；回复、穿墙拐角和完整心灵通信流程仍待接入。", "source_complete": false}
+}

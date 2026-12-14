@@ -1,0 +1,37 @@
+{
+  "source_entry": "spell:magic-circle",
+  "definition": {
+    "id": "spell.magic_circle",
+    "kind": "spell",
+    "name": "魔法阵",
+    "level": 3,
+    "school": "abjuration",
+    "classes": ["cleric", "paladin", "warlock", "wizard"],
+    "components": {"verbal": true, "somatic": true, "material": true, "focus_substitution": false},
+    "tags": ["magic", "spell", "control"],
+    "parameters": [
+      {"id": "point", "kind": "point", "label": "魔法阵中心"},
+      {"id": "creature_type", "kind": "option", "label": "受限生物类型", "options": ["aberration", "celestial", "elemental", "fey", "fiend", "undead"]},
+      {"id": "slot", "kind": "integer", "label": "法术位环阶", "minimum": 3, "maximum": 9}
+    ],
+    "triggers": [{"id": "use", "event": "activate"}],
+    "programs": [{
+      "id": "resolve",
+      "trigger": "use",
+      "target": {"entity": "area", "minimum": 0, "maximum": {"type": "constant", "value": 100}, "range_ft": {"type": "constant", "value": 10}, "area": {"shape": "cylinder", "origin": "point", "point_parameter": "point", "radius_ft": 10, "height_ft": 20, "include_origin": true}},
+      "costs": [
+        {"id": "action", "kind": "action", "amount": {"type": "constant", "value": 1}},
+        {"id": "spell_slot", "kind": "spell_slot", "amount": {"type": "constant", "value": 1}, "resource_id": "spellcasting.slots", "rank": {"type": "reference", "path": "choice.slot"}}
+      ],
+      "steps": [{"id": "circle", "type": "create_zone", "spec_id": "spell.magic_circle.zone", "point_parameter": "point"}],
+      "duration": {"kind": "seconds", "amount": {"type": "constant", "value": 3600}, "concentration": true},
+      "stacking": {"group": "spell.magic_circle", "policy": "no_stack", "identity": ["definition_id", "target_id"]}
+    }],
+    "mechanic_ids": ["spell.magic_circle.components", "spell.magic_circle.zone"]
+  },
+  "mechanics": [
+    {"id": "spell.magic_circle.components", "kind": "material_casting", "applies_to": ["spell.magic_circle"], "verbal": true, "somatic": true, "free_hand": "required", "requirements": [{"id": "holy_water_or_powder", "tags": ["material.magic_circle"], "quantity": 1, "consumed": false, "allow_focus": false}], "consume_at": "attempt", "inventory_owner": "caster", "failure_releases_reservation": true},
+    {"id": "spell.magic_circle.zone", "kind": "persistent_zones", "applies_to": ["spell.magic_circle"], "source_definition_id": "spell.magic_circle", "geometry": {"shape": "cylinder", "origin": "point", "point_parameter": "point", "radius_ft": 10, "height_ft": 20, "include_origin": true}, "anchor": "fixed", "duration": {"kind": "seconds", "amount": {"type": "constant", "value": 3600}, "concentration": true}, "affects": ["creature"], "predicates": [{"type": "operation", "op": "eq", "args": [{"type": "reference", "path": "target.creature_type"}, {"type": "reference", "path": "choice.creature_type"}]}], "movement": "blocked", "sight": "normal"}
+  ],
+  "binding": {"op": "cast", "key": "magic-circle", "description": "魔法阵：选定生物类型在区域内外的移动阻挡已接入；内外方向、长施法时间和完整防护效果仍待补充。", "source_complete": false, "combat_only": true, "source_group": ["spell.magic_circle"]}
+}

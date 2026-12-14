@@ -1,0 +1,46 @@
+{
+  "source_entry": "spell:light",
+  "definition": {
+    "id": "spell.light",
+    "kind": "spell",
+    "name": "光明术",
+    "level": 0,
+    "school": "evocation",
+    "classes": ["bard", "cleric", "sorcerer", "wizard"],
+    "components": {
+      "verbal": true,
+      "somatic": false,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": ["magic", "spell"],
+    "parameters": [
+      {"id": "recipient", "kind": "actor", "label": "携带光源的目标", "minimum": 1, "maximum": 1}
+    ],
+    "triggers": [{"id": "use", "event": "activate"}],
+    "programs": [{
+      "id": "resolve",
+      "trigger": "use",
+      "target": {"entity": "creature", "parameter": "recipient", "maximum": {"type": "constant", "value": 1}, "range_ft": {"type": "constant", "value": 5}},
+      "costs": [{"id": "action", "kind": "action", "amount": {"type": "constant", "value": 1}}],
+      "steps": [{"id": "glow", "type": "ongoing_effect", "operation": "install", "spec_id": "spell.light.glow", "subject": "target"}],
+      "duration": {"kind": "seconds", "amount": {"type": "constant", "value": 3600}},
+      "stacking": {"group": "spell.light", "policy": "replace_same_source", "identity": ["definition_id", "target_id"]}
+    }],
+    "mechanic_ids": ["spell.light.glow"]
+  },
+  "mechanics": [{
+    "id": "spell.light.glow",
+    "kind": "ongoing_effects",
+    "applies_to": ["spell.light"],
+    "source_definition_id": "spell.light",
+    "duration": {"kind": "seconds", "amount": {"type": "constant", "value": 3600}},
+    "light": {"bright_ft": 20, "dim_ft": 20}
+  }],
+  "binding": {
+    "op": "cast",
+    "key": "light",
+    "description": "光明术：暂以生物携带光源模拟，完整物件目标、遮挡和再次施放结束规则仍待接入。",
+    "source_complete": false
+  }
+}

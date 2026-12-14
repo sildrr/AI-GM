@@ -1,0 +1,348 @@
+{
+  "source_entry": "spell:black-tentacles",
+  "definition": {
+    "id": "spell.black_tentacles",
+    "kind": "spell",
+    "name": "艾伐黑触手",
+    "level": 4,
+    "school": "conjuration",
+    "classes": [
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "point",
+        "kind": "point",
+        "label": "触手区域中心"
+      },
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "触手触发生物",
+        "required": false,
+        "maximum": 100,
+        "supply_at": "window"
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 4,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "area",
+          "minimum": 0,
+          "maximum": {
+            "type": "constant",
+            "value": 100
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 90
+          },
+          "area": {
+            "shape": "cube",
+            "origin": "point",
+            "point_parameter": "point",
+            "length_ft": 20,
+            "include_origin": true
+          }
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "components",
+            "type": "consume_components",
+            "spec_id": "spell.black_tentacles.components"
+          },
+          {
+            "id": "zone",
+            "type": "create_zone",
+            "spec_id": "spell.black_tentacles.zone",
+            "point_parameter": "point"
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 60
+          },
+          "concentration": true
+        },
+        "stacking": {
+          "group": "spell.black_tentacles",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      },
+      {
+        "id": "entangle",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "requires_line_of_effect": false
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "save",
+            "type": "test",
+            "kind": "save",
+            "subject": "target",
+            "ability": "str",
+            "dc": {
+              "type": "reference",
+              "path": "actor.spell_dc"
+            },
+            "tags": [
+              "spell"
+            ]
+          },
+          {
+            "id": "failed",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "not",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "roll.save.success"
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "damage_roll",
+                "type": "roll",
+                "count": {
+                  "type": "constant",
+                  "value": 3
+                },
+                "sides": 6,
+                "add": {
+                  "type": "constant",
+                  "value": 0
+                }
+              },
+              {
+                "id": "damage",
+                "type": "damage",
+                "subject": "target",
+                "amount": {
+                  "type": "reference",
+                  "path": "roll.damage_roll.total"
+                },
+                "damage_type": "bludgeoning"
+              },
+              {
+                "id": "restrain",
+                "type": "condition",
+                "subject": "target",
+                "operation": "add",
+                "condition": "restrained",
+                "bound_zone": {
+                  "type": "reference",
+                  "path": "event.effect.id"
+                }
+              }
+            ]
+          }
+        ],
+        "duration": {
+          "kind": "permanent"
+        },
+        "stacking": {
+          "group": "spell.black_tentacles",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "spell.black_tentacles.components",
+      "spell.black_tentacles.zone"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.black_tentacles.components",
+      "kind": "material_casting",
+      "applies_to": [
+        "spell.black_tentacles"
+      ],
+      "verbal": true,
+      "somatic": true,
+      "free_hand": "focus_hand_allowed",
+      "requirements": [
+        {
+          "id": "tentacle",
+          "tags": [
+            "material.black_tentacles"
+          ],
+          "quantity": 1,
+          "consumed": false,
+          "allow_focus": true
+        }
+      ],
+      "consume_at": "attempt",
+      "inventory_owner": "caster",
+      "failure_releases_reservation": true
+    },
+    {
+      "id": "spell.black_tentacles.zone",
+      "kind": "persistent_zones",
+      "applies_to": [
+        "spell.black_tentacles",
+        "action.black_tentacles_escape"
+      ],
+      "source_definition_id": "spell.black_tentacles",
+      "geometry": {
+        "shape": "cube",
+        "origin": "point",
+        "point_parameter": "point",
+        "length_ft": 20,
+        "include_origin": true
+      },
+      "anchor": "fixed",
+      "surface_depth_ft": 5,
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 60
+        },
+        "concentration": true
+      },
+      "affects": [
+        "creature"
+      ],
+      "movement": "difficult",
+      "sight": "normal",
+      "release_bound_conditions_on_leave": false,
+      "escape": {
+        "action_id": "action.black_tentacles_escape",
+        "condition": "restrained",
+        "ability": "str",
+        "skill": "athletics",
+        "dc": {
+          "type": "reference",
+          "path": "actor.spell_dc"
+        }
+      },
+      "callbacks": [
+        {
+          "event": "created",
+          "program": "entangle",
+          "limit": {
+            "count": 1,
+            "scope": "turn",
+            "key_by": [
+              {
+                "type": "reference",
+                "path": "target.id"
+              }
+            ]
+          }
+        },
+        {
+          "event": "enter",
+          "program": "entangle",
+          "limit": {
+            "count": 1,
+            "scope": "turn",
+            "key_by": [
+              {
+                "type": "reference",
+                "path": "target.id"
+              }
+            ]
+          }
+        },
+        {
+          "event": "turn_end",
+          "program": "entangle",
+          "limit": {
+            "count": 1,
+            "scope": "turn",
+            "key_by": [
+              {
+                "type": "reference",
+                "path": "target.id"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "black-tentacles",
+    "description": "艾伐黑触手",
+    "source_complete": false,
+    "aliases": [
+      "evard-s-black-tentacles"
+    ],
+    "source_group": [
+      "spell.black_tentacles",
+      "action.black_tentacles_escape"
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "source_entry": "spell:detect-magic",
+  "definition": {
+    "id": "spell.detect_magic",
+    "kind": "spell",
+    "name": "侦测魔法",
+    "level": 1,
+    "school": "divination",
+    "classes": ["cleric", "druid", "paladin", "ranger", "sorcerer", "wizard"],
+    "components": {"verbal": true, "somatic": true, "material": false, "focus_substitution": false},
+    "tags": ["magic", "spell"],
+    "parameters": [{"id": "slot", "kind": "integer", "label": "法术位环阶", "minimum": 1, "maximum": 9}],
+    "triggers": [{"id": "use", "event": "activate"}],
+    "programs": [{
+      "id": "resolve",
+      "trigger": "use",
+      "target": {"entity": "self"},
+      "costs": [
+        {"id": "action", "kind": "action", "amount": {"type": "constant", "value": 1}},
+        {"id": "spell_slot", "kind": "spell_slot", "amount": {"type": "constant", "value": 1}, "resource_id": "spellcasting.slots", "rank": {"type": "reference", "path": "choice.slot"}}
+      ],
+      "steps": [{"id": "sense", "type": "apply_perception", "spec_id": "spell.detect_magic.sense", "subject": "actor"}],
+      "duration": {"kind": "seconds", "amount": {"type": "constant", "value": 600}, "concentration": true},
+      "stacking": {"group": "spell.detect_magic", "policy": "replace_same_source", "identity": ["definition_id", "target_id"]}
+    }],
+    "mechanic_ids": ["spell.detect_magic.sense"]
+  },
+  "mechanics": [{
+    "id": "spell.detect_magic.sense",
+    "kind": "perception_knowledge",
+    "applies_to": ["spell.detect_magic"],
+    "senses": [{"kind": "magic", "range_ft": {"type": "constant", "value": 30}, "blocked_by": ["total_cover"]}],
+    "tracks": ["located"],
+    "audience": "observer_controller"
+  }],
+  "binding": {
+    "op": "cast",
+    "key": "detect-magic",
+    "description": "侦测魔法：30尺内查询服务器已建模的魔法区域与感知效果。法术物件、物品灵光和学校识别仍待接入。",
+    "source_complete": false
+  }
+}

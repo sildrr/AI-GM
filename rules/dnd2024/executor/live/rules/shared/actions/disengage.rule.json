@@ -1,0 +1,50 @@
+{
+  "source_entry": "action:disengage",
+  "definition": {
+    "id": "action.disengage",
+    "kind": "action",
+    "name": "撤离",
+    "tags": [
+      "common_action"
+    ],
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "resolve_action",
+            "type": "common_action",
+            "operation": "disengage"
+          }
+        ]
+      }
+    ]
+  },
+  "binding": {
+    "op": "action",
+    "key": "disengage",
+    "combat_only": true,
+    "description": "本回合剩余移动不引发借机攻击。"
+  }
+}

@@ -1,0 +1,634 @@
+{
+  "id": "0f29a0b3707d1dc66a6950b0",
+  "name": "物品实测 · 渡鸦补给站",
+  "premise": "渡鸦补给站为冒险者开放一次补给与演练验收。先在柜台买卖、整理背包和使用消耗品，再到后院与两具低威胁训练木偶交手。完成演练后领取战利品、任务报酬和经验，并确认服务器自动升级的内容。",
+  "gm_notes": "这是为实际操作创建的独立实测战役，不混入其他模组。请使用中文，少叙述多给明确操作机会。\n玩家个人角色是法师艾琳，actor_id=cdb9389ffc9b9a819ffb85d6。队伍均已建卡，法术位耗尽、部分受伤，是刻意的测试初始状态，不要擅自休息、补血或补法术位；XP仅按追加验收契约发放。\n第一阶段：补给站柜台。玩家提出交易且愿意购买/出售后，补给官洛恩同意。必须调用open_trade，merchant_ref固定raven_supply，merchant_name补给官洛恩，actor_id用艾琳真实ID。商人已存在，复用库存，不要换merchant_ref，不要重新注册物品，不自行叙述成交或增减金币。已预设库存、现金200金币；价格以服务器目录为准，普通治疗药水50金币、匕首2金币。玩家可先在界面购买1瓶治疗药水、出售1把未装备匕首，支付48金币，余额120→72金币。关闭交易后继续。\n第二阶段：由玩家在背包操作药水、堆叠、装备、转交。除玩家明确要求外不要替其消耗物品。艾琳是法师，可用魔法飞弹和燃烧之手卷轴；疗伤术卷轴属于故意放入的错误职业测试，应被系统拒绝，建议转给牧师米拉。真人可整理AI队友背包。\n如果用户要再次完整实测，提示从提供的初始模板导入新副本，不重置正在玩的战役。\n【物品・经验・升级・结束条件追加验收 v2】\n这是当前验收契约，取代旧第三、四阶段的战斗和奖励说明。柜台交易、背包、消耗品实测仍按原第一、二阶段进行。\n所有新奖励必须调用服务器工具，不得仅叙述发奖。不要休息、补充资源、强制降低角色HP、直接设置经验或跳过升级确认。当前各角色XP：艾琳·奥术学徒=900, 米拉·随队医师=900, 索恩·补给员=900。\n只有玩家明确提出“进入新增验收演练”“进入实测演练”“去后院演练”等意图，且交易已关闭、升级已确认后，才create_battle。必须提交完整地图：8列6行、同高区域、obstacles=[]；两具木偶ref固定practice_leader（主木偶）和practice_guard（陪练木偶），各HP18、AC10、dex8、attack_bonus0、damage 1d2、damage_type bludgeoning、range [5,5]、speed20。所有队员用真实ID站位、不得重叠；艾琳15英尺内至少一个木偶，队友在5英尺内便于喂药。前两轮AI队友配合消耗品测试，从第三轮起正常进攻。\n默认end_conditions必须逐项使用：[{\"id\": \"dummy-yields\", \"description\": \"主木偶HP不高于5，洛恩停止演练并判定通过\", \"trigger\": \"hp_at_most\", \"actors\": [\"practice_leader\"], \"match\": \"all\", \"hp\": 5, \"outcome\": \"victory\"}, {\"id\": \"protect-party\", \"description\": \"任一队员HP不高于2，立即停止演练并判定未通过\", \"trigger\": \"hp_at_most\", \"actors\": [\"cdb9389ffc9b9a819ffb85d6\", \"a5248c5711eab4970b3a6737\", \"f551c029030d656a5a35a637\"], \"match\": \"any\", \"hp\": 2, \"outcome\": \"defeat\"}, {\"id\": \"three-rounds\", \"description\": \"完整经过3轮，洛恩停止演练并判定通过\", \"trigger\": \"rounds_completed\", \"rounds\": 3, \"outcome\": \"victory\"}]。多个分支任一触发即结束，同次满足失败优先。两个木偶不能被叙述成死物没有HP或自行投降，是否结束由服务器判定。战后必须依据end_reason和真实幸存者叙述，不能把HP阈值胜利说成全灭。\n玩家可在开战前明确选择一种单项模式；仅改变本次end_conditions，不重置资产，不在战斗中改规则：①“只测计时”仅保留three-rounds，其他条件不传，提示避免提前消灭全部木偶；②“只测木偶阈值”仅保留dummy-yields；③“只测队友保护”仅保留protect-party，不替玩家扣血；④“只测木偶击杀”用dead条件actors=[practice_leader]、outcome=victory；⑤“只测队友死亡”用dead条件actors=全队真实ID、match=any、outcome=defeat，明确这会有永久死亡风险，只在玩家明确选择的新副本里进行。某个/某些目标可按玩家要求使用any/all，但不得引用不存在的角色。所有模式保留服务器常规结束兜底。\n新演练胜利时，先grant_rewards：source为该新战斗的真实encounter_id，recipient_id=cdb9389ffc9b9a819ffb85d6，items=[{definition_id:coin-gp,quantity:10}]；再grant_experience，同一battle来源，xp_each=500，reason=追加演练验收通过。900XP角色此时应到1400XP，仍为3级，不应出现升级确认。若失败或仅结束交战，不发胜利经验/战利品，不完成验收任务，不把历史胜利当成本次胜利。\n只有新演练确实获胜，且玩家之后明确“交验任务/领取新增验收报酬”，才complete_quest，quest_ref=supply_practice，任务ID=a2e9fcb8dce8dc43ceb971ff。先grant_rewards，以该已完成任务ID为quest来源发给艾琳20枚coin-gp和1瓶potion-of-healing；最后grant_experience，同一quest来源，xp_each=1300，reason=补给站完整验收完成。900+500+1300=2700XP，应由服务器把三名角色自动升到4级。不要通过dnd_resolve/xp或level_up操作，不代玩家确认。返回waiting_for_confirmation后立即停止推进，提示绑定账号确认自己的升级摘要、房主确认无主AI队友，全部确认后才能继续剧情。\n同一来源物品和经验独立去重。重复询问领奖、模型重试时，用原来源ID，不能编造新任务、新encounter_id或额外奖励。领取过物品不代表领过经验，反之亦然，均以服务器各自台账为准。若剧情或工具预算中断，只补尚未结算的当前来源，不重发旧演练奖励。\n",
+  "dm_profile": "demo",
+  "events": [
+    {
+      "seq": 1,
+      "kind": "system",
+      "text": "这是一场独立实测：三名三级角色、预设伤势与耗尽的法术位；背包物资与金币为测试配发，不影响其他战役。",
+      "actor": "系统",
+      "audience": "public",
+      "at": "2026-11-12T00:09:27.264382+00:00"
+    },
+    {
+      "seq": 2,
+      "kind": "narration",
+      "text": "午后的渡鸦补给站灯火明亮，柜台上整齐摆着红色药水与封好的卷轴。补给官洛恩翻开账本：“欢迎验收补给。想交易就告诉我；买卖结束后，后院还有两具低威胁训练木偶供你们试手。”\n\n你操控法师艾琳，目前HP 5/20，持有120金币、3瓶治疗药水、魔法飞弹与燃烧之手卷轴；法术位均为0，可测试卷轴是否独立使用。背包还故意放了一张不属于法师列表的疗伤术卷轴，可转给牧师米拉。米拉和索恩也有药水，可以测试从AI背包调配。\n\n建议依次实测：①对洛恩说“我要交易”，购买1瓶治疗药水并卖出1把未装备匕首，应补48金币；②背包拆分、合堆、装备、转交，并选择自己使用药水；③说“去后院演练”，测试战斗中药水的附赠动作、卷轴的动作与范围；④默认演练还会按主木偶HP≤5、任一队员HP≤2或完整3轮自动结束；胜利后检查10金币与每人500XP，再交验任务领取20金币＋1瓶药水及每人1300XP；⑤三人从900达到2700XP自动升至4级，分别确认升级后再继续。重复询问不应重复发放。\n\n你想先检查背包，还是向洛恩提出交易？",
+      "actor": "DM",
+      "audience": "public",
+      "at": "2026-11-12T00:09:27.264385+00:00",
+      "round": 1
+    }
+  ],
+  "round": 2,
+  "revision": 0,
+  "busy": false,
+  "paused": false,
+  "error": "",
+  "activity": "",
+  "run_id": null,
+  "created_at": "2026-11-12T00:09:27.263553+00:00",
+  "initiative": [],
+  "ruleset": "dnd2024",
+  "rules_version": "5.2.1",
+  "party_setup": true,
+  "party_confirmed": true,
+  "character_creation_ids": [],
+  "playtest_scenario": "items-supply-station-v1",
+  "characters": [
+    {
+      "id": "cdb9389ffc9b9a819ffb85d6",
+      "name": "艾琳·奥术学徒",
+      "role": "法师 · Lv.3",
+      "owner": null,
+      "profile_id": "demo",
+      "mode": "human",
+      "persona": "谨慎的三级法师，正在测试补给与卷轴。法术位已耗尽，背包中有可用卷轴和药水。",
+      "handoff": "",
+      "control_version": 0,
+      "hp": 5,
+      "max_hp": 20,
+      "ac": 12,
+      "conditions": [],
+      "dex_mod": 2,
+      "dnd": {
+        "ruleset": "2024",
+        "class_id": "wizard",
+        "species": "human",
+        "background": "sage",
+        "level": 3,
+        "xp": 900,
+        "base_abilities": {
+          "int": 15,
+          "dex": 14,
+          "con": 13,
+          "wis": 12,
+          "str": 10,
+          "cha": 8
+        },
+        "boosts": {
+          "int": 2,
+          "con": 1
+        },
+        "abilities": {
+          "str": 10,
+          "dex": 14,
+          "con": 14,
+          "int": 17,
+          "wis": 12,
+          "cha": 8
+        },
+        "proficiency": 2,
+        "saves": [
+          "int",
+          "wis"
+        ],
+        "skills": [
+          "arcana",
+          "history",
+          "insight",
+          "investigation"
+        ],
+        "expertise": [],
+        "hit_die": 6,
+        "hit_dice": 3,
+        "temp_hp": 0,
+        "exhaustion": 0,
+        "heroic_inspiration": false,
+        "death": {
+          "successes": 0,
+          "failures": 0,
+          "stable": false,
+          "dead": false
+        },
+        "armor": "none",
+        "shield": false,
+        "weapons": [
+          "quarterstaff",
+          "dagger",
+          "shortbow"
+        ],
+        "masteries": [],
+        "slots": {
+          "1": {
+            "max": 4,
+            "remaining": 0
+          },
+          "2": {
+            "max": 2,
+            "remaining": 0
+          }
+        },
+        "prepared": [],
+        "concentration": null,
+        "spellcasting": "int",
+        "resources": {
+          "second_wind": 0,
+          "rage": 0,
+          "focus": 0
+        },
+        "resistances": [],
+        "immunities": [],
+        "vulnerabilities": [],
+        "effects": [],
+        "inventory": [
+          {
+            "id": "8bada9bd06285f9d6f6801a3",
+            "definition_id": "quarterstaff",
+            "name": "长棍",
+            "quantity": 1,
+            "attuned": false,
+            "identified": true,
+            "origin": "starting"
+          },
+          {
+            "id": "01bdc6792162375c2ccb97e4",
+            "definition_id": "dagger",
+            "name": "匕首",
+            "quantity": 3,
+            "attuned": false,
+            "identified": true,
+            "origin": "starting"
+          },
+          {
+            "id": "98e7a5ea87aedb99f9b47ff9",
+            "definition_id": "coin-gp",
+            "name": "金币",
+            "quantity": 120,
+            "attuned": false,
+            "identified": true
+          },
+          {
+            "id": "8399bf2755f1afefd01eb085",
+            "definition_id": "potion-of-healing",
+            "name": "治疗药水",
+            "quantity": 3,
+            "attuned": false,
+            "identified": true
+          },
+          {
+            "id": "64c51201749f13bb4045f12d",
+            "definition_id": "scroll-magic-missile",
+            "name": "魔法飞弹卷轴",
+            "quantity": 2,
+            "attuned": false,
+            "identified": true
+          },
+          {
+            "id": "7c03ce0c9c97a80257b105bb",
+            "definition_id": "scroll-burning-hands",
+            "name": "燃烧之手卷轴",
+            "quantity": 2,
+            "attuned": false,
+            "identified": true
+          },
+          {
+            "id": "5e51e6d3c90167048f5f76d9",
+            "definition_id": "scroll-cure-wounds",
+            "name": "疗伤术卷轴",
+            "quantity": 1,
+            "attuned": false,
+            "identified": true
+          },
+          {
+            "id": "38497f0c260ecb6c08a01b38",
+            "definition_id": "shortbow",
+            "name": "短弓",
+            "quantity": 1,
+            "attuned": false,
+            "identified": true
+          }
+        ],
+        "currency_gp": 120.0,
+        "attuned": [],
+        "speed": 30,
+        "size": 2,
+        "configured": true,
+        "round_slots": {},
+        "pending_choices": [],
+        "spell_dc": 13,
+        "spell_attack": 5,
+        "effective_speed": 30,
+        "inventory_version": 1,
+        "inventory_revision": 1,
+        "equipment_slots": {
+          "main_hand": "8bada9bd06285f9d6f6801a3"
+        },
+        "learned_masteries": []
+      }
+    },
+    {
+      "id": "a5248c5711eab4970b3a6737",
+      "name": "米拉·随队医师",
+      "role": "牧师 · Lv.3",
+      "owner": null,
+      "profile_id": "demo",
+      "mode": "ai",
+      "persona": "温和的随队牧师，前两轮配合物品实测，第3轮起正常参战，优先保护队友并攻击敌对单位；不擅自购买或领取玩家报酬。",
+      "handoff": "这是消耗品验收演练。仅战斗第1、2轮优先闪避，不主动攻击训练木偶，给玩家测试空间。从第3轮起恢复正常作战：优先选择敌对目标，用可用武器或卷轴进攻；够不到时先合法移动接近，不要因为前两轮的要求持续闪避。确实没有合法进攻机会或需要自保时才考虑闪避。队友濒死时优先使用持有的药水或治疗卷轴救援。不要凭空治疗，法术位和回气已耗尽。",
+      "control_version": 0,
+      "hp": 8,
+      "max_hp": 21,
+      "ac": 16,
+      "conditions": [],
+      "dex_mod": 2,
+      "dnd": {
+        "ruleset": "2024",
+        "class_id": "cleric",
+        "species": "human",
+        "background": "acolyte",
+        "level": 3,
+        "xp": 900,
+        "base_abilities": {
+          "wis": 15,
+          "dex": 14,
+          "con": 13,
+          "str": 12,
+          "cha": 10,
+          "int": 8
+        },
+        "boosts": {
+          "wis": 2,
+          "cha": 1
+        },
+        "abilities": {
+          "str": 12,
+          "dex": 14,
+          "con": 13,
+          "int": 8,
+          "wis": 17,
+          "cha": 11
+        },
+        "proficiency": 2,
+        "saves": [
+          "wis",
+          "cha"
+        ],
+        "skills": [
+          "insight",
+          "religion",
+          "history",
+          "medicine"
+        ],
+        "expertise": [],
+        "hit_die": 8,
+        "hit_dice": 3,
+        "temp_hp": 0,
+        "exhaustion": 0,
+        "heroic_inspiration": false,
+        "death": {
+          "successes": 0,
+          "failures": 0,
+          "stable": false,
+          "dead": false
+        },
+        "armor": "scale-mail",
+        "shield": false,
+        "weapons": [
+          "quarterstaff",
+          "dagger"
+        ],
+        "masteries": [],
+        "slots": {
+          "1": {
+            "max": 4,
+            "remaining": 0
+          },
+          "2": {
+            "max": 2,
+            "remaining": 0
+          }
+        },
+        "prepared": [],
+        "concentration": null,
+        "spellcasting": "wis",
+        "resources": {
+          "second_wind": 0,
+          "rage": 0,
+          "focus": 0
+        },
+        "resistances": [],
+        "immunities": [],
+        "vulnerabilities": [],
+        "effects": [],
+        "inventory": [
+          {
+            "id": "16971cbc06fc5ccbc9fbd350",
+            "definition_id": "scale-mail",
+            "name": "鳞甲",
+            "quantity": 1,
+            "attuned": false,
+            "identified": true,
+            "origin": "starting"
+          },
+          {
+            "id": "65acf84a7019985daa649ce4",
+            "definition_id": "quarterstaff",
+            "name": "长棍",
+            "quantity": 1,
+            "attuned": false,
+            "identified": true,
+            "origin": "starting"
+          },
+          {
+            "id": "7be92bc6fc08d2133036fa91",
+            "definition_id": "dagger",
+            "name": "匕首",
+            "quantity": 1,
+            "attuned": false,
+            "identified": true,
+            "origin": "starting"
+          },
+          {
+            "id": "c7a8ac1df64a948f2786eb0d",
+            "definition_id": "potion-of-healing",
+            "name": "治疗药水",
+            "quantity": 3,
+            "attuned": false,
+            "identified": true
+          },
+          {
+            "id": "010bbf68d34dc8b61b74b4a9",
+            "definition_id": "scroll-cure-wounds",
+            "name": "疗伤术卷轴",
+            "quantity": 2,
+            "attuned": false,
+            "identified": true
+          },
+          {
+            "id": "de143f5bb20e19bbebcecf42",
+            "definition_id": "scroll-healing-word",
+            "name": "治疗真言卷轴",
+            "quantity": 2,
+            "attuned": false,
+            "identified": true
+          }
+        ],
+        "currency_gp": 0.0,
+        "attuned": [],
+        "speed": 30,
+        "size": 2,
+        "configured": true,
+        "round_slots": {},
+        "pending_choices": [],
+        "spell_dc": 13,
+        "spell_attack": 5,
+        "effective_speed": 30,
+        "inventory_version": 1,
+        "inventory_revision": 1,
+        "equipment_slots": {
+          "body": "16971cbc06fc5ccbc9fbd350",
+          "main_hand": "65acf84a7019985daa649ce4"
+        },
+        "learned_masteries": []
+      }
+    },
+    {
+      "id": "f551c029030d656a5a35a637",
+      "name": "索恩·补给员",
+      "role": "战士 · Lv.3",
+      "owner": null,
+      "profile_id": "demo",
+      "mode": "ai",
+      "persona": "耐心的训练陪练与补给员，仅前两轮让玩家完成物品实测，第3轮起积极击败敌对木偶。",
+      "handoff": "这是消耗品验收演练。仅战斗第1、2轮优先闪避，不主动攻击训练木偶，给玩家测试空间。从第3轮起恢复正常作战：优先选择敌对目标，用可用武器或卷轴进攻；够不到时先合法移动接近，不要因为前两轮的要求持续闪避。确实没有合法进攻机会或需要自保时才考虑闪避。队友濒死时优先使用持有的药水或治疗卷轴救援。不要凭空治疗，法术位和回气已耗尽。",
+      "control_version": 0,
+      "hp": 10,
+      "max_hp": 25,
+      "ac": 16,
+      "conditions": [],
+      "dex_mod": 2,
+      "dnd": {
+        "ruleset": "2024",
+        "class_id": "fighter",
+        "species": "human",
+        "background": "soldier",
+        "level": 3,
+        "xp": 900,
+        "base_abilities": {
+          "str": 15,
+          "dex": 14,
+          "con": 13,
+          "wis": 12,
+          "cha": 10,
+          "int": 8
+        },
+        "boosts": {
+          "str": 2,
+          "dex": 1
+        },
+        "abilities": {
+          "str": 17,
+          "dex": 15,
+          "con": 13,
+          "int": 8,
+          "wis": 12,
+          "cha": 10
+        },
+        "proficiency": 2,
+        "saves": [
+          "str",
+          "con"
+        ],
+        "skills": [
+          "athletics",
+          "intimidation",
+          "acrobatics",
+          "animal-handling"
+        ],
+        "expertise": [],
+        "hit_die": 10,
+        "hit_dice": 3,
+        "temp_hp": 0,
+        "exhaustion": 0,
+        "heroic_inspiration": false,
+        "death": {
+          "successes": 0,
+          "failures": 0,
+          "stable": false,
+          "dead": false
+        },
+        "armor": "chain-mail",
+        "shield": false,
+        "weapons": [
+          "longsword",
+          "dagger"
+        ],
+        "masteries": [
+          "longsword"
+        ],
+        "slots": {},
+        "prepared": [],
+        "concentration": null,
+        "spellcasting": null,
+        "resources": {
+          "second_wind": 0,
+          "rage": 0,
+          "focus": 0
+        },
+        "resistances": [],
+        "immunities": [],
+        "vulnerabilities": [],
+        "effects": [],
+        "inventory": [
+          {
+            "id": "7601f642a7aad4338e674583",
+            "definition_id": "chain-mail",
+            "name": "锁甲",
+            "quantity": 1,
+            "attuned": false,
+            "identified": true,
+            "origin": "starting"
+          },
+          {
+            "id": "acc9dcc79636294881493dfa",
+            "definition_id": "longsword",
+            "name": "长剑",
+            "quantity": 1,
+            "attuned": false,
+            "identified": true,
+            "origin": "starting"
+          },
+          {
+            "id": "44b6124e7941479e333dd602",
+            "definition_id": "dagger",
+            "name": "匕首",
+            "quantity": 1,
+            "attuned": false,
+            "identified": true,
+            "origin": "starting"
+          },
+          {
+            "id": "eafaffe934a06886559acfa3",
+            "definition_id": "potion-of-healing",
+            "name": "治疗药水",
+            "quantity": 2,
+            "attuned": false,
+            "identified": true
+          },
+          {
+            "id": "905eef1f35464fca0cd9954b",
+            "definition_id": "shield",
+            "name": "盾牌",
+            "quantity": 1,
+            "attuned": false,
+            "identified": true
+          }
+        ],
+        "currency_gp": 0.0,
+        "attuned": [],
+        "speed": 30,
+        "size": 2,
+        "configured": true,
+        "round_slots": {},
+        "pending_choices": [],
+        "spell_dc": null,
+        "spell_attack": null,
+        "effective_speed": 30,
+        "inventory_version": 1,
+        "inventory_revision": 1,
+        "equipment_slots": {
+          "body": "7601f642a7aad4338e674583",
+          "main_hand": "acc9dcc79636294881493dfa"
+        },
+        "learned_masteries": [
+          "longsword"
+        ]
+      }
+    }
+  ],
+  "merchants": {
+    "raven_supply": {
+      "ref": "raven_supply",
+      "name": "补给官洛恩",
+      "items": [
+        {
+          "id": "0cbde1c879bb66a929b1ef47",
+          "definition_id": "potion-of-healing",
+          "name": "治疗药水",
+          "quantity": 8,
+          "attuned": false,
+          "identified": true
+        },
+        {
+          "id": "6447ccb5dbb60b105797c42b",
+          "definition_id": "potion-of-healing-greater",
+          "name": "强效治疗药水",
+          "quantity": 2,
+          "attuned": false,
+          "identified": true
+        },
+        {
+          "id": "da4a629c4b428de91d285727",
+          "definition_id": "scroll-magic-missile",
+          "name": "魔法飞弹卷轴",
+          "quantity": 4,
+          "attuned": false,
+          "identified": true
+        },
+        {
+          "id": "c94777258efd346628bb66e6",
+          "definition_id": "scroll-burning-hands",
+          "name": "燃烧之手卷轴",
+          "quantity": 4,
+          "attuned": false,
+          "identified": true
+        },
+        {
+          "id": "64139ac2259a39c6984acde9",
+          "definition_id": "scroll-cure-wounds",
+          "name": "疗伤术卷轴",
+          "quantity": 4,
+          "attuned": false,
+          "identified": true
+        },
+        {
+          "id": "2391356af189e62c31a78677",
+          "definition_id": "dagger",
+          "name": "匕首",
+          "quantity": 6,
+          "attuned": false,
+          "identified": true
+        },
+        {
+          "id": "b7ea228c2e4de68200d52d0c",
+          "definition_id": "shield",
+          "name": "盾牌",
+          "quantity": 1,
+          "attuned": false,
+          "identified": true
+        },
+        {
+          "id": "70f105cddfa45e4f2f4e44a9",
+          "definition_id": "shield",
+          "name": "盾牌",
+          "quantity": 1,
+          "attuned": false,
+          "identified": true
+        },
+        {
+          "id": "b6f115d3b6823f3c96e14438",
+          "definition_id": "coin-gp",
+          "name": "金币",
+          "quantity": 200,
+          "attuned": false,
+          "identified": true
+        }
+      ],
+      "revision": 0
+    }
+  },
+  "quests": {
+    "supply_practice": {
+      "id": "a2e9fcb8dce8dc43ceb971ff",
+      "ref": "supply_practice",
+      "name": "补给站演练验收",
+      "status": "active"
+    }
+  },
+  "items_playtest_revision": 2,
+  "format": "ai-gm-web-0.1"
+}

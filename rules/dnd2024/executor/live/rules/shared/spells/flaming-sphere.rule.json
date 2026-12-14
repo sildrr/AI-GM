@@ -1,0 +1,371 @@
+{
+  "source_entry": "spell:flaming-sphere",
+  "definition": {
+    "id": "spell.flaming_sphere",
+    "kind": "spell",
+    "name": "炽焰法球",
+    "level": 2,
+    "school": "conjuration",
+    "classes": [
+      "druid",
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "point",
+        "kind": "point",
+        "label": "法球初始位置"
+      },
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "法球伤害目标",
+        "required": false,
+        "maximum": 100,
+        "supply_at": "window"
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 2,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "area",
+          "minimum": 0,
+          "maximum": {
+            "type": "constant",
+            "value": 100
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 60
+          },
+          "area": {
+            "shape": "sphere",
+            "origin": "point",
+            "point_parameter": "point",
+            "radius_ft": 5,
+            "include_origin": true
+          }
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "components",
+            "type": "consume_components",
+            "spec_id": "spell.flaming_sphere.components"
+          },
+          {
+            "id": "sphere",
+            "type": "create_zone",
+            "spec_id": "spell.flaming_sphere.zone",
+            "point_parameter": "point"
+          },
+          {
+            "id": "control",
+            "type": "ongoing_effect",
+            "operation": "install",
+            "spec_id": "spell.flaming_sphere.control",
+            "subject": "actor"
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 60
+          },
+          "concentration": true
+        },
+        "stacking": {
+          "group": "spell.flaming_sphere",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      },
+      {
+        "id": "burn",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "requires_line_of_effect": false
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "fire_damage",
+            "type": "roll",
+            "count": {
+              "type": "operation",
+              "op": "add",
+              "args": [
+                {
+                  "type": "constant",
+                  "value": 2
+                },
+                {
+                  "type": "operation",
+                  "op": "subtract",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "choice.slot"
+                    },
+                    {
+                      "type": "constant",
+                      "value": 2
+                    }
+                  ]
+                }
+              ]
+            },
+            "sides": 6,
+            "add": {
+              "type": "constant",
+              "value": 0
+            },
+            "sharing": "per_cast"
+          },
+          {
+            "id": "save",
+            "type": "test",
+            "kind": "save",
+            "subject": "target",
+            "ability": "dex",
+            "dc": {
+              "type": "reference",
+              "path": "actor.spell_dc"
+            },
+            "tags": [
+              "spell"
+            ]
+          },
+          {
+            "id": "resolve",
+            "type": "branch",
+            "condition": {
+              "type": "reference",
+              "path": "roll.save.success"
+            },
+            "then": [
+              {
+                "id": "half",
+                "type": "damage",
+                "subject": "target",
+                "amount": {
+                  "type": "operation",
+                  "op": "floor",
+                  "args": [
+                    {
+                      "type": "operation",
+                      "op": "divide",
+                      "args": [
+                        {
+                          "type": "reference",
+                          "path": "roll.fire_damage.total"
+                        },
+                        {
+                          "type": "constant",
+                          "value": 2
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "damage_type": "fire"
+              }
+            ],
+            "otherwise": [
+              {
+                "id": "damage",
+                "type": "damage",
+                "subject": "target",
+                "amount": {
+                  "type": "reference",
+                  "path": "roll.fire_damage.total"
+                },
+                "damage_type": "fire"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "move",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "move",
+            "type": "relocate_zone",
+            "spec_id": "spell.flaming_sphere.zone",
+            "point_parameter": "point"
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": [
+      "spell.flaming_sphere.components",
+      "spell.flaming_sphere.zone",
+      "spell.flaming_sphere.control"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.flaming_sphere.components",
+      "kind": "material_casting",
+      "applies_to": [
+        "spell.flaming_sphere"
+      ],
+      "verbal": true,
+      "somatic": true,
+      "free_hand": "focus_hand_allowed",
+      "requirements": [
+        {
+          "id": "wax_ball",
+          "tags": [
+            "material.flaming_sphere"
+          ],
+          "quantity": 1,
+          "consumed": false,
+          "allow_focus": true
+        }
+      ],
+      "consume_at": "attempt",
+      "inventory_owner": "caster",
+      "failure_releases_reservation": true
+    },
+    {
+      "id": "spell.flaming_sphere.zone",
+      "kind": "persistent_zones",
+      "applies_to": [
+        "spell.flaming_sphere",
+        "action.flaming_sphere_move"
+      ],
+      "source_definition_id": "spell.flaming_sphere",
+      "geometry": {
+        "shape": "sphere",
+        "origin": "point",
+        "point_parameter": "point",
+        "radius_ft": 5,
+        "include_origin": true
+      },
+      "anchor": "fixed",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 60
+        },
+        "concentration": true
+      },
+      "affects": [
+        "creature"
+      ],
+      "movement": "normal",
+      "sight": "normal",
+      "relocation_range_ft": 30,
+      "requires_unoccupied_ground": true,
+      "callbacks": [
+        {
+          "event": "enter",
+          "program": "burn"
+        },
+        {
+          "event": "turn_end",
+          "program": "burn"
+        }
+      ]
+    },
+    {
+      "id": "spell.flaming_sphere.control",
+      "kind": "ongoing_effects",
+      "applies_to": [
+        "spell.flaming_sphere",
+        "action.flaming_sphere_move"
+      ],
+      "source_definition_id": "spell.flaming_sphere",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 60
+        },
+        "concentration": true
+      },
+      "required_zone_id": "spell.flaming_sphere.zone",
+      "continuation_action": "action.flaming_sphere_move",
+      "continuation_program": "move",
+      "continuation_parameters": [
+        "point"
+      ]
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "flaming-sphere",
+    "description": "炽焰法球",
+    "source_complete": false,
+    "source_group": [
+      "spell.flaming_sphere",
+      "action.flaming_sphere_move"
+    ]
+  }
+}

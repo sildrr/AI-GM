@@ -1,0 +1,65 @@
+{
+  "source_entry": "feature:champion-3-improved-critical",
+  "definition": {
+    "id": "feature.improved_critical",
+    "kind": "feature",
+    "name": "重击精通",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "grant",
+        "event": "passive_sync"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "grant",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "install",
+            "type": "apply_martial_training",
+            "spec_id": "feature.improved_critical.policy"
+          }
+        ],
+        "duration": {
+          "kind": "permanent"
+        },
+        "stacking": {
+          "group": "feature.improved_critical",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.improved_critical.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 3,
+    "subclass_id": "champion"
+  },
+  "mechanics": [
+    {
+      "id": "feature.improved_critical.policy",
+      "kind": "martial_training",
+      "applies_to": [
+        "feature.improved_critical"
+      ],
+      "weapon_critical_threshold": 19
+    }
+  ],
+  "binding": {
+    "op": "passive",
+    "key": "improved_critical",
+    "description": "Improved Critical",
+    "source_complete": true
+  }
+}

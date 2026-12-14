@@ -1,0 +1,67 @@
+{
+  "source_entry": "feature:fighter-5-extra-attack",
+  "definition": {
+    "id": "feature.extra_attack",
+    "kind": "feature",
+    "name": "额外攻击",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "grant",
+        "event": "passive_sync"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "grant",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "install",
+            "type": "apply_martial_training",
+            "spec_id": "feature.extra_attack.policy"
+          }
+        ],
+        "duration": {
+          "kind": "permanent"
+        },
+        "stacking": {
+          "group": "feature.extra_attack",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.extra_attack.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 5
+  },
+  "mechanics": [
+    {
+      "id": "feature.extra_attack.policy",
+      "kind": "martial_training",
+      "applies_to": [
+        "feature.extra_attack"
+      ],
+      "attack_count": {
+        "type": "constant",
+        "value": 2
+      }
+    }
+  ],
+  "binding": {
+    "op": "passive",
+    "key": "extra_attack",
+    "description": "额外攻击",
+    "source_complete": true
+  }
+}

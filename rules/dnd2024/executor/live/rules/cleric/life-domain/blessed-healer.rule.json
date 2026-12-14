@@ -1,0 +1,77 @@
+{
+  "source_entry": "feature:life-domain-6-blessed-healer",
+  "definition": {
+    "id": "feature.blessed_healer",
+    "kind": "feature",
+    "name": "祝福医者",
+    "class_id": "cleric",
+    "minimum_class_level": 6,
+    "tags": [],
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "spell_cast",
+        "conditions": [
+          {
+            "type": "reference",
+            "path": "event.healed_others"
+          },
+          {
+            "type": "operation",
+            "op": "gt",
+            "args": [
+              {
+                "type": "reference",
+                "path": "event.slot_level"
+              },
+              {
+                "type": "constant",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "self_heal",
+            "type": "heal",
+            "subject": "actor",
+            "amount": {
+              "type": "operation",
+              "op": "add",
+              "args": [
+                {
+                  "type": "constant",
+                  "value": 2
+                },
+                {
+                  "type": "reference",
+                  "path": "event.slot_level"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": [],
+    "subclass_id": "life-domain"
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "event",
+    "description": "使用法术位治疗他人后恢复自身HP。",
+    "legacy_result_key": "blessed_healer"
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "source_entry": "feature:psi-warrior-7-psi-powered-leap",
+  "definition": {
+    "id": "feature.psi_fly_move",
+    "kind": "feature",
+    "name": "灵力跃动：飞行移动",
+    "parameters": [
+      {
+        "id": "x",
+        "label": "落点格X",
+        "kind": "integer",
+        "minimum": 0,
+        "maximum": 31,
+        "required": true
+      },
+      {
+        "id": "y",
+        "label": "落点格Y",
+        "kind": "integer",
+        "minimum": 0,
+        "maximum": 31,
+        "required": true
+      },
+      {
+        "id": "height",
+        "label": "离地高度（尺）",
+        "kind": "integer",
+        "minimum": 0,
+        "maximum": 300,
+        "required": false
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "resolve_power",
+            "type": "psionic_power",
+            "spec_id": "feature.psi_fly_move.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.psi_fly_move",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.psi_fly_move.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 7,
+    "subclass_id": "psi-warrior"
+  },
+  "mechanics": [
+    {
+      "id": "feature.psi_fly_move.policy",
+      "kind": "psionic_power",
+      "applies_to": [
+        "feature.psi_fly_move"
+      ],
+      "operation": "fly_move"
+    }
+  ],
+  "binding": {
+    "op": "feature",
+    "key": "psi_fly_move",
+    "description": "灵力跃动：飞行移动",
+    "source_complete": true,
+    "combat_only": true,
+    "source_group": [
+      "feature.psi_powered_leap",
+      "feature.psi_fly_move"
+    ]
+  }
+}

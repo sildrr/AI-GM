@@ -1,0 +1,76 @@
+{
+  "source_entry": "feature:fighter-9-indomitable",
+  "definition": {
+    "id": "feature.indomitable",
+    "kind": "feature",
+    "name": "不屈",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "save_failed",
+        "allow_incapacitated": true,
+        "subject": "owner",
+        "optional": true,
+        "information": "after_result"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self",
+          "life_states": [
+            "alive",
+            "zero_hp"
+          ]
+        },
+        "costs": [
+          {
+            "id": "resource",
+            "kind": "resource",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "fighter.indomitable"
+          }
+        ],
+        "steps": [
+          {
+            "id": "retry",
+            "type": "reroll",
+            "roll_reference": {
+              "type": "reference",
+              "path": "event.roll.handle"
+            },
+            "use": "new",
+            "add": {
+              "type": "reference",
+              "path": "actor.class_levels.fighter"
+            }
+          }
+        ],
+        "stacking": {
+          "group": "feature.indomitable",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [],
+    "class_id": "fighter",
+    "minimum_class_level": 9
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "event",
+    "key": "indomitable",
+    "description": "不屈",
+    "source_complete": true
+  }
+}

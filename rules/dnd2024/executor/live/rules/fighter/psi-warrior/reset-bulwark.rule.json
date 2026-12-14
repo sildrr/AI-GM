@@ -1,0 +1,68 @@
+{
+  "source_entry": "feature:psi-warrior-15-bulwark-of-force",
+  "definition": {
+    "id": "feature.reset_bulwark",
+    "kind": "feature",
+    "name": "重置力场壁垒",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "resolve_power",
+            "type": "psionic_power",
+            "spec_id": "feature.reset_bulwark.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.reset_bulwark",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.reset_bulwark.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 15,
+    "subclass_id": "psi-warrior"
+  },
+  "mechanics": [
+    {
+      "id": "feature.reset_bulwark.policy",
+      "kind": "psionic_power",
+      "applies_to": [
+        "feature.reset_bulwark"
+      ],
+      "operation": "reset",
+      "recharge_id": "psi.bulwark"
+    }
+  ],
+  "binding": {
+    "op": "feature",
+    "key": "reset_bulwark",
+    "description": "重置力场壁垒",
+    "source_complete": true,
+    "combat_only": true,
+    "source_group": [
+      "feature.bulwark_of_force",
+      "feature.reset_bulwark"
+    ]
+  }
+}

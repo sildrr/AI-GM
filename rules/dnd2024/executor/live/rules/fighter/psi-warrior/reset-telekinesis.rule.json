@@ -1,0 +1,71 @@
+{
+  "source_entry": "feature:psi-warrior-18-telekinetic-master",
+  "definition": {
+    "id": "feature.reset_telekinesis",
+    "kind": "feature",
+    "name": "重置心灵遥控",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "resolve_power",
+            "type": "psionic_power",
+            "spec_id": "feature.reset_telekinesis.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.reset_telekinesis",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.reset_telekinesis.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 18,
+    "subclass_id": "psi-warrior"
+  },
+  "mechanics": [
+    {
+      "id": "feature.reset_telekinesis.policy",
+      "kind": "psionic_power",
+      "applies_to": [
+        "feature.reset_telekinesis"
+      ],
+      "operation": "reset",
+      "recharge_id": "psi.telekinesis"
+    }
+  ],
+  "binding": {
+    "op": "feature",
+    "key": "reset_telekinesis",
+    "description": "重置心灵遥控",
+    "source_complete": true,
+    "combat_only": true,
+    "source_group": [
+      "feature.telekinetic_master_training",
+      "feature.telekinetic_master",
+      "feature.telekinetic_control",
+      "feature.telekinetic_attack",
+      "feature.reset_telekinesis"
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "source_entry": "feature:abjurer-6-projected-ward",
+  "definition": {
+    "id": "feature.abjurer_projected_ward",
+    "kind": "feature",
+    "name": "投射守御",
+    "class_id": "wizard",
+    "subclass_id": "abjurer",
+    "minimum_class_level": 6,
+    "parameters": [],
+    "triggers": [{"id": "grant", "event": "passive_sync"}],
+    "programs": [{
+      "id": "record",
+      "trigger": "grant",
+      "target": {"entity": "self"},
+      "costs": [],
+      "duration": {"kind": "permanent"},
+      "stacking": {"group": "feature.passive", "policy": "replace_same_source", "identity": ["definition_id", "target_id"]},
+      "steps": [{"id": "record", "type": "complete", "outcome": "completed"}]
+    }],
+    "mechanic_ids": []
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "passive",
+    "key": "abjurer-6-projected-ward",
+    "description": "防护师可用反应将奥术守御投射给可见范围内的队友；现有后端支持手动和策略开关，live 事件绑定仍待迁移。",
+    "source_complete": false
+  }
+}

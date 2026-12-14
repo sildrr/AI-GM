@@ -1,0 +1,67 @@
+{
+  "source_entry": "spell:flaming-sphere",
+  "mechanics": [],
+  "definition": {
+    "id": "action.flaming_sphere_move",
+    "name": "炽焰法球：移动",
+    "kind": "action",
+    "tags": [
+      "magic"
+    ],
+    "parameters": [
+      {
+        "id": "point",
+        "kind": "point",
+        "label": "法球移动落点"
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "mechanic_ids": [
+      "spell.flaming_sphere.control",
+      "spell.flaming_sphere.zone"
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "bonus",
+            "kind": "bonus",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "move_sphere",
+            "type": "ongoing_effect",
+            "operation": "continue",
+            "spec_id": "spell.flaming_sphere.control"
+          }
+        ]
+      }
+    ]
+  },
+  "binding": {
+    "op": "feature",
+    "key": "flaming_sphere_move",
+    "combat_only": true,
+    "source_complete": true,
+    "description": "后续回合以附赠动作将炽焰法球移动至多30尺。",
+    "source_group": [
+      "spell.flaming_sphere",
+      "action.flaming_sphere_move"
+    ]
+  }
+}

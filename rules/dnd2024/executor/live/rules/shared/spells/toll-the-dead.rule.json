@@ -1,0 +1,484 @@
+{
+  "source_entry": "spell:toll-the-dead",
+  "definition": {
+    "id": "spell.toll_the_dead",
+    "kind": "spell",
+    "name": "亡者丧钟",
+    "level": 0,
+    "school": "necromancy",
+    "classes": [
+      "cleric",
+      "warlock",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": false,
+      "focus_substitution": false
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 1
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 60
+          },
+          "requires_sight": true
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "save",
+            "type": "test",
+            "kind": "save",
+            "subject": "target",
+            "ability": "wis",
+            "dc": {
+              "type": "reference",
+              "path": "actor.spell_dc"
+            },
+            "tags": [
+              "spell"
+            ]
+          },
+          {
+            "id": "resolve_save",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "not",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "roll.save.success"
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "damage_roll_size",
+                "type": "branch",
+                "condition": {
+                  "type": "operation",
+                  "op": "lt",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "target.hp"
+                    },
+                    {
+                      "type": "reference",
+                      "path": "target.max_hp"
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "id": "damage_roll_wounded",
+                    "type": "roll",
+                    "count": {
+                      "type": "scale",
+                      "input": {
+                        "type": "reference",
+                        "path": "actor.level"
+                      },
+                      "thresholds": [
+                        {
+                          "at_least": 1,
+                          "value": {
+                            "type": "constant",
+                            "value": 1
+                          }
+                        },
+                        {
+                          "at_least": 5,
+                          "value": {
+                            "type": "constant",
+                            "value": 2
+                          }
+                        },
+                        {
+                          "at_least": 11,
+                          "value": {
+                            "type": "constant",
+                            "value": 3
+                          }
+                        },
+                        {
+                          "at_least": 17,
+                          "value": {
+                            "type": "constant",
+                            "value": 4
+                          }
+                        }
+                      ],
+                      "default": {
+                        "type": "constant",
+                        "value": 1
+                      }
+                    },
+                    "sides": 12,
+                    "add": {
+                      "type": "constant",
+                      "value": 0
+                    }
+                  },
+                  {
+                    "id": "full_wounded",
+                    "type": "damage",
+                    "subject": "target",
+                    "amount": {
+                      "type": "reference",
+                      "path": "roll.damage_roll_wounded.total"
+                    },
+                    "damage_type": "necrotic"
+                  }
+                ],
+                "otherwise": [
+                  {
+                    "id": "damage_roll_healthy",
+                    "type": "roll",
+                    "count": {
+                      "type": "scale",
+                      "input": {
+                        "type": "reference",
+                        "path": "actor.level"
+                      },
+                      "thresholds": [
+                        {
+                          "at_least": 1,
+                          "value": {
+                            "type": "constant",
+                            "value": 1
+                          }
+                        },
+                        {
+                          "at_least": 5,
+                          "value": {
+                            "type": "constant",
+                            "value": 2
+                          }
+                        },
+                        {
+                          "at_least": 11,
+                          "value": {
+                            "type": "constant",
+                            "value": 3
+                          }
+                        },
+                        {
+                          "at_least": 17,
+                          "value": {
+                            "type": "constant",
+                            "value": 4
+                          }
+                        }
+                      ],
+                      "default": {
+                        "type": "constant",
+                        "value": 1
+                      }
+                    },
+                    "sides": 8,
+                    "add": {
+                      "type": "constant",
+                      "value": 0
+                    }
+                  },
+                  {
+                    "id": "full_healthy",
+                    "type": "damage",
+                    "subject": "target",
+                    "amount": {
+                      "type": "reference",
+                      "path": "roll.damage_roll_healthy.total"
+                    },
+                    "damage_type": "necrotic"
+                  }
+                ]
+              }
+            ],
+            "otherwise": [
+              {
+                "id": "potent",
+                "type": "branch",
+                "condition": {
+                  "type": "operation",
+                  "op": "all",
+                  "args": [
+                    {
+                      "type": "operation",
+                      "op": "eq",
+                      "args": [
+                        {
+                          "type": "reference",
+                          "path": "actor.class_id"
+                        },
+                        {
+                          "type": "constant",
+                          "value": "wizard"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "operation",
+                      "op": "eq",
+                      "args": [
+                        {
+                          "type": "reference",
+                          "path": "actor.subclass"
+                        },
+                        {
+                          "type": "constant",
+                          "value": "evoker"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "operation",
+                      "op": "ge",
+                      "args": [
+                        {
+                          "type": "reference",
+                          "path": "actor.level"
+                        },
+                        {
+                          "type": "constant",
+                          "value": 3
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "id": "half_die",
+                    "type": "branch",
+                    "condition": {
+                      "type": "operation",
+                      "op": "lt",
+                      "args": [
+                        {
+                          "type": "reference",
+                          "path": "target.hp"
+                        },
+                        {
+                          "type": "reference",
+                          "path": "target.max_hp"
+                        }
+                      ]
+                    },
+                    "then": [
+                      {
+                        "id": "wounded_half",
+                        "type": "roll",
+                        "count": {
+                          "type": "scale",
+                          "input": {
+                            "type": "reference",
+                            "path": "actor.level"
+                          },
+                          "thresholds": [
+                            {
+                              "at_least": 1,
+                              "value": {
+                                "type": "constant",
+                                "value": 1
+                              }
+                            },
+                            {
+                              "at_least": 5,
+                              "value": {
+                                "type": "constant",
+                                "value": 2
+                              }
+                            },
+                            {
+                              "at_least": 11,
+                              "value": {
+                                "type": "constant",
+                                "value": 3
+                              }
+                            },
+                            {
+                              "at_least": 17,
+                              "value": {
+                                "type": "constant",
+                                "value": 4
+                              }
+                            }
+                          ],
+                          "default": {
+                            "type": "constant",
+                            "value": 1
+                          }
+                        },
+                        "sides": 12,
+                        "add": {
+                          "type": "constant",
+                          "value": 0
+                        }
+                      },
+                      {
+                        "id": "half_wounded",
+                        "type": "damage",
+                        "subject": "target",
+                        "amount": {
+                          "type": "operation",
+                          "op": "floor",
+                          "args": [
+                            {
+                              "type": "operation",
+                              "op": "divide",
+                              "args": [
+                                {
+                                  "type": "reference",
+                                  "path": "roll.wounded_half.total"
+                                },
+                                {
+                                  "type": "constant",
+                                  "value": 2
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "damage_type": "necrotic"
+                      }
+                    ],
+                    "otherwise": [
+                      {
+                        "id": "healthy_half",
+                        "type": "roll",
+                        "count": {
+                          "type": "scale",
+                          "input": {
+                            "type": "reference",
+                            "path": "actor.level"
+                          },
+                          "thresholds": [
+                            {
+                              "at_least": 1,
+                              "value": {
+                                "type": "constant",
+                                "value": 1
+                              }
+                            },
+                            {
+                              "at_least": 5,
+                              "value": {
+                                "type": "constant",
+                                "value": 2
+                              }
+                            },
+                            {
+                              "at_least": 11,
+                              "value": {
+                                "type": "constant",
+                                "value": 3
+                              }
+                            },
+                            {
+                              "at_least": 17,
+                              "value": {
+                                "type": "constant",
+                                "value": 4
+                              }
+                            }
+                          ],
+                          "default": {
+                            "type": "constant",
+                            "value": 1
+                          }
+                        },
+                        "sides": 8,
+                        "add": {
+                          "type": "constant",
+                          "value": 0
+                        }
+                      },
+                      {
+                        "id": "half_healthy",
+                        "type": "damage",
+                        "subject": "target",
+                        "amount": {
+                          "type": "operation",
+                          "op": "floor",
+                          "args": [
+                            {
+                              "type": "operation",
+                              "op": "divide",
+                              "args": [
+                                {
+                                  "type": "reference",
+                                  "path": "roll.healthy_half.total"
+                                },
+                                {
+                                  "type": "constant",
+                                  "value": 2
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "damage_type": "necrotic"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": []
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "cast",
+    "key": "toll-the-dead",
+    "description": "亡者丧钟",
+    "source_complete": true,
+    "source_group": [
+      "spell.toll_the_dead"
+    ]
+  }
+}

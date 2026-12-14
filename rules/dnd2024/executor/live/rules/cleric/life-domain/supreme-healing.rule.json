@@ -1,0 +1,92 @@
+{
+  "source_entry": "feature:life-domain-17-supreme-healing",
+  "definition": {
+    "id": "feature.supreme_healing",
+    "kind": "feature",
+    "name": "至高治疗",
+    "class_id": "cleric",
+    "minimum_class_level": 17,
+    "tags": [],
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "roll_declared",
+        "phase": "before",
+        "information": "before_roll",
+        "conditions": [
+          {
+            "type": "operation",
+            "op": "eq",
+            "args": [
+              {
+                "type": "reference",
+                "path": "event.roll.purpose"
+              },
+              {
+                "type": "constant",
+                "value": "healing"
+              }
+            ]
+          },
+          {
+            "type": "operation",
+            "op": "any",
+            "args": [
+              {
+                "type": "operation",
+                "op": "eq",
+                "args": [
+                  {
+                    "type": "reference",
+                    "path": "event.source_kind"
+                  },
+                  {
+                    "type": "constant",
+                    "value": "spell"
+                  }
+                ]
+              },
+              {
+                "type": "reference",
+                "path": "event.channel_divinity"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "maximize",
+            "type": "replace_roll",
+            "roll_reference": {
+              "type": "reference",
+              "path": "event.roll.handle"
+            },
+            "replacement": {
+              "type": "reference",
+              "path": "event.roll.maximum_total"
+            },
+            "use": "new"
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": [],
+    "subclass_id": "life-domain"
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "event",
+    "description": "法术或引导神力的治疗骰取最大值。"
+  }
+}

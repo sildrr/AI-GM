@@ -1,0 +1,187 @@
+{
+  "source_entry": "spell:darkvision",
+  "definition": {
+    "id": "spell.darkvision",
+    "kind": "spell",
+    "name": "黑暗视觉",
+    "level": 2,
+    "school": "transmutation",
+    "classes": [
+      "druid",
+      "ranger",
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 1
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 2,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 5
+          },
+          "willing": true
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "components",
+            "type": "consume_components",
+            "spec_id": "spell.darkvision.components"
+          },
+          {
+            "id": "each",
+            "type": "for_each_target",
+            "steps": [
+              {
+                "id": "sight",
+                "type": "apply_perception",
+                "spec_id": "spell.darkvision.sight",
+                "subject": "target"
+              }
+            ]
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 28800
+          }
+        },
+        "stacking": {
+          "group": "spell.darkvision",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "spell.darkvision.components",
+      "spell.darkvision.sight"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.darkvision.components",
+      "kind": "material_casting",
+      "applies_to": [
+        "spell.darkvision"
+      ],
+      "verbal": true,
+      "somatic": true,
+      "free_hand": "focus_hand_allowed",
+      "requirements": [
+        {
+          "id": "carrot",
+          "tags": [
+            "material.darkvision"
+          ],
+          "quantity": 1,
+          "consumed": false,
+          "allow_focus": true
+        }
+      ],
+      "consume_at": "attempt",
+      "inventory_owner": "caster",
+      "failure_releases_reservation": true
+    },
+    {
+      "id": "spell.darkvision.sight",
+      "kind": "perception_knowledge",
+      "applies_to": [
+        "spell.darkvision"
+      ],
+      "senses": [
+        {
+          "kind": "darkvision",
+          "range_ft": {
+            "type": "constant",
+            "value": 150
+          },
+          "blocked_by": [
+            "blindness",
+            "total_cover"
+          ]
+        }
+      ],
+      "tracks": [
+        "visible"
+      ],
+      "audience": "observer_controller"
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "darkvision",
+    "description": "黑暗视觉",
+    "source_complete": true,
+    "source_group": [
+      "spell.darkvision"
+    ]
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "source_entry": "action:utilize",
+  "definition": {
+    "id": "action.utilize",
+    "kind": "action",
+    "name": "运用",
+    "tags": [
+      "common_action"
+    ],
+    "parameters": [
+      {
+        "id": "mode",
+        "kind": "option",
+        "label": "运用方式",
+        "options": [
+          "door_open",
+          "door_close",
+          "item",
+          "scene"
+        ],
+        "required": true
+      },
+      {
+        "id": "object_id",
+        "kind": "text",
+        "label": "目标物件",
+        "required": false
+      },
+      {
+        "id": "target",
+        "kind": "actor",
+        "label": "目标生物",
+        "minimum": 1,
+        "maximum": 1,
+        "required": false
+      },
+      {
+        "id": "request",
+        "kind": "text",
+        "label": "物件交互说明",
+        "required": false
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "resolve_action",
+            "type": "common_action",
+            "operation": "utilize"
+          }
+        ]
+      }
+    ]
+  },
+  "binding": {
+    "op": "action",
+    "key": "utilize",
+    "combat_only": true,
+    "description": "操作门、使用背包物品，或说明其他物件交互。具体物品按其自身使用成本结算。"
+  }
+}

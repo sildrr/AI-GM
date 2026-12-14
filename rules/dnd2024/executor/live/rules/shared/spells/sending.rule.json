@@ -1,0 +1,39 @@
+{
+  "source_entry": "spell:sending",
+  "definition": {
+    "id": "spell.sending", "kind": "spell", "name": "短讯术", "level": 3, "school": "evocation",
+    "classes": ["bard", "cleric", "wizard"],
+    "components": {"verbal": true, "somatic": true, "material": true, "focus_substitution": true},
+    "tags": ["magic", "spell", "communication"],
+    "parameters": [
+      {"id": "recipient", "kind": "actor", "label": "接收者", "minimum": 1, "maximum": 1},
+      {"id": "message", "kind": "text", "label": "讯息内容"},
+      {"id": "slot", "kind": "integer", "label": "法术位环阶", "minimum": 3, "maximum": 9}
+    ],
+    "triggers": [{"id": "use", "event": "activate"}],
+    "programs": [{
+      "id": "resolve", "trigger": "use",
+      "target": {"entity": "creature", "parameter": "recipient", "maximum": {"type": "constant", "value": 1}},
+      "costs": [
+        {"id": "action", "kind": "action", "amount": {"type": "constant", "value": 1}},
+        {"id": "spell_slot", "kind": "spell_slot", "amount": {"type": "constant", "value": 1}, "resource_id": "spellcasting.slots", "rank": {"type": "reference", "path": "choice.slot"}}
+      ],
+      "steps": [
+        {"id": "components", "type": "consume_components", "spec_id": "spell.sending.components"},
+        {"id": "send", "type": "emit_message", "text": {"type": "reference", "path": "choice.message"}}
+      ]
+    }],
+    "mechanic_ids": ["spell.sending.components"]
+  },
+  "mechanics": [{
+    "id": "spell.sending.components", "kind": "material_casting", "applies_to": ["spell.sending"],
+    "verbal": true, "somatic": true, "free_hand": "focus_hand_allowed",
+    "requirements": [{"id": "copper_wire", "tags": ["material.sending"], "quantity": 1, "consumed": false, "allow_focus": true}],
+    "consume_at": "attempt", "inventory_owner": "caster", "failure_releases_reservation": true
+  }],
+  "binding": {
+    "op": "cast", "key": "sending",
+    "description": "短讯术：消耗三环或更高法术位向指定生物发送服务器记录的讯息；回复、跨位面失败概率和25字限制仍待通信模型接入。",
+    "source_complete": false
+  }
+}

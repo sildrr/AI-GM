@@ -1,0 +1,348 @@
+{
+  "source_entry": "spell:ray-of-frost",
+  "definition": {
+    "id": "spell.ray_of_frost",
+    "kind": "spell",
+    "name": "冷冻射线",
+    "level": 0,
+    "school": "evocation",
+    "classes": [
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": false,
+      "focus_substitution": false
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 1
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 60
+          }
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "attack",
+            "type": "test",
+            "kind": "attack",
+            "subject": "actor",
+            "dc": {
+              "type": "reference",
+              "path": "target.ac"
+            },
+            "tags": [
+              "spell",
+              "ranged"
+            ]
+          },
+          {
+            "id": "hit",
+            "type": "branch",
+            "condition": {
+              "type": "reference",
+              "path": "roll.attack.success"
+            },
+            "then": [
+              {
+                "id": "damage_roll",
+                "type": "roll",
+                "count": {
+                  "type": "scale",
+                  "input": {
+                    "type": "reference",
+                    "path": "actor.level"
+                  },
+                  "thresholds": [
+                    {
+                      "at_least": 1,
+                      "value": {
+                        "type": "constant",
+                        "value": 1
+                      }
+                    },
+                    {
+                      "at_least": 5,
+                      "value": {
+                        "type": "constant",
+                        "value": 2
+                      }
+                    },
+                    {
+                      "at_least": 11,
+                      "value": {
+                        "type": "constant",
+                        "value": 3
+                      }
+                    },
+                    {
+                      "at_least": 17,
+                      "value": {
+                        "type": "constant",
+                        "value": 4
+                      }
+                    }
+                  ],
+                  "default": {
+                    "type": "constant",
+                    "value": 1
+                  }
+                },
+                "sides": 8,
+                "add": {
+                  "type": "constant",
+                  "value": 0
+                }
+              },
+              {
+                "id": "damage",
+                "type": "damage",
+                "subject": "target",
+                "amount": {
+                  "type": "reference",
+                  "path": "roll.damage_roll.total"
+                },
+                "damage_type": "cold"
+              },
+              {
+                "id": "slow",
+                "type": "apply_derived",
+                "subject": "target",
+                "spec_id": "spell.ray_of_frost.speed"
+              }
+            ],
+            "otherwise": [
+              {
+                "id": "potent",
+                "type": "branch",
+                "condition": {
+                  "type": "operation",
+                  "op": "all",
+                  "args": [
+                    {
+                      "type": "operation",
+                      "op": "eq",
+                      "args": [
+                        {
+                          "type": "reference",
+                          "path": "actor.class_id"
+                        },
+                        {
+                          "type": "constant",
+                          "value": "wizard"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "operation",
+                      "op": "eq",
+                      "args": [
+                        {
+                          "type": "reference",
+                          "path": "actor.subclass"
+                        },
+                        {
+                          "type": "constant",
+                          "value": "evoker"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "operation",
+                      "op": "ge",
+                      "args": [
+                        {
+                          "type": "reference",
+                          "path": "actor.level"
+                        },
+                        {
+                          "type": "constant",
+                          "value": 3
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "id": "miss_damage",
+                    "type": "roll",
+                    "count": {
+                      "type": "scale",
+                      "input": {
+                        "type": "reference",
+                        "path": "actor.level"
+                      },
+                      "thresholds": [
+                        {
+                          "at_least": 1,
+                          "value": {
+                            "type": "constant",
+                            "value": 1
+                          }
+                        },
+                        {
+                          "at_least": 5,
+                          "value": {
+                            "type": "constant",
+                            "value": 2
+                          }
+                        },
+                        {
+                          "at_least": 11,
+                          "value": {
+                            "type": "constant",
+                            "value": 3
+                          }
+                        },
+                        {
+                          "at_least": 17,
+                          "value": {
+                            "type": "constant",
+                            "value": 4
+                          }
+                        }
+                      ],
+                      "default": {
+                        "type": "constant",
+                        "value": 1
+                      }
+                    },
+                    "sides": 8,
+                    "add": {
+                      "type": "constant",
+                      "value": 0
+                    }
+                  },
+                  {
+                    "id": "miss_half",
+                    "type": "damage",
+                    "subject": "target",
+                    "amount": {
+                      "type": "operation",
+                      "op": "floor",
+                      "args": [
+                        {
+                          "type": "operation",
+                          "op": "divide",
+                          "args": [
+                            {
+                              "type": "reference",
+                              "path": "roll.miss_damage.total"
+                            },
+                            {
+                              "type": "constant",
+                              "value": 2
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "damage_type": "cold"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "duration": {
+          "kind": "rounds",
+          "amount": {
+            "type": "constant",
+            "value": 1
+          },
+          "tick": "owner_turn_start"
+        },
+        "stacking": {
+          "group": "spell.ray_of_frost",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "spell.ray_of_frost.speed"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.ray_of_frost.speed",
+      "kind": "derived_statistics",
+      "applies_to": [
+        "spell.ray_of_frost"
+      ],
+      "nodes": [
+        {
+          "id": "slow",
+          "statistic": "speed",
+          "operation": "add",
+          "value": {
+            "type": "constant",
+            "value": -10
+          }
+        }
+      ],
+      "base_formula_conflict": "highest_eligible",
+      "recompute_on": [
+        "grant",
+        "level",
+        "ability",
+        "equipment",
+        "effect",
+        "form"
+      ]
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "ray-of-frost",
+    "description": "冷冻射线",
+    "source_complete": true,
+    "source_group": [
+      "spell.ray_of_frost"
+    ]
+  }
+}

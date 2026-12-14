@@ -1,0 +1,92 @@
+{
+  "source_entry": "feature:battle-master-7-know-your-enemy",
+  "definition": {
+    "id": "feature.know_your_enemy",
+    "kind": "feature",
+    "name": "料敌机先",
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标生物",
+        "minimum": 1,
+        "maximum": 1
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "relation": "other",
+          "range_ft": {
+            "type": "constant",
+            "value": 30
+          },
+          "requires_sight": true
+        },
+        "costs": [
+          {
+            "id": "bonus",
+            "kind": "bonus",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "execute_maneuver",
+            "type": "battle_maneuver",
+            "spec_id": "feature.know_your_enemy.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.know_your_enemy",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.know_your_enemy.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 7,
+    "subclass_id": "battle-master"
+  },
+  "mechanics": [
+    {
+      "id": "feature.know_your_enemy.policy",
+      "kind": "battle_maneuver",
+      "applies_to": [
+        "feature.know_your_enemy"
+      ],
+      "operation": "know_your_enemy"
+    }
+  ],
+  "binding": {
+    "op": "feature",
+    "key": "know_your_enemy",
+    "description": "料敌机先",
+    "source_complete": true,
+    "combat_only": true,
+    "target_ui": "single",
+    "source_group": [
+      "feature.know_your_enemy",
+      "feature.reset_know_your_enemy"
+    ]
+  }
+}

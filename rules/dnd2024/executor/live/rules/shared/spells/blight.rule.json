@@ -1,0 +1,220 @@
+{
+  "source_entry": "spell:blight",
+  "definition": {
+    "id": "spell.blight",
+    "kind": "spell",
+    "name": "枯萎术",
+    "level": 4,
+    "school": "necromancy",
+    "classes": [
+      "druid",
+      "sorcerer",
+      "warlock",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": false,
+      "focus_substitution": false
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 1
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 4,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 30
+          },
+          "requires_sight": true
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "necrotic_damage",
+            "type": "roll",
+            "count": {
+              "type": "operation",
+              "op": "add",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "choice.slot"
+                },
+                {
+                  "type": "constant",
+                  "value": 4
+                }
+              ]
+            },
+            "sides": 8,
+            "add": {
+              "type": "constant",
+              "value": 0
+            }
+          },
+          {
+            "id": "plant",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "eq",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "target.creature_type"
+                },
+                {
+                  "type": "constant",
+                  "value": "plant"
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "plant_damage",
+                "type": "damage",
+                "subject": "target",
+                "amount": {
+                  "type": "reference",
+                  "path": "roll.necrotic_damage.total"
+                },
+                "damage_type": "necrotic"
+              }
+            ],
+            "otherwise": [
+              {
+                "id": "save",
+                "type": "test",
+                "kind": "save",
+                "subject": "target",
+                "ability": "con",
+                "dc": {
+                  "type": "reference",
+                  "path": "actor.spell_dc"
+                },
+                "tags": [
+                  "spell"
+                ]
+              },
+              {
+                "id": "resolve_save",
+                "type": "branch",
+                "condition": {
+                  "type": "reference",
+                  "path": "roll.save.success"
+                },
+                "then": [
+                  {
+                    "id": "half",
+                    "type": "damage",
+                    "subject": "target",
+                    "amount": {
+                      "type": "operation",
+                      "op": "floor",
+                      "args": [
+                        {
+                          "type": "operation",
+                          "op": "divide",
+                          "args": [
+                            {
+                              "type": "reference",
+                              "path": "roll.necrotic_damage.total"
+                            },
+                            {
+                              "type": "constant",
+                              "value": 2
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "damage_type": "necrotic"
+                  }
+                ],
+                "otherwise": [
+                  {
+                    "id": "damage",
+                    "type": "damage",
+                    "subject": "target",
+                    "amount": {
+                      "type": "reference",
+                      "path": "roll.necrotic_damage.total"
+                    },
+                    "damage_type": "necrotic"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": []
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "cast",
+    "key": "blight",
+    "description": "枯萎术",
+    "source_complete": false,
+    "source_group": [
+      "spell.blight"
+    ]
+  }
+}

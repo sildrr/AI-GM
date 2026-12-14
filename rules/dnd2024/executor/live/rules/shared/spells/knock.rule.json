@@ -1,0 +1,55 @@
+{
+  "source_entry": "spell:knock",
+  "definition": {
+    "id": "spell.knock",
+    "kind": "spell",
+    "name": "敲击术",
+    "level": 2,
+    "school": "transmutation",
+    "classes": ["bard", "sorcerer", "wizard"],
+    "components": {"verbal": true, "somatic": false, "material": false, "focus_substitution": false},
+    "tags": ["magic", "spell"],
+    "parameters": [
+      {"id": "object", "kind": "object", "label": "锁定物件"},
+      {"id": "slot", "kind": "integer", "label": "法术位环阶", "minimum": 2, "maximum": 9}
+    ],
+    "triggers": [{"id": "use", "event": "activate"}],
+    "programs": [{
+      "id": "resolve",
+      "trigger": "use",
+      "target": {"entity": "self"},
+      "costs": [
+        {"id": "action", "kind": "action", "amount": {"type": "constant", "value": 1}},
+        {"id": "spell_slot", "kind": "spell_slot", "amount": {"type": "constant", "value": 1}, "resource_id": "spellcasting.slots", "rank": {"type": "reference", "path": "choice.slot"}}
+      ],
+      "steps": [{
+        "id": "unlock",
+        "type": "object_operation",
+        "operation": "unlock",
+        "spec_id": "spell.knock.object",
+        "object_reference": {"type": "reference", "path": "choice.object"}
+      }]
+    }],
+    "mechanic_ids": ["spell.knock.object"]
+  },
+  "mechanics": [{
+    "id": "spell.knock.object",
+    "kind": "objects_inventory",
+    "applies_to": ["spell.knock"],
+    "object_kind": "lock",
+    "operations": ["unlock"],
+    "quantity": {"type": "constant", "value": 1},
+    "ownership": "preserve",
+    "trade": "forbidden",
+    "duration": {"kind": "instant"},
+    "expiration": "remain"
+  }],
+  "binding": {
+    "op": "cast",
+    "key": "knock",
+    "description": "敲击术",
+    "source_complete": false,
+    "combat_only": true,
+    "source_group": ["spell.knock"]
+  }
+}

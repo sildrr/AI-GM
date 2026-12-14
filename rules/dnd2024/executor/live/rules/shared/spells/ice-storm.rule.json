@@ -1,0 +1,322 @@
+{
+  "source_entry": "spell:ice-storm",
+  "definition": {
+    "id": "spell.ice_storm",
+    "kind": "spell",
+    "name": "冰风暴",
+    "level": 4,
+    "school": "evocation",
+    "classes": [
+      "druid",
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "point",
+        "kind": "point",
+        "label": "冰风暴中心"
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 4,
+        "maximum": 9
+      },
+      {
+        "id": "sculpt",
+        "kind": "actor",
+        "label": "塑形法术保护目标",
+        "required": false,
+        "minimum": 0,
+        "maximum": 10
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "area",
+          "minimum": 0,
+          "maximum": {
+            "type": "constant",
+            "value": 100
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 300
+          },
+          "area": {
+            "shape": "cylinder",
+            "origin": "point",
+            "point_parameter": "point",
+            "radius_ft": 20,
+            "height_ft": 40,
+            "include_origin": true
+          }
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "hail_damage",
+            "type": "roll",
+            "count": {
+              "type": "operation",
+              "op": "subtract",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "choice.slot"
+                },
+                {
+                  "type": "constant",
+                  "value": 2
+                }
+              ]
+            },
+            "sides": 10,
+            "add": {
+              "type": "constant",
+              "value": 0
+            },
+            "sharing": "per_cast"
+          },
+          {
+            "id": "cold_damage",
+            "type": "roll",
+            "count": {
+              "type": "constant",
+              "value": 4
+            },
+            "sides": 6,
+            "add": {
+              "type": "constant",
+              "value": 0
+            },
+            "sharing": "per_cast"
+          },
+          {
+            "id": "each",
+            "type": "for_each_target",
+            "steps": [
+              {
+                "id": "save",
+                "type": "test",
+                "kind": "save",
+                "subject": "target",
+                "ability": "dex",
+                "dc": {
+                  "type": "reference",
+                  "path": "actor.spell_dc"
+                },
+                "tags": [
+                  "spell"
+                ]
+              },
+              {
+                "id": "resolve_save",
+                "type": "branch",
+                "condition": {
+                  "type": "reference",
+                  "path": "roll.save.success"
+                },
+                "then": [
+                  {
+                    "id": "half",
+                    "type": "apply_damage",
+                    "spec_id": "spell.ice_storm.damage",
+                    "parts": [
+                      {
+                        "damage_type": "bludgeoning",
+                        "amount": {
+                          "type": "operation",
+                          "op": "floor",
+                          "args": [
+                            {
+                              "type": "operation",
+                              "op": "divide",
+                              "args": [
+                                {
+                                  "type": "reference",
+                                  "path": "roll.hail_damage.total"
+                                },
+                                {
+                                  "type": "constant",
+                                  "value": 2
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "damage_type": "cold",
+                        "amount": {
+                          "type": "operation",
+                          "op": "floor",
+                          "args": [
+                            {
+                              "type": "operation",
+                              "op": "divide",
+                              "args": [
+                                {
+                                  "type": "reference",
+                                  "path": "roll.cold_damage.total"
+                                },
+                                {
+                                  "type": "constant",
+                                  "value": 2
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ],
+                "otherwise": [
+                  {
+                    "id": "full",
+                    "type": "apply_damage",
+                    "spec_id": "spell.ice_storm.damage",
+                    "parts": [
+                      {
+                        "damage_type": "bludgeoning",
+                        "amount": {
+                          "type": "reference",
+                          "path": "roll.hail_damage.total"
+                        }
+                      },
+                      {
+                        "damage_type": "cold",
+                        "amount": {
+                          "type": "reference",
+                          "path": "roll.cold_damage.total"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "terrain",
+            "type": "create_zone",
+            "spec_id": "spell.ice_storm.hail",
+            "point_parameter": "point"
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": [
+      "spell.ice_storm.damage",
+      "spell.ice_storm.hail"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.ice_storm.damage",
+      "kind": "damage_pipeline",
+      "applies_to": [
+        "spell.ice_storm"
+      ],
+      "stages": [
+        "roll",
+        "critical_dice",
+        "flat_bonus",
+        "save_result",
+        "immunity",
+        "resistance",
+        "vulnerability",
+        "reduction",
+        "ward",
+        "temporary_hp",
+        "hp",
+        "concentration",
+        "death",
+        "after_damage"
+      ],
+      "rounding": "floor_at_each_division"
+    },
+    {
+      "id": "spell.ice_storm.hail",
+      "kind": "persistent_zones",
+      "applies_to": [
+        "spell.ice_storm"
+      ],
+      "geometry": {
+        "shape": "cylinder",
+        "origin": "point",
+        "point_parameter": "point",
+        "radius_ft": 20,
+        "height_ft": 5,
+        "include_origin": true
+      },
+      "anchor": "fixed",
+      "affects": [
+        "creature"
+      ],
+      "movement": "difficult",
+      "sight": "normal",
+      "duration": {
+        "kind": "rounds",
+        "amount": {
+          "type": "constant",
+          "value": 1
+        },
+        "tick": "owner_turn_end"
+      }
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "ice-storm",
+    "description": "冰风暴",
+    "source_complete": true,
+    "source_group": [
+      "spell.ice_storm"
+    ]
+  }
+}

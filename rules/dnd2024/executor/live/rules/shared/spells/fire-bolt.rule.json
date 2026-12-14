@@ -1,0 +1,165 @@
+{
+  "source_entry": "spell:fire-bolt",
+  "definition": {
+    "id": "spell.fire_bolt",
+    "kind": "spell",
+    "name": "火焰箭",
+    "level": 0,
+    "school": "evocation",
+    "classes": [
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": false,
+      "focus_substitution": false
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 1
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 120
+          }
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "attack",
+            "type": "test",
+            "kind": "attack",
+            "subject": "actor",
+            "dc": {
+              "type": "reference",
+              "path": "target.ac"
+            },
+            "tags": [
+              "spell",
+              "ranged"
+            ]
+          },
+          {
+            "id": "hit",
+            "type": "branch",
+            "condition": {
+              "type": "reference",
+              "path": "roll.attack.success"
+            },
+            "then": [
+              {
+                "id": "damage_roll",
+                "type": "roll",
+                "count": {
+                  "type": "scale",
+                  "input": {
+                    "type": "reference",
+                    "path": "actor.level"
+                  },
+                  "thresholds": [
+                    {
+                      "at_least": 1,
+                      "value": {
+                        "type": "constant",
+                        "value": 1
+                      }
+                    },
+                    {
+                      "at_least": 5,
+                      "value": {
+                        "type": "constant",
+                        "value": 2
+                      }
+                    },
+                    {
+                      "at_least": 11,
+                      "value": {
+                        "type": "constant",
+                        "value": 3
+                      }
+                    },
+                    {
+                      "at_least": 17,
+                      "value": {
+                        "type": "constant",
+                        "value": 4
+                      }
+                    }
+                  ],
+                  "default": {
+                    "type": "constant",
+                    "value": 1
+                  }
+                },
+                "sides": 10,
+                "add": {
+                  "type": "constant",
+                  "value": 0
+                }
+              },
+              {
+                "id": "damage",
+                "type": "damage",
+                "subject": "target",
+                "amount": {
+                  "type": "reference",
+                  "path": "roll.damage_roll.total"
+                },
+                "damage_type": "fire"
+              }
+            ],
+            "otherwise": []
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": []
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "cast",
+    "key": "fire-bolt",
+    "description": "火焰箭",
+    "source_complete": true,
+    "source_group": [
+      "spell.fire_bolt"
+    ]
+  }
+}

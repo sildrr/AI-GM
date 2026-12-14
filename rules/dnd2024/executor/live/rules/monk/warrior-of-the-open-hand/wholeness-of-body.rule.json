@@ -1,0 +1,204 @@
+{
+  "source_entry": "feature:warrior-of-the-open-hand-6-wholeness-of-body",
+  "definition": {
+    "id": "feature.wholeness_of_body",
+    "kind": "feature",
+    "name": "混元体",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "bonus",
+            "kind": "bonus",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "resource",
+            "kind": "resource",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "monk.wholeness_of_body"
+          }
+        ],
+        "steps": [
+          {
+            "id": "tier17",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "ge",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "actor.class_levels.monk"
+                },
+                {
+                  "type": "constant",
+                  "value": 17
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "healing12",
+                "type": "roll",
+                "count": {
+                  "type": "constant",
+                  "value": 1
+                },
+                "sides": 12,
+                "add": {
+                  "type": "reference",
+                  "path": "actor.modifiers.wis"
+                }
+              },
+              {
+                "id": "heal12",
+                "type": "heal",
+                "subject": "actor",
+                "amount": {
+                  "type": "operation",
+                  "op": "max",
+                  "args": [
+                    {
+                      "type": "constant",
+                      "value": 1
+                    },
+                    {
+                      "type": "reference",
+                      "path": "roll.healing12.total"
+                    }
+                  ]
+                }
+              }
+            ],
+            "otherwise": [
+              {
+                "id": "tier11",
+                "type": "branch",
+                "condition": {
+                  "type": "operation",
+                  "op": "ge",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "actor.class_levels.monk"
+                    },
+                    {
+                      "type": "constant",
+                      "value": 11
+                    }
+                  ]
+                },
+                "then": [
+                  {
+                    "id": "healing10",
+                    "type": "roll",
+                    "count": {
+                      "type": "constant",
+                      "value": 1
+                    },
+                    "sides": 10,
+                    "add": {
+                      "type": "reference",
+                      "path": "actor.modifiers.wis"
+                    }
+                  },
+                  {
+                    "id": "heal10",
+                    "type": "heal",
+                    "subject": "actor",
+                    "amount": {
+                      "type": "operation",
+                      "op": "max",
+                      "args": [
+                        {
+                          "type": "constant",
+                          "value": 1
+                        },
+                        {
+                          "type": "reference",
+                          "path": "roll.healing10.total"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "otherwise": [
+                  {
+                    "id": "healing8",
+                    "type": "roll",
+                    "count": {
+                      "type": "constant",
+                      "value": 1
+                    },
+                    "sides": 8,
+                    "add": {
+                      "type": "reference",
+                      "path": "actor.modifiers.wis"
+                    }
+                  },
+                  {
+                    "id": "heal8",
+                    "type": "heal",
+                    "subject": "actor",
+                    "amount": {
+                      "type": "operation",
+                      "op": "max",
+                      "args": [
+                        {
+                          "type": "constant",
+                          "value": 1
+                        },
+                        {
+                          "type": "reference",
+                          "path": "roll.healing8.total"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "stacking": {
+          "group": "feature.wholeness_of_body",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [],
+    "class_id": "monk",
+    "minimum_class_level": 6,
+    "subclass_id": "warrior-of-the-open-hand"
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "feature",
+    "key": "wholeness_of_body",
+    "description": "混元体",
+    "source_complete": true
+  }
+}

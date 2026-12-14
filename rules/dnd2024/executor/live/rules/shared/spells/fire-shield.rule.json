@@ -1,0 +1,302 @@
+{
+  "source_entry": "spell:fire-shield",
+  "definition": {
+    "id": "spell.fire_shield",
+    "kind": "spell",
+    "name": "火焰护盾",
+    "level": 4,
+    "school": "evocation",
+    "classes": [
+      "druid",
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "shield",
+        "kind": "option",
+        "label": "护盾类型",
+        "options": [
+          "warm",
+          "chill"
+        ]
+      },
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "近战命中者",
+        "maximum": 1,
+        "required": false,
+        "supply_at": "window"
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 4,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "components",
+            "type": "consume_components",
+            "spec_id": "spell.fire_shield.components"
+          },
+          {
+            "id": "flames",
+            "type": "ongoing_effect",
+            "operation": "install",
+            "spec_id": "spell.fire_shield.flames",
+            "subject": "actor"
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 600
+          }
+        },
+        "stacking": {
+          "group": "spell.fire_shield",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      },
+      {
+        "id": "flare",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 5
+          },
+          "requires_line_of_effect": false
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "flare",
+            "type": "roll",
+            "count": {
+              "type": "constant",
+              "value": 2
+            },
+            "sides": 8,
+            "add": {
+              "type": "constant",
+              "value": 0
+            }
+          },
+          {
+            "id": "warm",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "eq",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "choice.shield"
+                },
+                {
+                  "type": "constant",
+                  "value": "warm"
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "warm_damage",
+                "type": "damage",
+                "subject": "target",
+                "amount": {
+                  "type": "reference",
+                  "path": "roll.flare.total"
+                },
+                "damage_type": "fire"
+              }
+            ],
+            "otherwise": [
+              {
+                "id": "chill_damage",
+                "type": "damage",
+                "subject": "target",
+                "amount": {
+                  "type": "reference",
+                  "path": "roll.flare.total"
+                },
+                "damage_type": "cold"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": [
+      "spell.fire_shield.components",
+      "spell.fire_shield.flames"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.fire_shield.components",
+      "kind": "material_casting",
+      "applies_to": [
+        "spell.fire_shield"
+      ],
+      "verbal": true,
+      "somatic": true,
+      "free_hand": "focus_hand_allowed",
+      "requirements": [
+        {
+          "id": "phosphorus_or_firefly",
+          "tags": [
+            "material.fire_shield"
+          ],
+          "quantity": 1,
+          "consumed": false,
+          "allow_focus": true
+        }
+      ],
+      "consume_at": "attempt",
+      "inventory_owner": "caster",
+      "failure_releases_reservation": true
+    },
+    {
+      "id": "spell.fire_shield.flames",
+      "kind": "ongoing_effects",
+      "applies_to": [
+        "spell.fire_shield"
+      ],
+      "source_definition_id": "spell.fire_shield",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 600
+        }
+      },
+      "light": {
+        "bright_ft": 10,
+        "dim_ft": 10
+      },
+      "resistances": [
+        {
+          "damage_types": [
+            "cold"
+          ],
+          "conditions": [
+            {
+              "type": "operation",
+              "op": "eq",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "choice.shield"
+                },
+                {
+                  "type": "constant",
+                  "value": "warm"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "damage_types": [
+            "fire"
+          ],
+          "conditions": [
+            {
+              "type": "operation",
+              "op": "eq",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "choice.shield"
+                },
+                {
+                  "type": "constant",
+                  "value": "chill"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "melee_hit_range_ft": 5,
+      "callbacks": [
+        {
+          "event": "melee_hit_received",
+          "program": "flare"
+        }
+      ]
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "fire-shield",
+    "description": "火焰护盾",
+    "source_complete": true,
+    "source_group": [
+      "spell.fire_shield"
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "source_entry": "feat:two-weapon-fighting",
+  "definition": {
+    "id": "feat.two_weapon_fighting",
+    "kind": "feat",
+    "name": "双武器战斗",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "grant",
+        "event": "passive_sync"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "grant",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "install",
+            "type": "apply_combat_style",
+            "spec_id": "feat.two_weapon_fighting.policy"
+          }
+        ],
+        "duration": {
+          "kind": "permanent"
+        },
+        "stacking": {
+          "group": "feat.two_weapon_fighting",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feat.two_weapon_fighting.policy"
+    ],
+    "category": "fighting",
+    "minimum_character_level": 1,
+    "repeatable": false
+  },
+  "mechanics": [
+    {
+      "id": "feat.two_weapon_fighting.policy",
+      "kind": "combat_style",
+      "applies_to": [
+        "feat.two_weapon_fighting"
+      ],
+      "selector": {
+        "category": "light_extra"
+      },
+      "add_light_ability": true
+    }
+  ],
+  "binding": {
+    "op": "passive",
+    "key": "two_weapon_fighting",
+    "description": "双武器战斗",
+    "source_complete": true
+  }
+}

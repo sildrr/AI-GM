@@ -1,0 +1,6 @@
+{
+  "source_entry": "feature:diviner-3-divination-savant",
+  "definition": {"id": "feature.diviner_divination_savant", "kind": "feature", "name": "预言学者", "class_id": "wizard", "subclass_id": "diviner", "minimum_class_level": 3, "parameters": [], "triggers": [{"id": "grant", "event": "passive_sync"}], "programs": [{"id": "record", "trigger": "grant", "target": {"entity": "self"}, "costs": [], "duration": {"kind": "permanent"}, "stacking": {"group": "feature.passive", "policy": "replace_same_source", "identity": ["definition_id", "target_id"]}, "steps": [{"id": "complete", "type": "complete", "outcome": "completed"}]}], "mechanic_ids": []},
+  "mechanics": [],
+  "binding": {"op": "passive", "key": "diviner-3-divination-savant", "description": "预言学者来源登记；免费抄录预言法术的法书操作尚未接入。", "source_complete": false}
+}

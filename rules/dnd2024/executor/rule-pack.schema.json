@@ -1,0 +1,4172 @@
+{
+  "$defs": {
+    "ActionDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "tags": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Tags",
+          "type": "array"
+        },
+        "conditions": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "constant": "#/$defs/Constant",
+                "operation": "#/$defs/Operation",
+                "reference": "#/$defs/Reference",
+                "scale": "#/$defs/Scale"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Constant"
+              },
+              {
+                "$ref": "#/$defs/Reference"
+              },
+              {
+                "$ref": "#/$defs/Operation"
+              },
+              {
+                "$ref": "#/$defs/Scale"
+              }
+            ]
+          },
+          "title": "Conditions",
+          "type": "array"
+        },
+        "parameters": {
+          "items": {
+            "$ref": "#/$defs/Parameter"
+          },
+          "title": "Parameters",
+          "type": "array"
+        },
+        "triggers": {
+          "items": {
+            "$ref": "#/$defs/Trigger"
+          },
+          "title": "Triggers",
+          "type": "array"
+        },
+        "programs": {
+          "items": {
+            "$ref": "#/$defs/Program"
+          },
+          "title": "Programs",
+          "type": "array"
+        },
+        "grants": {
+          "items": {
+            "$ref": "#/$defs/Grant"
+          },
+          "title": "Grants",
+          "type": "array"
+        },
+        "external_mechanisms": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+            "type": "string"
+          },
+          "title": "External Mechanisms",
+          "type": "array"
+        },
+        "kind": {
+          "const": "action",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "provenance",
+        "tags",
+        "kind"
+      ],
+      "title": "ActionDefinition",
+      "type": "object"
+    },
+    "AdjudicateStep": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "adjudicate",
+          "title": "Type",
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "required_mechanisms": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Required Mechanisms",
+          "type": "array"
+        },
+        "resume": {
+          "const": "after_gm_decision",
+          "default": "after_gm_decision",
+          "title": "Resume",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "reason",
+        "required_mechanisms"
+      ],
+      "title": "AdjudicateStep",
+      "type": "object"
+    },
+    "Area": {
+      "additionalProperties": false,
+      "properties": {
+        "shape": {
+          "enum": [
+            "sphere",
+            "cube",
+            "cone",
+            "cylinder",
+            "emanation",
+            "line"
+          ],
+          "title": "Shape",
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "actor",
+            "point",
+            "target"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "radius_ft": {
+          "anyOf": [
+            {
+              "maximum": 1000000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Radius Ft"
+        },
+        "radius_multiplier": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "constant": "#/$defs/Constant",
+                  "operation": "#/$defs/Operation",
+                  "reference": "#/$defs/Reference",
+                  "scale": "#/$defs/Scale"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/Constant"
+                },
+                {
+                  "$ref": "#/$defs/Reference"
+                },
+                {
+                  "$ref": "#/$defs/Operation"
+                },
+                {
+                  "$ref": "#/$defs/Scale"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Radius Multiplier"
+        },
+        "length_ft": {
+          "anyOf": [
+            {
+              "maximum": 1000000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Length Ft"
+        },
+        "width_ft": {
+          "anyOf": [
+            {
+              "maximum": 1000000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Width Ft"
+        },
+        "height_ft": {
+          "anyOf": [
+            {
+              "maximum": 1000000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Height Ft"
+        },
+        "include_origin": {
+          "default": false,
+          "title": "Include Origin",
+          "type": "boolean"
+        },
+        "propagation": {
+          "default": "blocked_by_total_cover",
+          "enum": [
+            "blocked_by_total_cover",
+            "through_openings",
+            "explicit_override"
+          ],
+          "title": "Propagation",
+          "type": "string"
+        },
+        "direction_parameter": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Direction Parameter"
+        },
+        "point_parameter": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Point Parameter"
+        },
+        "cube_origin": {
+          "default": "center",
+          "enum": [
+            "center",
+            "face"
+          ],
+          "title": "Cube Origin",
+          "type": "string"
+        },
+        "face_horizontal_parameter": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Face Horizontal Parameter"
+        },
+        "face_vertical_parameter": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Face Vertical Parameter"
+        },
+        "face_rotation_parameter": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Face Rotation Parameter"
+        }
+      },
+      "required": [
+        "shape",
+        "origin"
+      ],
+      "title": "Area",
+      "type": "object"
+    },
+    "BranchStep": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "branch",
+          "title": "Type",
+          "type": "string"
+        },
+        "condition": {
+          "discriminator": {
+            "mapping": {
+              "constant": "#/$defs/Constant",
+              "operation": "#/$defs/Operation",
+              "reference": "#/$defs/Reference",
+              "scale": "#/$defs/Scale"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Constant"
+            },
+            {
+              "$ref": "#/$defs/Reference"
+            },
+            {
+              "$ref": "#/$defs/Operation"
+            },
+            {
+              "$ref": "#/$defs/Scale"
+            }
+          ],
+          "title": "Condition"
+        },
+        "then": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "adjudicate": "#/$defs/AdjudicateStep",
+                "branch": "#/$defs/BranchStep",
+                "choose": "#/$defs/ChooseStep",
+                "condition": "#/$defs/ConditionStep",
+                "damage": "#/$defs/HealStep",
+                "for_each_target": "#/$defs/EachStep",
+                "grant_budget": "#/$defs/ExtraActionStep",
+                "heal": "#/$defs/HealStep",
+                "modifier": "#/$defs/ModifierStep",
+                "move": "#/$defs/MoveStep",
+                "replace_roll": "#/$defs/RerollStep",
+                "reroll": "#/$defs/RerollStep",
+                "restore_resource": "#/$defs/ResourceStep",
+                "restore_spell_slots": "#/$defs/RestoreSpellSlotsStep",
+                "roll": "#/$defs/RollStep",
+                "temporary_hp": "#/$defs/HealStep",
+                "test": "#/$defs/TestStep"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/RollStep"
+              },
+              {
+                "$ref": "#/$defs/TestStep"
+              },
+              {
+                "$ref": "#/$defs/BranchStep"
+              },
+              {
+                "$ref": "#/$defs/EachStep"
+              },
+              {
+                "$ref": "#/$defs/HealStep"
+              },
+              {
+                "$ref": "#/$defs/ConditionStep"
+              },
+              {
+                "$ref": "#/$defs/MoveStep"
+              },
+              {
+                "$ref": "#/$defs/ResourceStep"
+              },
+              {
+                "$ref": "#/$defs/RestoreSpellSlotsStep"
+              },
+              {
+                "$ref": "#/$defs/ExtraActionStep"
+              },
+              {
+                "$ref": "#/$defs/ModifierStep"
+              },
+              {
+                "$ref": "#/$defs/RerollStep"
+              },
+              {
+                "$ref": "#/$defs/ChooseStep"
+              },
+              {
+                "$ref": "#/$defs/AdjudicateStep"
+              }
+            ]
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "title": "Then",
+          "type": "array"
+        },
+        "otherwise": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "adjudicate": "#/$defs/AdjudicateStep",
+                "branch": "#/$defs/BranchStep",
+                "choose": "#/$defs/ChooseStep",
+                "condition": "#/$defs/ConditionStep",
+                "damage": "#/$defs/HealStep",
+                "for_each_target": "#/$defs/EachStep",
+                "grant_budget": "#/$defs/ExtraActionStep",
+                "heal": "#/$defs/HealStep",
+                "modifier": "#/$defs/ModifierStep",
+                "move": "#/$defs/MoveStep",
+                "replace_roll": "#/$defs/RerollStep",
+                "reroll": "#/$defs/RerollStep",
+                "restore_resource": "#/$defs/ResourceStep",
+                "restore_spell_slots": "#/$defs/RestoreSpellSlotsStep",
+                "roll": "#/$defs/RollStep",
+                "temporary_hp": "#/$defs/HealStep",
+                "test": "#/$defs/TestStep"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/RollStep"
+              },
+              {
+                "$ref": "#/$defs/TestStep"
+              },
+              {
+                "$ref": "#/$defs/BranchStep"
+              },
+              {
+                "$ref": "#/$defs/EachStep"
+              },
+              {
+                "$ref": "#/$defs/HealStep"
+              },
+              {
+                "$ref": "#/$defs/ConditionStep"
+              },
+              {
+                "$ref": "#/$defs/MoveStep"
+              },
+              {
+                "$ref": "#/$defs/ResourceStep"
+              },
+              {
+                "$ref": "#/$defs/RestoreSpellSlotsStep"
+              },
+              {
+                "$ref": "#/$defs/ExtraActionStep"
+              },
+              {
+                "$ref": "#/$defs/ModifierStep"
+              },
+              {
+                "$ref": "#/$defs/RerollStep"
+              },
+              {
+                "$ref": "#/$defs/ChooseStep"
+              },
+              {
+                "$ref": "#/$defs/AdjudicateStep"
+              }
+            ]
+          },
+          "maxItems": 100,
+          "title": "Otherwise",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "condition",
+        "then"
+      ],
+      "title": "BranchStep",
+      "type": "object"
+    },
+    "ChooseStep": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "choose",
+          "title": "Type",
+          "type": "string"
+        },
+        "parameter": {
+          "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+          "title": "Parameter",
+          "type": "string"
+        },
+        "controller": {
+          "default": "owner",
+          "enum": [
+            "owner",
+            "target",
+            "gm"
+          ],
+          "title": "Controller",
+          "type": "string"
+        },
+        "on_decline": {
+          "enum": [
+            "cancel_release_reserved",
+            "continue",
+            "stop_commit_reserved"
+          ],
+          "title": "On Decline",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "parameter",
+        "on_decline"
+      ],
+      "title": "ChooseStep",
+      "type": "object"
+    },
+    "Components": {
+      "additionalProperties": false,
+      "properties": {
+        "verbal": {
+          "title": "Verbal",
+          "type": "boolean"
+        },
+        "somatic": {
+          "title": "Somatic",
+          "type": "boolean"
+        },
+        "material": {
+          "title": "Material",
+          "type": "boolean"
+        },
+        "focus_substitution": {
+          "default": false,
+          "title": "Focus Substitution",
+          "type": "boolean"
+        },
+        "material_cost_cp": {
+          "default": 0,
+          "maximum": 1000000,
+          "minimum": 0,
+          "title": "Material Cost Cp",
+          "type": "integer"
+        },
+        "consumed": {
+          "default": false,
+          "title": "Consumed",
+          "type": "boolean"
+        },
+        "object_requirement": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Object Requirement"
+        }
+      },
+      "required": [
+        "verbal",
+        "somatic",
+        "material"
+      ],
+      "title": "Components",
+      "type": "object"
+    },
+    "ConditionStep": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "condition",
+          "title": "Type",
+          "type": "string"
+        },
+        "subject": {
+          "enum": [
+            "actor",
+            "target"
+          ],
+          "title": "Subject",
+          "type": "string"
+        },
+        "condition": {
+          "enum": [
+            "blinded",
+            "charmed",
+            "deafened",
+            "exhaustion",
+            "frightened",
+            "grappled",
+            "incapacitated",
+            "invisible",
+            "paralyzed",
+            "petrified",
+            "poisoned",
+            "prone",
+            "restrained",
+            "stunned",
+            "unconscious"
+          ],
+          "title": "Condition",
+          "type": "string"
+        },
+        "operation": {
+          "enum": [
+            "add",
+            "remove"
+          ],
+          "title": "Operation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "subject",
+        "condition",
+        "operation"
+      ],
+      "title": "ConditionStep",
+      "type": "object"
+    },
+    "Constant": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "constant",
+          "title": "Type",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "type",
+        "value"
+      ],
+      "title": "Constant",
+      "type": "object"
+    },
+    "Cost": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "action",
+            "bonus",
+            "reaction",
+            "movement",
+            "resource",
+            "spell_slot",
+            "inventory",
+            "hit_die"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "resource_id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Resource Id"
+        },
+        "amount": {
+          "discriminator": {
+            "mapping": {
+              "constant": "#/$defs/Constant",
+              "operation": "#/$defs/Operation",
+              "reference": "#/$defs/Reference",
+              "scale": "#/$defs/Scale"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Constant"
+            },
+            {
+              "$ref": "#/$defs/Reference"
+            },
+            {
+              "$ref": "#/$defs/Operation"
+            },
+            {
+              "$ref": "#/$defs/Scale"
+            }
+          ],
+          "title": "Amount"
+        },
+        "rank": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "constant": "#/$defs/Constant",
+                  "operation": "#/$defs/Operation",
+                  "reference": "#/$defs/Reference",
+                  "scale": "#/$defs/Scale"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/Constant"
+                },
+                {
+                  "$ref": "#/$defs/Reference"
+                },
+                {
+                  "$ref": "#/$defs/Operation"
+                },
+                {
+                  "$ref": "#/$defs/Scale"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rank"
+        },
+        "alternative_group": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Alternative Group"
+        },
+        "reserve_at": {
+          "const": "declaration",
+          "default": "declaration",
+          "title": "Reserve At",
+          "type": "string"
+        },
+        "commit_at": {
+          "default": "attempt",
+          "enum": [
+            "attempt",
+            "resolution",
+            "hit",
+            "failed_save"
+          ],
+          "title": "Commit At",
+          "type": "string"
+        },
+        "on_cancel": {
+          "default": "release",
+          "enum": [
+            "release",
+            "commit"
+          ],
+          "title": "On Cancel",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "amount"
+      ],
+      "title": "Cost",
+      "type": "object"
+    },
+    "DiceBonus": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "discriminator": {
+            "mapping": {
+              "constant": "#/$defs/Constant",
+              "operation": "#/$defs/Operation",
+              "reference": "#/$defs/Reference",
+              "scale": "#/$defs/Scale"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Constant"
+            },
+            {
+              "$ref": "#/$defs/Reference"
+            },
+            {
+              "$ref": "#/$defs/Operation"
+            },
+            {
+              "$ref": "#/$defs/Scale"
+            }
+          ],
+          "title": "Count"
+        },
+        "sides": {
+          "enum": [
+            4,
+            6,
+            8,
+            10,
+            12,
+            20,
+            100
+          ],
+          "title": "Sides",
+          "type": "integer"
+        },
+        "roll_when": {
+          "const": "each_qualifying_event",
+          "default": "each_qualifying_event",
+          "title": "Roll When",
+          "type": "string"
+        }
+      },
+      "required": [
+        "count",
+        "sides"
+      ],
+      "title": "DiceBonus",
+      "type": "object"
+    },
+    "Duration": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "default": "instant",
+          "enum": [
+            "instant",
+            "rounds",
+            "seconds",
+            "until_event",
+            "until_dispelled",
+            "permanent"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "amount": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "constant": "#/$defs/Constant",
+                  "operation": "#/$defs/Operation",
+                  "reference": "#/$defs/Reference",
+                  "scale": "#/$defs/Scale"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/Constant"
+                },
+                {
+                  "$ref": "#/$defs/Reference"
+                },
+                {
+                  "$ref": "#/$defs/Operation"
+                },
+                {
+                  "$ref": "#/$defs/Scale"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Amount"
+        },
+        "tick": {
+          "default": "world_clock",
+          "enum": [
+            "world_clock",
+            "owner_turn_start",
+            "owner_turn_end",
+            "target_turn_start",
+            "target_turn_end",
+            "round_end"
+          ],
+          "title": "Tick",
+          "type": "string"
+        },
+        "concentration": {
+          "default": false,
+          "title": "Concentration",
+          "type": "boolean"
+        },
+        "end_events": {
+          "items": {
+            "enum": [
+              "activate",
+              "passive_sync",
+              "turn_start",
+              "turn_end",
+              "round_start",
+              "round_end",
+              "initiative",
+              "attack_declared",
+              "attack_roll",
+              "attack_hit",
+              "attack_miss",
+              "critical_hit",
+              "weapon_damage_dealt",
+              "psionic_strike_dealt",
+              "damage_incoming",
+              "damage_applied",
+              "healing_applied",
+              "healing_incoming",
+              "roll_declared",
+              "roll_resolved",
+              "grant_added",
+              "grant_removed",
+              "encounter_start",
+              "encounter_end",
+              "save_declared",
+              "save_failed",
+              "save_succeeded",
+              "check_declared",
+              "check_resolved",
+              "spell_declared",
+              "spell_cast",
+              "feature_used",
+              "spell_interrupted",
+              "move_step",
+              "area_enter",
+              "area_leave",
+              "condition_added",
+              "condition_removed",
+              "hp_zero",
+              "death_save",
+              "rest_started",
+              "rest_finished",
+              "elapsed_time",
+              "equip_changed",
+              "level_changed",
+              "effect_ended"
+            ],
+            "type": "string"
+          },
+          "title": "End Events",
+          "type": "array"
+        },
+        "end_conditions": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "constant": "#/$defs/Constant",
+                "operation": "#/$defs/Operation",
+                "reference": "#/$defs/Reference",
+                "scale": "#/$defs/Scale"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Constant"
+              },
+              {
+                "$ref": "#/$defs/Reference"
+              },
+              {
+                "$ref": "#/$defs/Operation"
+              },
+              {
+                "$ref": "#/$defs/Scale"
+              }
+            ]
+          },
+          "title": "End Conditions",
+          "type": "array"
+        },
+        "repeat_save": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RepeatSave"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "include_current_turn": {
+          "default": false,
+          "title": "Include Current Turn",
+          "type": "boolean"
+        }
+      },
+      "title": "Duration",
+      "type": "object"
+    },
+    "EachStep": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "for_each_target",
+          "title": "Type",
+          "type": "string"
+        },
+        "steps": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "adjudicate": "#/$defs/AdjudicateStep",
+                "branch": "#/$defs/BranchStep",
+                "choose": "#/$defs/ChooseStep",
+                "condition": "#/$defs/ConditionStep",
+                "damage": "#/$defs/HealStep",
+                "for_each_target": "#/$defs/EachStep",
+                "grant_budget": "#/$defs/ExtraActionStep",
+                "heal": "#/$defs/HealStep",
+                "modifier": "#/$defs/ModifierStep",
+                "move": "#/$defs/MoveStep",
+                "replace_roll": "#/$defs/RerollStep",
+                "reroll": "#/$defs/RerollStep",
+                "restore_resource": "#/$defs/ResourceStep",
+                "restore_spell_slots": "#/$defs/RestoreSpellSlotsStep",
+                "roll": "#/$defs/RollStep",
+                "temporary_hp": "#/$defs/HealStep",
+                "test": "#/$defs/TestStep"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/RollStep"
+              },
+              {
+                "$ref": "#/$defs/TestStep"
+              },
+              {
+                "$ref": "#/$defs/BranchStep"
+              },
+              {
+                "$ref": "#/$defs/EachStep"
+              },
+              {
+                "$ref": "#/$defs/HealStep"
+              },
+              {
+                "$ref": "#/$defs/ConditionStep"
+              },
+              {
+                "$ref": "#/$defs/MoveStep"
+              },
+              {
+                "$ref": "#/$defs/ResourceStep"
+              },
+              {
+                "$ref": "#/$defs/RestoreSpellSlotsStep"
+              },
+              {
+                "$ref": "#/$defs/ExtraActionStep"
+              },
+              {
+                "$ref": "#/$defs/ModifierStep"
+              },
+              {
+                "$ref": "#/$defs/RerollStep"
+              },
+              {
+                "$ref": "#/$defs/ChooseStep"
+              },
+              {
+                "$ref": "#/$defs/AdjudicateStep"
+              }
+            ]
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "title": "Steps",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "steps"
+      ],
+      "title": "EachStep",
+      "type": "object"
+    },
+    "ExecutionPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "atomic_unit": {
+          "const": "single_intent",
+          "default": "single_intent",
+          "title": "Atomic Unit",
+          "type": "string"
+        },
+        "idempotency": {
+          "const": "request_id",
+          "default": "request_id",
+          "title": "Idempotency",
+          "type": "string"
+        },
+        "revalidate": {
+          "const": "revision_and_control_version",
+          "default": "revision_and_control_version",
+          "title": "Revalidate",
+          "type": "string"
+        },
+        "randomness": {
+          "const": "server_recorded",
+          "default": "server_recorded",
+          "title": "Randomness",
+          "type": "string"
+        },
+        "decisions": {
+          "const": "persisted_suspend_resume",
+          "default": "persisted_suspend_resume",
+          "title": "Decisions",
+          "type": "string"
+        },
+        "simultaneous": {
+          "const": "priority_then_controller_choice",
+          "default": "priority_then_controller_choice",
+          "title": "Simultaneous",
+          "type": "string"
+        },
+        "source_revision": {
+          "const": "pin_at_activation",
+          "default": "pin_at_activation",
+          "title": "Source Revision",
+          "type": "string"
+        },
+        "unsupported": {
+          "const": "reject_or_explicit_adjudication",
+          "default": "reject_or_explicit_adjudication",
+          "title": "Unsupported",
+          "type": "string"
+        },
+        "max_events_per_intent": {
+          "default": 128,
+          "maximum": 1024,
+          "minimum": 1,
+          "title": "Max Events Per Intent",
+          "type": "integer"
+        }
+      },
+      "title": "ExecutionPolicy",
+      "type": "object"
+    },
+    "ExtraActionStep": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "grant_budget",
+          "title": "Type",
+          "type": "string"
+        },
+        "subject": {
+          "enum": [
+            "actor",
+            "target"
+          ],
+          "title": "Subject",
+          "type": "string"
+        },
+        "budget": {
+          "enum": [
+            "action",
+            "bonus",
+            "reaction",
+            "attack",
+            "movement"
+          ],
+          "title": "Budget",
+          "type": "string"
+        },
+        "amount": {
+          "discriminator": {
+            "mapping": {
+              "constant": "#/$defs/Constant",
+              "operation": "#/$defs/Operation",
+              "reference": "#/$defs/Reference",
+              "scale": "#/$defs/Scale"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Constant"
+            },
+            {
+              "$ref": "#/$defs/Reference"
+            },
+            {
+              "$ref": "#/$defs/Operation"
+            },
+            {
+              "$ref": "#/$defs/Scale"
+            }
+          ],
+          "title": "Amount"
+        },
+        "allowed_actions": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Allowed Actions",
+          "type": "array"
+        },
+        "forbidden_tags": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+            "type": "string"
+          },
+          "title": "Forbidden Tags",
+          "type": "array"
+        },
+        "expires": {
+          "const": "turn_end",
+          "default": "turn_end",
+          "title": "Expires",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "subject",
+        "budget",
+        "amount",
+        "allowed_actions"
+      ],
+      "title": "ExtraActionStep",
+      "type": "object"
+    },
+    "FeatDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "tags": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+            "type": "string"
+          },
+          "title": "Tags",
+          "type": "array"
+        },
+        "conditions": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "constant": "#/$defs/Constant",
+                "operation": "#/$defs/Operation",
+                "reference": "#/$defs/Reference",
+                "scale": "#/$defs/Scale"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Constant"
+              },
+              {
+                "$ref": "#/$defs/Reference"
+              },
+              {
+                "$ref": "#/$defs/Operation"
+              },
+              {
+                "$ref": "#/$defs/Scale"
+              }
+            ]
+          },
+          "title": "Conditions",
+          "type": "array"
+        },
+        "parameters": {
+          "items": {
+            "$ref": "#/$defs/Parameter"
+          },
+          "title": "Parameters",
+          "type": "array"
+        },
+        "triggers": {
+          "items": {
+            "$ref": "#/$defs/Trigger"
+          },
+          "title": "Triggers",
+          "type": "array"
+        },
+        "programs": {
+          "items": {
+            "$ref": "#/$defs/Program"
+          },
+          "title": "Programs",
+          "type": "array"
+        },
+        "grants": {
+          "items": {
+            "$ref": "#/$defs/Grant"
+          },
+          "title": "Grants",
+          "type": "array"
+        },
+        "external_mechanisms": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+            "type": "string"
+          },
+          "title": "External Mechanisms",
+          "type": "array"
+        },
+        "kind": {
+          "const": "feat",
+          "title": "Kind",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "origin",
+            "general",
+            "fighting",
+            "epic"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "minimum_character_level": {
+          "default": 0,
+          "maximum": 1000000,
+          "minimum": 0,
+          "title": "Minimum Character Level",
+          "type": "integer"
+        },
+        "repeatable": {
+          "default": false,
+          "title": "Repeatable",
+          "type": "boolean"
+        },
+        "repeat_key": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+            "type": "string"
+          },
+          "title": "Repeat Key",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "provenance",
+        "kind",
+        "category"
+      ],
+      "title": "FeatDefinition",
+      "type": "object"
+    },
+    "FeatureDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "tags": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+            "type": "string"
+          },
+          "title": "Tags",
+          "type": "array"
+        },
+        "conditions": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "constant": "#/$defs/Constant",
+                "operation": "#/$defs/Operation",
+                "reference": "#/$defs/Reference",
+                "scale": "#/$defs/Scale"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Constant"
+              },
+              {
+                "$ref": "#/$defs/Reference"
+              },
+              {
+                "$ref": "#/$defs/Operation"
+              },
+              {
+                "$ref": "#/$defs/Scale"
+              }
+            ]
+          },
+          "title": "Conditions",
+          "type": "array"
+        },
+        "parameters": {
+          "items": {
+            "$ref": "#/$defs/Parameter"
+          },
+          "title": "Parameters",
+          "type": "array"
+        },
+        "triggers": {
+          "items": {
+            "$ref": "#/$defs/Trigger"
+          },
+          "title": "Triggers",
+          "type": "array"
+        },
+        "programs": {
+          "items": {
+            "$ref": "#/$defs/Program"
+          },
+          "title": "Programs",
+          "type": "array"
+        },
+        "grants": {
+          "items": {
+            "$ref": "#/$defs/Grant"
+          },
+          "title": "Grants",
+          "type": "array"
+        },
+        "external_mechanisms": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+            "type": "string"
+          },
+          "title": "External Mechanisms",
+          "type": "array"
+        },
+        "kind": {
+          "const": "feature",
+          "title": "Kind",
+          "type": "string"
+        },
+        "class_id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Class Id"
+        },
+        "subclass_id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Subclass Id"
+        },
+        "minimum_class_level": {
+          "default": 0,
+          "maximum": 1000000,
+          "minimum": 0,
+          "title": "Minimum Class Level",
+          "type": "integer"
+        },
+        "replaces": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+            "type": "string"
+          },
+          "title": "Replaces",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "provenance",
+        "kind"
+      ],
+      "title": "FeatureDefinition",
+      "type": "object"
+    },
+    "Grant": {
+      "additionalProperties": false,
+      "properties": {
+        "definition_id": {
+          "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+          "title": "Definition Id",
+          "type": "string"
+        },
+        "at_class_level": {
+          "default": 0,
+          "maximum": 1000000,
+          "minimum": 0,
+          "title": "At Class Level",
+          "type": "integer"
+        },
+        "choose_count": {
+          "anyOf": [
+            {
+              "maximum": 1000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Choose Count"
+        },
+        "options": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+            "type": "string"
+          },
+          "title": "Options",
+          "type": "array"
+        },
+        "always_prepared": {
+          "default": false,
+          "title": "Always Prepared",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "definition_id"
+      ],
+      "title": "Grant",
+      "type": "object"
+    },
+    "HealStep": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "heal",
+            "temporary_hp",
+            "damage"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "subject": {
+          "enum": [
+            "actor",
+            "target"
+          ],
+          "title": "Subject",
+          "type": "string"
+        },
+        "amount": {
+          "discriminator": {
+            "mapping": {
+              "constant": "#/$defs/Constant",
+              "operation": "#/$defs/Operation",
+              "reference": "#/$defs/Reference",
+              "scale": "#/$defs/Scale"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Constant"
+            },
+            {
+              "$ref": "#/$defs/Reference"
+            },
+            {
+              "$ref": "#/$defs/Operation"
+            },
+            {
+              "$ref": "#/$defs/Scale"
+            }
+          ],
+          "title": "Amount"
+        },
+        "damage_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "acid",
+                "bludgeoning",
+                "cold",
+                "fire",
+                "force",
+                "lightning",
+                "necrotic",
+                "piercing",
+                "poison",
+                "psychic",
+                "radiant",
+                "slashing",
+                "thunder",
+                "untyped"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Damage Type"
+        },
+        "tags": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+            "type": "string"
+          },
+          "title": "Tags",
+          "type": "array"
+        },
+        "cap": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "constant": "#/$defs/Constant",
+                  "operation": "#/$defs/Operation",
+                  "reference": "#/$defs/Reference",
+                  "scale": "#/$defs/Scale"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/Constant"
+                },
+                {
+                  "$ref": "#/$defs/Reference"
+                },
+                {
+                  "$ref": "#/$defs/Operation"
+                },
+                {
+                  "$ref": "#/$defs/Scale"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cap"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "subject",
+        "amount"
+      ],
+      "title": "HealStep",
+      "type": "object"
+    },
+    "Import": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "action",
+            "feature",
+            "feat",
+            "subclass",
+            "spell"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "content_id": {
+          "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+          "title": "Content Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "content_id"
+      ],
+      "title": "Import",
+      "type": "object"
+    },
+    "Limit": {
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        },
+        "scope": {
+          "enum": [
+            "event",
+            "attack",
+            "turn",
+            "owner_turn",
+            "round",
+            "cast",
+            "target",
+            "encounter",
+            "short_rest",
+            "long_rest"
+          ],
+          "title": "Scope",
+          "type": "string"
+        },
+        "key_by": {
+          "items": {
+            "$ref": "#/$defs/Reference"
+          },
+          "title": "Key By",
+          "type": "array"
+        }
+      },
+      "required": [
+        "count",
+        "scope"
+      ],
+      "title": "Limit",
+      "type": "object"
+    },
+    "ModifierStep": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "modifier",
+          "title": "Type",
+          "type": "string"
+        },
+        "subject": {
+          "enum": [
+            "actor",
+            "target",
+            "event"
+          ],
+          "title": "Subject",
+          "type": "string"
+        },
+        "statistic": {
+          "enum": [
+            "ac",
+            "hp_max",
+            "speed",
+            "ability",
+            "skill",
+            "save",
+            "attack",
+            "damage",
+            "healing",
+            "range",
+            "critical_threshold",
+            "proficiency"
+          ],
+          "title": "Statistic",
+          "type": "string"
+        },
+        "operation": {
+          "enum": [
+            "add",
+            "multiply",
+            "set_base",
+            "minimum",
+            "maximum",
+            "advantage",
+            "disadvantage",
+            "grant_proficiency",
+            "grant_expertise",
+            "resistance",
+            "immunity",
+            "vulnerability"
+          ],
+          "title": "Operation",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "constant": "#/$defs/Constant",
+                  "operation": "#/$defs/Operation",
+                  "reference": "#/$defs/Reference",
+                  "scale": "#/$defs/Scale"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/Constant"
+                },
+                {
+                  "$ref": "#/$defs/Reference"
+                },
+                {
+                  "$ref": "#/$defs/Operation"
+                },
+                {
+                  "$ref": "#/$defs/Scale"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "evaluation": {
+          "default": "live",
+          "enum": [
+            "snapshot_on_grant",
+            "live"
+          ],
+          "title": "Evaluation",
+          "type": "string"
+        },
+        "selector": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Reference"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Selector"
+        },
+        "dice": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DiceBonus"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "applies_when": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "constant": "#/$defs/Constant",
+                "operation": "#/$defs/Operation",
+                "reference": "#/$defs/Reference",
+                "scale": "#/$defs/Scale"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Constant"
+              },
+              {
+                "$ref": "#/$defs/Reference"
+              },
+              {
+                "$ref": "#/$defs/Operation"
+              },
+              {
+                "$ref": "#/$defs/Scale"
+              }
+            ]
+          },
+          "title": "Applies When",
+          "type": "array"
+        },
+        "stage": {
+          "default": "final",
+          "enum": [
+            "base",
+            "pre_roll",
+            "post_roll",
+            "pre_resistance",
+            "post_resistance",
+            "pre_temporary_hp",
+            "final"
+          ],
+          "title": "Stage",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "subject",
+        "statistic",
+        "operation"
+      ],
+      "title": "ModifierStep",
+      "type": "object"
+    },
+    "MoveStep": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "move",
+          "title": "Type",
+          "type": "string"
+        },
+        "subject": {
+          "enum": [
+            "actor",
+            "target"
+          ],
+          "title": "Subject",
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "walk",
+            "forced",
+            "teleport"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "distance_ft": {
+          "discriminator": {
+            "mapping": {
+              "constant": "#/$defs/Constant",
+              "operation": "#/$defs/Operation",
+              "reference": "#/$defs/Reference",
+              "scale": "#/$defs/Scale"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Constant"
+            },
+            {
+              "$ref": "#/$defs/Reference"
+            },
+            {
+              "$ref": "#/$defs/Operation"
+            },
+            {
+              "$ref": "#/$defs/Scale"
+            }
+          ],
+          "title": "Distance Ft"
+        },
+        "destination_parameter": {
+          "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+          "title": "Destination Parameter",
+          "type": "string"
+        },
+        "provokes_opportunity": {
+          "title": "Provokes Opportunity",
+          "type": "boolean"
+        },
+        "uses_movement_budget": {
+          "title": "Uses Movement Budget",
+          "type": "boolean"
+        },
+        "require_unoccupied_destination": {
+          "const": true,
+          "default": true,
+          "title": "Require Unoccupied Destination",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "subject",
+        "mode",
+        "distance_ft",
+        "destination_parameter",
+        "provokes_opportunity",
+        "uses_movement_budget"
+      ],
+      "title": "MoveStep",
+      "type": "object"
+    },
+    "Operation": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "operation",
+          "title": "Type",
+          "type": "string"
+        },
+        "op": {
+          "enum": [
+            "add",
+            "subtract",
+            "multiply",
+            "divide",
+            "floor",
+            "ceil",
+            "min",
+            "max",
+            "eq",
+            "ne",
+            "lt",
+            "le",
+            "gt",
+            "ge",
+            "all",
+            "any",
+            "not",
+            "contains",
+            "count",
+            "lookup"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "args": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "constant": "#/$defs/Constant",
+                "operation": "#/$defs/Operation",
+                "reference": "#/$defs/Reference",
+                "scale": "#/$defs/Scale"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Constant"
+              },
+              {
+                "$ref": "#/$defs/Reference"
+              },
+              {
+                "$ref": "#/$defs/Operation"
+              },
+              {
+                "$ref": "#/$defs/Scale"
+              }
+            ]
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Args",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type",
+        "op",
+        "args"
+      ],
+      "title": "Operation",
+      "type": "object"
+    },
+    "Parameter": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "actor",
+            "point",
+            "direction",
+            "ability",
+            "option",
+            "integer",
+            "allocation",
+            "slot_selection",
+            "entry"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "required": {
+          "default": true,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "options": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+            "type": "string"
+          },
+          "title": "Options",
+          "type": "array"
+        },
+        "minimum": {
+          "anyOf": [
+            {
+              "maximum": 1000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Minimum"
+        },
+        "maximum": {
+          "anyOf": [
+            {
+              "maximum": 1000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Maximum"
+        },
+        "depends_on": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+            "type": "string"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "authority": {
+          "default": "controller",
+          "enum": [
+            "controller",
+            "target_controller",
+            "gm"
+          ],
+          "title": "Authority",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "label"
+      ],
+      "title": "Parameter",
+      "type": "object"
+    },
+    "Program": {
+      "additionalProperties": false,
+      "properties": {
+        "trigger": {
+          "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+          "title": "Trigger",
+          "type": "string"
+        },
+        "costs": {
+          "items": {
+            "$ref": "#/$defs/Cost"
+          },
+          "title": "Costs",
+          "type": "array"
+        },
+        "target": {
+          "$ref": "#/$defs/Target"
+        },
+        "duration": {
+          "$ref": "#/$defs/Duration"
+        },
+        "stacking": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Stacking"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "steps": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "adjudicate": "#/$defs/AdjudicateStep",
+                "branch": "#/$defs/BranchStep",
+                "choose": "#/$defs/ChooseStep",
+                "condition": "#/$defs/ConditionStep",
+                "damage": "#/$defs/HealStep",
+                "for_each_target": "#/$defs/EachStep",
+                "grant_budget": "#/$defs/ExtraActionStep",
+                "heal": "#/$defs/HealStep",
+                "modifier": "#/$defs/ModifierStep",
+                "move": "#/$defs/MoveStep",
+                "replace_roll": "#/$defs/RerollStep",
+                "reroll": "#/$defs/RerollStep",
+                "restore_resource": "#/$defs/ResourceStep",
+                "restore_spell_slots": "#/$defs/RestoreSpellSlotsStep",
+                "roll": "#/$defs/RollStep",
+                "temporary_hp": "#/$defs/HealStep",
+                "test": "#/$defs/TestStep"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/RollStep"
+              },
+              {
+                "$ref": "#/$defs/TestStep"
+              },
+              {
+                "$ref": "#/$defs/BranchStep"
+              },
+              {
+                "$ref": "#/$defs/EachStep"
+              },
+              {
+                "$ref": "#/$defs/HealStep"
+              },
+              {
+                "$ref": "#/$defs/ConditionStep"
+              },
+              {
+                "$ref": "#/$defs/MoveStep"
+              },
+              {
+                "$ref": "#/$defs/ResourceStep"
+              },
+              {
+                "$ref": "#/$defs/RestoreSpellSlotsStep"
+              },
+              {
+                "$ref": "#/$defs/ExtraActionStep"
+              },
+              {
+                "$ref": "#/$defs/ModifierStep"
+              },
+              {
+                "$ref": "#/$defs/RerollStep"
+              },
+              {
+                "$ref": "#/$defs/ChooseStep"
+              },
+              {
+                "$ref": "#/$defs/AdjudicateStep"
+              }
+            ]
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "title": "Steps",
+          "type": "array"
+        }
+      },
+      "required": [
+        "trigger",
+        "target",
+        "steps"
+      ],
+      "title": "Program",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "edition": {
+          "const": "2024",
+          "title": "Edition",
+          "type": "string"
+        },
+        "srd_version": {
+          "const": "5.2.1",
+          "title": "Srd Version",
+          "type": "string"
+        },
+        "content_ids": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+            "type": "string"
+          },
+          "maxItems": 40,
+          "minItems": 1,
+          "title": "Content Ids",
+          "type": "array"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/Source"
+          },
+          "maxItems": 20,
+          "minItems": 1,
+          "title": "Sources",
+          "type": "array"
+        },
+        "review": {
+          "default": "draft",
+          "enum": [
+            "draft",
+            "verified"
+          ],
+          "title": "Review",
+          "type": "string"
+        },
+        "revision": {
+          "default": 1,
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "edition",
+        "srd_version",
+        "content_ids",
+        "sources"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "Recovery": {
+      "additionalProperties": false,
+      "properties": {
+        "event": {
+          "enum": [
+            "short_rest",
+            "long_rest",
+            "initiative",
+            "dawn",
+            "elapsed_time"
+          ],
+          "title": "Event",
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "fill",
+            "add",
+            "roll"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "amount": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "constant": "#/$defs/Constant",
+                  "operation": "#/$defs/Operation",
+                  "reference": "#/$defs/Reference",
+                  "scale": "#/$defs/Scale"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/Constant"
+                },
+                {
+                  "$ref": "#/$defs/Reference"
+                },
+                {
+                  "$ref": "#/$defs/Operation"
+                },
+                {
+                  "$ref": "#/$defs/Scale"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Amount"
+        },
+        "dice_count": {
+          "anyOf": [
+            {
+              "maximum": 1000000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dice Count"
+        },
+        "dice_sides": {
+          "anyOf": [
+            {
+              "enum": [
+                4,
+                6,
+                8,
+                10,
+                12,
+                20,
+                100
+              ],
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dice Sides"
+        },
+        "cap_at_maximum": {
+          "const": true,
+          "default": true,
+          "title": "Cap At Maximum",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "event",
+        "mode"
+      ],
+      "title": "Recovery",
+      "type": "object"
+    },
+    "Reference": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "reference",
+          "title": "Type",
+          "type": "string"
+        },
+        "path": {
+          "maxLength": 240,
+          "pattern": "^(actor|target|event|choice|resource|instance|world|roll)\\.[a-zA-Z0-9_.:-]+$",
+          "title": "Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "path"
+      ],
+      "title": "Reference",
+      "type": "object"
+    },
+    "RepeatSave": {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "enum": [
+            "owner_turn_start",
+            "owner_turn_end",
+            "target_turn_start",
+            "target_turn_end"
+          ],
+          "title": "At",
+          "type": "string"
+        },
+        "ability": {
+          "enum": [
+            "str",
+            "dex",
+            "con",
+            "int",
+            "wis",
+            "cha"
+          ],
+          "title": "Ability",
+          "type": "string"
+        },
+        "dc": {
+          "discriminator": {
+            "mapping": {
+              "constant": "#/$defs/Constant",
+              "operation": "#/$defs/Operation",
+              "reference": "#/$defs/Reference",
+              "scale": "#/$defs/Scale"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Constant"
+            },
+            {
+              "$ref": "#/$defs/Reference"
+            },
+            {
+              "$ref": "#/$defs/Operation"
+            },
+            {
+              "$ref": "#/$defs/Scale"
+            }
+          ],
+          "title": "Dc"
+        },
+        "end_on_success": {
+          "default": true,
+          "title": "End On Success",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "at",
+        "ability",
+        "dc"
+      ],
+      "title": "RepeatSave",
+      "type": "object"
+    },
+    "RerollStep": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "reroll",
+            "replace_roll"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "roll_reference": {
+          "$ref": "#/$defs/Reference"
+        },
+        "use": {
+          "default": "new",
+          "enum": [
+            "new",
+            "higher",
+            "lower"
+          ],
+          "title": "Use",
+          "type": "string"
+        },
+        "replacement": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "constant": "#/$defs/Constant",
+                  "operation": "#/$defs/Operation",
+                  "reference": "#/$defs/Reference",
+                  "scale": "#/$defs/Scale"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/Constant"
+                },
+                {
+                  "$ref": "#/$defs/Reference"
+                },
+                {
+                  "$ref": "#/$defs/Operation"
+                },
+                {
+                  "$ref": "#/$defs/Scale"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Replacement"
+        },
+        "add": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "constant": "#/$defs/Constant",
+                  "operation": "#/$defs/Operation",
+                  "reference": "#/$defs/Reference",
+                  "scale": "#/$defs/Scale"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/Constant"
+                },
+                {
+                  "$ref": "#/$defs/Reference"
+                },
+                {
+                  "$ref": "#/$defs/Operation"
+                },
+                {
+                  "$ref": "#/$defs/Scale"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Add"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "roll_reference"
+      ],
+      "title": "RerollStep",
+      "type": "object"
+    },
+    "Resource": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "counter",
+            "dice_pool",
+            "spell_slots",
+            "hit_dice",
+            "item_charges"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "maximum": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "constant": "#/$defs/Constant",
+                  "operation": "#/$defs/Operation",
+                  "reference": "#/$defs/Reference",
+                  "scale": "#/$defs/Scale"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/Constant"
+                },
+                {
+                  "$ref": "#/$defs/Reference"
+                },
+                {
+                  "$ref": "#/$defs/Operation"
+                },
+                {
+                  "$ref": "#/$defs/Scale"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Maximum"
+        },
+        "slot_table": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reference"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "die_sides": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "constant": "#/$defs/Constant",
+                  "operation": "#/$defs/Operation",
+                  "reference": "#/$defs/Reference",
+                  "scale": "#/$defs/Scale"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/Constant"
+                },
+                {
+                  "$ref": "#/$defs/Reference"
+                },
+                {
+                  "$ref": "#/$defs/Operation"
+                },
+                {
+                  "$ref": "#/$defs/Scale"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Die Sides"
+        },
+        "recoveries": {
+          "items": {
+            "$ref": "#/$defs/Recovery"
+          },
+          "title": "Recoveries",
+          "type": "array"
+        },
+        "migration": {
+          "const": "preserve_spent",
+          "default": "preserve_spent",
+          "title": "Migration",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "kind"
+      ],
+      "title": "Resource",
+      "type": "object"
+    },
+    "ResourceStep": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "restore_resource",
+          "title": "Type",
+          "type": "string"
+        },
+        "resource_id": {
+          "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+          "title": "Resource Id",
+          "type": "string"
+        },
+        "amount": {
+          "discriminator": {
+            "mapping": {
+              "constant": "#/$defs/Constant",
+              "operation": "#/$defs/Operation",
+              "reference": "#/$defs/Reference",
+              "scale": "#/$defs/Scale"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Constant"
+            },
+            {
+              "$ref": "#/$defs/Reference"
+            },
+            {
+              "$ref": "#/$defs/Operation"
+            },
+            {
+              "$ref": "#/$defs/Scale"
+            }
+          ],
+          "title": "Amount"
+        },
+        "cap_at_maximum": {
+          "const": true,
+          "default": true,
+          "title": "Cap At Maximum",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "resource_id",
+        "amount"
+      ],
+      "title": "ResourceStep",
+      "type": "object"
+    },
+    "RestoreSpellSlotsStep": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "restore_spell_slots",
+          "title": "Type",
+          "type": "string"
+        },
+        "parameter": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Parameter",
+          "type": "string"
+        },
+        "maximum_total": {
+          "discriminator": {
+            "mapping": {
+              "constant": "#/$defs/Constant",
+              "operation": "#/$defs/Operation",
+              "reference": "#/$defs/Reference",
+              "scale": "#/$defs/Scale"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Constant"
+            },
+            {
+              "$ref": "#/$defs/Reference"
+            },
+            {
+              "$ref": "#/$defs/Operation"
+            },
+            {
+              "$ref": "#/$defs/Scale"
+            }
+          ],
+          "title": "Maximum Total"
+        },
+        "maximum_rank": {
+          "const": 5,
+          "default": 5,
+          "title": "Maximum Rank",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "parameter",
+        "maximum_total"
+      ],
+      "title": "RestoreSpellSlotsStep",
+      "type": "object"
+    },
+    "RollStep": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "roll",
+          "title": "Type",
+          "type": "string"
+        },
+        "count": {
+          "discriminator": {
+            "mapping": {
+              "constant": "#/$defs/Constant",
+              "operation": "#/$defs/Operation",
+              "reference": "#/$defs/Reference",
+              "scale": "#/$defs/Scale"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Constant"
+            },
+            {
+              "$ref": "#/$defs/Reference"
+            },
+            {
+              "$ref": "#/$defs/Operation"
+            },
+            {
+              "$ref": "#/$defs/Scale"
+            }
+          ],
+          "title": "Count"
+        },
+        "sides": {
+          "enum": [
+            4,
+            6,
+            8,
+            10,
+            12,
+            20,
+            100
+          ],
+          "title": "Sides",
+          "type": "integer"
+        },
+        "add": {
+          "discriminator": {
+            "mapping": {
+              "constant": "#/$defs/Constant",
+              "operation": "#/$defs/Operation",
+              "reference": "#/$defs/Reference",
+              "scale": "#/$defs/Scale"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Constant"
+            },
+            {
+              "$ref": "#/$defs/Reference"
+            },
+            {
+              "$ref": "#/$defs/Operation"
+            },
+            {
+              "$ref": "#/$defs/Scale"
+            }
+          ],
+          "title": "Add"
+        },
+        "mode": {
+          "default": "normal",
+          "enum": [
+            "normal",
+            "advantage",
+            "disadvantage"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "sharing": {
+          "default": "per_target",
+          "enum": [
+            "per_target",
+            "per_attack",
+            "per_cast"
+          ],
+          "title": "Sharing",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "count",
+        "sides"
+      ],
+      "title": "RollStep",
+      "type": "object"
+    },
+    "Scale": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "scale",
+          "title": "Type",
+          "type": "string"
+        },
+        "input": {
+          "$ref": "#/$defs/Reference"
+        },
+        "thresholds": {
+          "items": {
+            "$ref": "#/$defs/Threshold"
+          },
+          "maxItems": 30,
+          "minItems": 1,
+          "title": "Thresholds",
+          "type": "array"
+        },
+        "default": {
+          "$ref": "#/$defs/Constant"
+        }
+      },
+      "required": [
+        "type",
+        "input",
+        "thresholds",
+        "default"
+      ],
+      "title": "Scale",
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "properties": {
+        "document": {
+          "maxLength": 240,
+          "minLength": 1,
+          "title": "Document",
+          "type": "string"
+        },
+        "locator": {
+          "maxLength": 400,
+          "minLength": 1,
+          "title": "Locator",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "maxLength": 1500,
+              "pattern": "^https://",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        }
+      },
+      "required": [
+        "document",
+        "locator",
+        "sha256"
+      ],
+      "title": "Source",
+      "type": "object"
+    },
+    "SpellDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "tags": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+            "type": "string"
+          },
+          "title": "Tags",
+          "type": "array"
+        },
+        "conditions": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "constant": "#/$defs/Constant",
+                "operation": "#/$defs/Operation",
+                "reference": "#/$defs/Reference",
+                "scale": "#/$defs/Scale"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Constant"
+              },
+              {
+                "$ref": "#/$defs/Reference"
+              },
+              {
+                "$ref": "#/$defs/Operation"
+              },
+              {
+                "$ref": "#/$defs/Scale"
+              }
+            ]
+          },
+          "title": "Conditions",
+          "type": "array"
+        },
+        "parameters": {
+          "items": {
+            "$ref": "#/$defs/Parameter"
+          },
+          "title": "Parameters",
+          "type": "array"
+        },
+        "triggers": {
+          "items": {
+            "$ref": "#/$defs/Trigger"
+          },
+          "title": "Triggers",
+          "type": "array"
+        },
+        "programs": {
+          "items": {
+            "$ref": "#/$defs/Program"
+          },
+          "title": "Programs",
+          "type": "array"
+        },
+        "grants": {
+          "items": {
+            "$ref": "#/$defs/Grant"
+          },
+          "title": "Grants",
+          "type": "array"
+        },
+        "external_mechanisms": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+            "type": "string"
+          },
+          "title": "External Mechanisms",
+          "type": "array"
+        },
+        "kind": {
+          "const": "spell",
+          "title": "Kind",
+          "type": "string"
+        },
+        "level": {
+          "maximum": 9,
+          "minimum": 0,
+          "title": "Level",
+          "type": "integer"
+        },
+        "school": {
+          "enum": [
+            "abjuration",
+            "conjuration",
+            "divination",
+            "enchantment",
+            "evocation",
+            "illusion",
+            "necromancy",
+            "transmutation"
+          ],
+          "title": "School",
+          "type": "string"
+        },
+        "classes": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Classes",
+          "type": "array"
+        },
+        "casting_seconds": {
+          "default": 0,
+          "maximum": 1000000,
+          "minimum": 0,
+          "title": "Casting Seconds",
+          "type": "integer"
+        },
+        "ritual": {
+          "default": false,
+          "title": "Ritual",
+          "type": "boolean"
+        },
+        "components": {
+          "$ref": "#/$defs/Components"
+        },
+        "scaling": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "constant": "#/$defs/Constant",
+                "operation": "#/$defs/Operation",
+                "reference": "#/$defs/Reference",
+                "scale": "#/$defs/Scale"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Constant"
+              },
+              {
+                "$ref": "#/$defs/Reference"
+              },
+              {
+                "$ref": "#/$defs/Operation"
+              },
+              {
+                "$ref": "#/$defs/Scale"
+              }
+            ]
+          },
+          "title": "Scaling",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "provenance",
+        "kind",
+        "level",
+        "school",
+        "classes",
+        "components"
+      ],
+      "title": "SpellDefinition",
+      "type": "object"
+    },
+    "Stacking": {
+      "additionalProperties": false,
+      "properties": {
+        "group": {
+          "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+          "title": "Group",
+          "type": "string"
+        },
+        "policy": {
+          "enum": [
+            "replace_same_source",
+            "highest_only",
+            "refresh_duration",
+            "independent",
+            "no_stack"
+          ],
+          "title": "Policy",
+          "type": "string"
+        },
+        "identity": {
+          "items": {
+            "enum": [
+              "definition_id",
+              "source_id",
+              "target_id",
+              "cast_id"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Identity",
+          "type": "array"
+        },
+        "on_conflict": {
+          "default": "suppress",
+          "enum": [
+            "suppress",
+            "replace",
+            "reject"
+          ],
+          "title": "On Conflict",
+          "type": "string"
+        },
+        "winner": {
+          "default": "newest",
+          "enum": [
+            "newest",
+            "highest_value",
+            "controller_choice",
+            "stable_order"
+          ],
+          "title": "Winner",
+          "type": "string"
+        }
+      },
+      "required": [
+        "group",
+        "policy",
+        "identity"
+      ],
+      "title": "Stacking",
+      "type": "object"
+    },
+    "SubclassDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "tags": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+            "type": "string"
+          },
+          "title": "Tags",
+          "type": "array"
+        },
+        "conditions": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "constant": "#/$defs/Constant",
+                "operation": "#/$defs/Operation",
+                "reference": "#/$defs/Reference",
+                "scale": "#/$defs/Scale"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Constant"
+              },
+              {
+                "$ref": "#/$defs/Reference"
+              },
+              {
+                "$ref": "#/$defs/Operation"
+              },
+              {
+                "$ref": "#/$defs/Scale"
+              }
+            ]
+          },
+          "title": "Conditions",
+          "type": "array"
+        },
+        "parameters": {
+          "items": {
+            "$ref": "#/$defs/Parameter"
+          },
+          "title": "Parameters",
+          "type": "array"
+        },
+        "triggers": {
+          "items": {
+            "$ref": "#/$defs/Trigger"
+          },
+          "title": "Triggers",
+          "type": "array"
+        },
+        "programs": {
+          "items": {
+            "$ref": "#/$defs/Program"
+          },
+          "title": "Programs",
+          "type": "array"
+        },
+        "grants": {
+          "items": {
+            "$ref": "#/$defs/Grant"
+          },
+          "title": "Grants",
+          "type": "array"
+        },
+        "external_mechanisms": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+            "type": "string"
+          },
+          "title": "External Mechanisms",
+          "type": "array"
+        },
+        "kind": {
+          "const": "subclass",
+          "title": "Kind",
+          "type": "string"
+        },
+        "class_id": {
+          "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+          "title": "Class Id",
+          "type": "string"
+        },
+        "minimum_class_level": {
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Minimum Class Level",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "provenance",
+        "kind",
+        "class_id",
+        "minimum_class_level"
+      ],
+      "title": "SubclassDefinition",
+      "type": "object"
+    },
+    "Target": {
+      "additionalProperties": false,
+      "properties": {
+        "entity": {
+          "enum": [
+            "self",
+            "creature",
+            "object",
+            "point",
+            "area"
+          ],
+          "title": "Entity",
+          "type": "string"
+        },
+        "relation": {
+          "default": "any",
+          "enum": [
+            "any",
+            "self",
+            "ally",
+            "enemy",
+            "other"
+          ],
+          "title": "Relation",
+          "type": "string"
+        },
+        "selection": {
+          "default": "choose",
+          "enum": [
+            "choose",
+            "all_eligible"
+          ],
+          "title": "Selection",
+          "type": "string"
+        },
+        "parameter": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parameter"
+        },
+        "minimum": {
+          "default": 1,
+          "maximum": 1000000,
+          "minimum": 0,
+          "title": "Minimum",
+          "type": "integer"
+        },
+        "maximum": {
+          "discriminator": {
+            "mapping": {
+              "constant": "#/$defs/Constant",
+              "operation": "#/$defs/Operation",
+              "reference": "#/$defs/Reference",
+              "scale": "#/$defs/Scale"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Constant"
+            },
+            {
+              "$ref": "#/$defs/Reference"
+            },
+            {
+              "$ref": "#/$defs/Operation"
+            },
+            {
+              "$ref": "#/$defs/Scale"
+            }
+          ],
+          "title": "Maximum"
+        },
+        "range_ft": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "constant": "#/$defs/Constant",
+                  "operation": "#/$defs/Operation",
+                  "reference": "#/$defs/Reference",
+                  "scale": "#/$defs/Scale"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/Constant"
+                },
+                {
+                  "$ref": "#/$defs/Reference"
+                },
+                {
+                  "$ref": "#/$defs/Operation"
+                },
+                {
+                  "$ref": "#/$defs/Scale"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Range Ft"
+        },
+        "requires_sight": {
+          "default": false,
+          "title": "Requires Sight",
+          "type": "boolean"
+        },
+        "requires_line_of_effect": {
+          "default": true,
+          "title": "Requires Line Of Effect",
+          "type": "boolean"
+        },
+        "willing": {
+          "default": false,
+          "title": "Willing",
+          "type": "boolean"
+        },
+        "predicates": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "constant": "#/$defs/Constant",
+                "operation": "#/$defs/Operation",
+                "reference": "#/$defs/Reference",
+                "scale": "#/$defs/Scale"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Constant"
+              },
+              {
+                "$ref": "#/$defs/Reference"
+              },
+              {
+                "$ref": "#/$defs/Operation"
+              },
+              {
+                "$ref": "#/$defs/Scale"
+              }
+            ]
+          },
+          "title": "Predicates",
+          "type": "array"
+        },
+        "area": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Area"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "entity"
+      ],
+      "title": "Target",
+      "type": "object"
+    },
+    "TestStep": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "test",
+          "title": "Type",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "check",
+            "save",
+            "attack",
+            "death_save",
+            "passive_check"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "subject": {
+          "enum": [
+            "actor",
+            "target"
+          ],
+          "title": "Subject",
+          "type": "string"
+        },
+        "ability": {
+          "anyOf": [
+            {
+              "enum": [
+                "str",
+                "dex",
+                "con",
+                "int",
+                "wis",
+                "cha"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ability"
+        },
+        "skill": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Skill"
+        },
+        "dc": {
+          "discriminator": {
+            "mapping": {
+              "constant": "#/$defs/Constant",
+              "operation": "#/$defs/Operation",
+              "reference": "#/$defs/Reference",
+              "scale": "#/$defs/Scale"
+            },
+            "propertyName": "type"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Constant"
+            },
+            {
+              "$ref": "#/$defs/Reference"
+            },
+            {
+              "$ref": "#/$defs/Operation"
+            },
+            {
+              "$ref": "#/$defs/Scale"
+            }
+          ],
+          "title": "Dc"
+        },
+        "tags": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+            "type": "string"
+          },
+          "title": "Tags",
+          "type": "array"
+        },
+        "disadvantage_if_creature_types": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+            "type": "string"
+          },
+          "title": "Disadvantage If Creature Types",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "kind",
+        "subject",
+        "dc"
+      ],
+      "title": "TestStep",
+      "type": "object"
+    },
+    "Threshold": {
+      "additionalProperties": false,
+      "properties": {
+        "at_least": {
+          "maximum": 1000000,
+          "minimum": 0,
+          "title": "At Least",
+          "type": "integer"
+        },
+        "value": {
+          "$ref": "#/$defs/Constant"
+        }
+      },
+      "required": [
+        "at_least",
+        "value"
+      ],
+      "title": "Threshold",
+      "type": "object"
+    },
+    "Trigger": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "event": {
+          "enum": [
+            "activate",
+            "passive_sync",
+            "turn_start",
+            "turn_end",
+            "round_start",
+            "round_end",
+            "initiative",
+            "attack_declared",
+            "attack_roll",
+            "attack_hit",
+            "attack_miss",
+            "critical_hit",
+            "weapon_damage_dealt",
+            "psionic_strike_dealt",
+            "damage_incoming",
+            "damage_applied",
+            "healing_applied",
+            "healing_incoming",
+            "roll_declared",
+            "roll_resolved",
+            "grant_added",
+            "grant_removed",
+            "encounter_start",
+            "encounter_end",
+            "save_declared",
+            "save_failed",
+            "save_succeeded",
+            "check_declared",
+            "check_resolved",
+            "spell_declared",
+            "spell_cast",
+            "feature_used",
+            "spell_interrupted",
+            "move_step",
+            "area_enter",
+            "area_leave",
+            "condition_added",
+            "condition_removed",
+            "hp_zero",
+            "death_save",
+            "rest_started",
+            "rest_finished",
+            "elapsed_time",
+            "equip_changed",
+            "level_changed",
+            "effect_ended"
+          ],
+          "title": "Event",
+          "type": "string"
+        },
+        "phase": {
+          "default": "after",
+          "enum": [
+            "before",
+            "after",
+            "replace"
+          ],
+          "title": "Phase",
+          "type": "string"
+        },
+        "subject": {
+          "default": "owner",
+          "enum": [
+            "owner",
+            "source",
+            "target",
+            "any"
+          ],
+          "title": "Subject",
+          "type": "string"
+        },
+        "conditions": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "constant": "#/$defs/Constant",
+                "operation": "#/$defs/Operation",
+                "reference": "#/$defs/Reference",
+                "scale": "#/$defs/Scale"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Constant"
+              },
+              {
+                "$ref": "#/$defs/Reference"
+              },
+              {
+                "$ref": "#/$defs/Operation"
+              },
+              {
+                "$ref": "#/$defs/Scale"
+              }
+            ]
+          },
+          "title": "Conditions",
+          "type": "array"
+        },
+        "optional": {
+          "default": false,
+          "title": "Optional",
+          "type": "boolean"
+        },
+        "allow_incapacitated": {
+          "default": false,
+          "title": "Allow Incapacitated",
+          "type": "boolean"
+        },
+        "information": {
+          "default": "public_event",
+          "enum": [
+            "before_roll",
+            "after_roll_before_result",
+            "after_result",
+            "public_event"
+          ],
+          "title": "Information",
+          "type": "string"
+        },
+        "priority": {
+          "default": 0,
+          "maximum": 100,
+          "minimum": -100,
+          "title": "Priority",
+          "type": "integer"
+        },
+        "window": {
+          "default": "none",
+          "enum": [
+            "none",
+            "controller_choice",
+            "reaction",
+            "interrupt"
+          ],
+          "title": "Window",
+          "type": "string"
+        },
+        "limit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Limit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "event"
+      ],
+      "title": "Trigger",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "id": {
+      "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "execution": {
+      "$ref": "#/$defs/ExecutionPolicy"
+    },
+    "resources": {
+      "items": {
+        "$ref": "#/$defs/Resource"
+      },
+      "title": "Resources",
+      "type": "array"
+    },
+    "imports": {
+      "items": {
+        "$ref": "#/$defs/Import"
+      },
+      "title": "Imports",
+      "type": "array"
+    },
+    "definitions": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "action": "#/$defs/ActionDefinition",
+            "feat": "#/$defs/FeatDefinition",
+            "feature": "#/$defs/FeatureDefinition",
+            "spell": "#/$defs/SpellDefinition",
+            "subclass": "#/$defs/SubclassDefinition"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/ActionDefinition"
+          },
+          {
+            "$ref": "#/$defs/FeatureDefinition"
+          },
+          {
+            "$ref": "#/$defs/SubclassDefinition"
+          },
+          {
+            "$ref": "#/$defs/FeatDefinition"
+          },
+          {
+            "$ref": "#/$defs/SpellDefinition"
+          }
+        ]
+      },
+      "maxItems": 3000,
+      "minItems": 1,
+      "title": "Definitions",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "definitions"
+  ],
+  "title": "RulePack",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ai-gm:rule-pack:0.1.0"
+}

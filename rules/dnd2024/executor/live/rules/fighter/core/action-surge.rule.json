@@ -1,0 +1,84 @@
+{
+  "source_entry": "feature:fighter-2-action-surge",
+  "definition": {
+    "id": "feature.action_surge",
+    "kind": "feature",
+    "name": "动作如潮",
+    "class_id": "fighter",
+    "minimum_class_level": 2,
+    "tags": [],
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate",
+        "limit": {
+          "count": 1,
+          "scope": "owner_turn"
+        }
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "resource",
+            "kind": "resource",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "fighter.action_surge"
+          }
+        ],
+        "steps": [
+          {
+            "id": "surge",
+            "type": "grant_restricted_budget",
+            "spec_id": "budget.action_surge"
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": [
+      "budget.action_surge"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "budget.action_surge",
+      "kind": "action_restrictions",
+      "applies_to": [
+        "feature.action_surge"
+      ],
+      "budget": "action",
+      "amount": {
+        "type": "constant",
+        "value": 1
+      },
+      "allowed_tags": [
+        "nonmagic"
+      ],
+      "forbidden_tags": [
+        "magic"
+      ],
+      "expires": "owner_turn_end",
+      "limit": {
+        "count": 1,
+        "scope": "owner_turn"
+      }
+    }
+  ],
+  "binding": {
+    "op": "feature",
+    "key": "action_surge",
+    "combat_only": true,
+    "description": "获得一个不能用于魔法动作的额外动作，每回合一次。",
+    "legacy_turn_marker": "surge_turn"
+  }
+}

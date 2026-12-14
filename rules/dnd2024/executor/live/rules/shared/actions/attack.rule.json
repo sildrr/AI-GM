@@ -1,0 +1,184 @@
+{
+  "source_entry": "action:attack",
+  "definition": {
+    "id": "action.attack",
+    "kind": "action",
+    "name": "攻击",
+    "tags": [
+      "common_action"
+    ],
+    "parameters": [
+      {
+        "id": "target",
+        "kind": "actor",
+        "label": "目标生物",
+        "minimum": 1,
+        "maximum": 1,
+        "required": true
+      },
+      {
+        "id": "attack_kind",
+        "kind": "option",
+        "label": "攻击方式",
+        "options": [
+          "weapon",
+          "light_extra",
+          "unarmed",
+          "grapple",
+          "shove"
+        ],
+        "required": false
+      },
+      {
+        "id": "weapon",
+        "kind": "text",
+        "label": "手持武器",
+        "required": false
+      },
+      {
+        "id": "hand",
+        "kind": "option",
+        "label": "持握位置",
+        "options": [
+          "main_hand",
+          "off_hand"
+        ],
+        "required": false
+      },
+      {
+        "id": "attack_mode",
+        "kind": "option",
+        "label": "武器用法",
+        "options": [
+          "auto",
+          "melee",
+          "ranged"
+        ],
+        "required": false
+      },
+      {
+        "id": "unarmed_damage",
+        "kind": "option",
+        "label": "徒手伤害选择",
+        "options": [
+          "auto",
+          "native",
+          "style"
+        ],
+        "required": false
+      },
+      {
+        "id": "mastery",
+        "kind": "option",
+        "label": "武器精通",
+        "options": [
+          "off",
+          "on"
+        ],
+        "required": false
+      },
+      {
+        "id": "mastery_choice",
+        "kind": "option",
+        "label": "战术主宰替换",
+        "options": [
+          "push",
+          "sap",
+          "slow"
+        ],
+        "required": false
+      },
+      {
+        "id": "push_distance",
+        "kind": "option",
+        "label": "推离距离（尺）",
+        "options": [
+          "ft10",
+          "ft5",
+          "none"
+        ],
+        "required": false
+      },
+      {
+        "id": "versatile",
+        "kind": "option",
+        "label": "双手持握",
+        "options": [
+          "off",
+          "on"
+        ],
+        "required": false
+      },
+      {
+        "id": "distance",
+        "kind": "integer",
+        "label": "距离（无地图）",
+        "minimum": 0,
+        "maximum": 100000,
+        "required": false
+      },
+      {
+        "id": "cover",
+        "kind": "integer",
+        "label": "掩护（无地图）",
+        "minimum": 0,
+        "maximum": 5,
+        "required": false
+      },
+      {
+        "id": "advantage",
+        "kind": "option",
+        "label": "优势（无地图）",
+        "options": [
+          "off",
+          "on"
+        ],
+        "required": false
+      },
+      {
+        "id": "disadvantage",
+        "kind": "option",
+        "label": "劣势（无地图）",
+        "options": [
+          "off",
+          "on"
+        ],
+        "required": false
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "target",
+          "relation": "other",
+          "life_states": [
+            "alive",
+            "zero_hp"
+          ]
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "strike",
+            "type": "weapon_attack"
+          }
+        ]
+      }
+    ]
+  },
+  "binding": {
+    "op": "action",
+    "key": "attack",
+    "combat_only": false,
+    "description": "使用手持武器或徒手攻击；额外攻击次数可分次使用，并可在攻击之间移动。"
+  }
+}

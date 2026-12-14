@@ -1,0 +1,81 @@
+{
+  "source_entry": "feat:blind-fighting",
+  "definition": {
+    "id": "feat.blind_fighting",
+    "kind": "feat",
+    "name": "盲斗",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "grant",
+        "event": "passive_sync"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "grant",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "sense",
+            "type": "apply_perception",
+            "spec_id": "feat.blind_fighting.sense"
+          }
+        ],
+        "duration": {
+          "kind": "permanent"
+        },
+        "stacking": {
+          "group": "feat.blind_fighting",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feat.blind_fighting.sense"
+    ],
+    "category": "fighting",
+    "minimum_character_level": 1,
+    "repeatable": false
+  },
+  "mechanics": [
+    {
+      "id": "feat.blind_fighting.sense",
+      "kind": "perception_knowledge",
+      "applies_to": [
+        "feat.blind_fighting"
+      ],
+      "senses": [
+        {
+          "kind": "blindsight",
+          "range_ft": {
+            "type": "constant",
+            "value": 10
+          },
+          "blocked_by": [
+            "total_cover"
+          ]
+        }
+      ],
+      "tracks": [
+        "visible",
+        "located"
+      ],
+      "audience": "observer_controller"
+    }
+  ],
+  "binding": {
+    "op": "passive",
+    "key": "blind_fighting",
+    "description": "盲斗",
+    "source_complete": true
+  }
+}

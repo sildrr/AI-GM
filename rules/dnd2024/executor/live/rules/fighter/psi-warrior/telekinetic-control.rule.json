@@ -1,0 +1,143 @@
+{
+  "source_entry": "feature:psi-warrior-18-telekinetic-master",
+  "definition": {
+    "id": "feature.telekinetic_control",
+    "kind": "feature",
+    "name": "心灵遥控：持续操纵",
+    "parameters": [
+      {
+        "id": "mode",
+        "label": "目标种类",
+        "kind": "option",
+        "options": [
+          "creature",
+          "object"
+        ]
+      },
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "生物目标",
+        "minimum": 1,
+        "maximum": 1,
+        "required": false
+      },
+      {
+        "id": "object_interaction",
+        "label": "物件操作",
+        "kind": "option",
+        "options": [
+          "move",
+          "open",
+          "close",
+          "pour"
+        ]
+      },
+      {
+        "id": "object_id",
+        "kind": "text",
+        "label": "已登记物件",
+        "required": false
+      },
+      {
+        "id": "x",
+        "label": "落点格X",
+        "kind": "integer",
+        "minimum": 0,
+        "maximum": 31,
+        "required": true
+      },
+      {
+        "id": "y",
+        "label": "落点格Y",
+        "kind": "integer",
+        "minimum": 0,
+        "maximum": 31,
+        "required": true
+      },
+      {
+        "id": "height",
+        "label": "离地高度（尺）",
+        "kind": "integer",
+        "minimum": 0,
+        "maximum": 300,
+        "required": false
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "resolve_power",
+            "type": "psionic_power",
+            "spec_id": "feature.telekinetic_control.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.telekinetic_control",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.telekinetic_control.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 18,
+    "subclass_id": "psi-warrior",
+    "tags": [
+      "magic"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "feature.telekinetic_control.policy",
+      "kind": "psionic_power",
+      "applies_to": [
+        "feature.telekinetic_control"
+      ],
+      "operation": "telekinetic_control",
+      "range_ft": 60
+    }
+  ],
+  "binding": {
+    "op": "feature",
+    "key": "telekinetic_control",
+    "description": "心灵遥控：持续操纵",
+    "source_complete": true,
+    "combat_only": true,
+    "target_ui": "optional",
+    "source_group": [
+      "feature.telekinetic_master_training",
+      "feature.telekinetic_master",
+      "feature.telekinetic_control",
+      "feature.telekinetic_attack",
+      "feature.reset_telekinesis"
+    ]
+  }
+}

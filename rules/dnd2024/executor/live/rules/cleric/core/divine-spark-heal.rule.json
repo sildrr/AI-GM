@@ -1,0 +1,143 @@
+{
+  "source_entry": "feature:cleric-2-channel-divinity",
+  "definition": {
+    "id": "feature.divine_spark_heal",
+    "kind": "feature",
+    "name": "神圣火花·治疗",
+    "class_id": "cleric",
+    "minimum_class_level": 2,
+    "tags": [
+      "magic",
+      "channel_divinity"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "选择30尺内另一名生物",
+        "minimum": 1,
+        "maximum": 1
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "relation": "other",
+          "parameter": "recipient",
+          "range_ft": {
+            "type": "constant",
+            "value": 30
+          },
+          "requires_sight": true
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "resource",
+            "kind": "resource",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "cleric.channel_divinity"
+          }
+        ],
+        "steps": [
+          {
+            "id": "spark",
+            "type": "roll",
+            "count": {
+              "type": "scale",
+              "input": {
+                "type": "reference",
+                "path": "actor.class_levels.cleric"
+              },
+              "thresholds": [
+                {
+                  "at_least": 2,
+                  "value": {
+                    "type": "constant",
+                    "value": 1
+                  }
+                },
+                {
+                  "at_least": 7,
+                  "value": {
+                    "type": "constant",
+                    "value": 2
+                  }
+                },
+                {
+                  "at_least": 13,
+                  "value": {
+                    "type": "constant",
+                    "value": 3
+                  }
+                },
+                {
+                  "at_least": 18,
+                  "value": {
+                    "type": "constant",
+                    "value": 4
+                  }
+                }
+              ],
+              "default": {
+                "type": "constant",
+                "value": 1
+              }
+            },
+            "sides": 8,
+            "add": {
+              "type": "reference",
+              "path": "actor.modifiers.wis"
+            }
+          },
+          {
+            "id": "heal",
+            "type": "heal",
+            "subject": "target",
+            "amount": {
+              "type": "operation",
+              "op": "max",
+              "args": [
+                {
+                  "type": "constant",
+                  "value": 0
+                },
+                {
+                  "type": "reference",
+                  "path": "roll.spark.total"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": []
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "feature",
+    "key": "divine_spark_heal",
+    "target_ui": "single_other",
+    "description": "30尺内另一个可见生物；引导神力，治疗或体质豁免伤害。"
+  }
+}

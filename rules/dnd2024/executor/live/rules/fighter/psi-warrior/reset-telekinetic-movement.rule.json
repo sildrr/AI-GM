@@ -1,0 +1,68 @@
+{
+  "source_entry": "feature:psi-warrior-3-telekinetic-movement",
+  "definition": {
+    "id": "feature.reset_telekinetic_movement",
+    "kind": "feature",
+    "name": "重置念力控物",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "resolve_power",
+            "type": "psionic_power",
+            "spec_id": "feature.reset_telekinetic_movement.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.reset_telekinetic_movement",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.reset_telekinetic_movement.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 3,
+    "subclass_id": "psi-warrior"
+  },
+  "mechanics": [
+    {
+      "id": "feature.reset_telekinetic_movement.policy",
+      "kind": "psionic_power",
+      "applies_to": [
+        "feature.reset_telekinetic_movement"
+      ],
+      "operation": "reset",
+      "recharge_id": "psi.movement"
+    }
+  ],
+  "binding": {
+    "op": "feature",
+    "key": "reset_telekinetic_movement",
+    "description": "重置念力控物",
+    "source_complete": true,
+    "combat_only": true,
+    "source_group": [
+      "feature.telekinetic_movement",
+      "feature.reset_telekinetic_movement"
+    ]
+  }
+}

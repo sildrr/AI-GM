@@ -1,0 +1,77 @@
+{
+  "source_entry": "action:search",
+  "definition": {
+    "id": "action.search",
+    "kind": "action",
+    "name": "搜索",
+    "tags": [
+      "common_action"
+    ],
+    "parameters": [
+      {
+        "id": "skill",
+        "kind": "option",
+        "label": "搜索技能",
+        "options": [
+          "perception",
+          "insight",
+          "medicine",
+          "survival"
+        ],
+        "required": true
+      },
+      {
+        "id": "request",
+        "kind": "text",
+        "label": "想寻找或辨识什么",
+        "required": true
+      },
+      {
+        "id": "target",
+        "kind": "actor",
+        "label": "目标生物",
+        "minimum": 1,
+        "maximum": 1,
+        "required": false
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "resolve_action",
+            "type": "common_action",
+            "operation": "search"
+          }
+        ]
+      }
+    ]
+  },
+  "binding": {
+    "op": "action",
+    "key": "search",
+    "combat_only": true,
+    "description": "选择搜索技能并说明要寻找什么；察觉可以发现躲藏者。"
+  }
+}

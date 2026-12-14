@@ -1,0 +1,82 @@
+{
+  "source_entry": "feature:eldritch-knight-15-arcane-charge",
+  "definition": {
+    "id": "feature.arcane_charge",
+    "kind": "feature",
+    "name": "奥能冲锋：稍后传送",
+    "parameters": [
+      {
+        "id": "x",
+        "kind": "integer",
+        "label": "传送格X",
+        "minimum": 0,
+        "maximum": 31
+      },
+      {
+        "id": "y",
+        "kind": "integer",
+        "label": "传送格Y",
+        "minimum": 0,
+        "maximum": 31
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "resolve_knight",
+            "type": "eldritch_knight",
+            "spec_id": "feature.arcane_charge.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.arcane_charge",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.arcane_charge.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 15,
+    "subclass_id": "eldritch-knight"
+  },
+  "mechanics": [
+    {
+      "id": "feature.arcane_charge.policy",
+      "kind": "eldritch_knight",
+      "applies_to": [
+        "feature.arcane_charge"
+      ],
+      "operation": "arcane_charge"
+    }
+  ],
+  "binding": {
+    "op": "feature",
+    "key": "arcane_charge",
+    "description": "奥能冲锋：稍后传送",
+    "source_complete": true,
+    "combat_only": true,
+    "source_group": [
+      "feature.arcane_charge_window",
+      "feature.arcane_charge"
+    ]
+  }
+}

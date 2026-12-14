@@ -1,0 +1,65 @@
+{
+  "source_entry": "feature:champion-10-heroic-warrior",
+  "definition": {
+    "id": "feature.heroic_warrior",
+    "kind": "feature",
+    "name": "勇战英豪",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "grant",
+        "event": "passive_sync"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "grant",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "install",
+            "type": "apply_martial_training",
+            "spec_id": "feature.heroic_warrior.policy"
+          }
+        ],
+        "duration": {
+          "kind": "permanent"
+        },
+        "stacking": {
+          "group": "feature.heroic_warrior",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.heroic_warrior.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 10,
+    "subclass_id": "champion"
+  },
+  "mechanics": [
+    {
+      "id": "feature.heroic_warrior.policy",
+      "kind": "martial_training",
+      "applies_to": [
+        "feature.heroic_warrior"
+      ],
+      "turn_start_inspiration": true
+    }
+  ],
+  "binding": {
+    "op": "passive",
+    "key": "heroic_warrior",
+    "description": "Heroic Warrior",
+    "source_complete": true
+  }
+}

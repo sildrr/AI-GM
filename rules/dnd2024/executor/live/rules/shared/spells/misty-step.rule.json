@@ -1,0 +1,118 @@
+{
+  "source_entry": "spell:misty-step",
+  "definition": {
+    "id": "spell.misty_step",
+    "kind": "spell",
+    "name": "迷踪步",
+    "level": 2,
+    "school": "conjuration",
+    "classes": [
+      "sorcerer",
+      "warlock",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": false,
+      "material": false,
+      "focus_substitution": false
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "point",
+        "kind": "point",
+        "label": "传送落点"
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 2,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self",
+          "range_ft": {
+            "type": "constant",
+            "value": 30
+          }
+        },
+        "costs": [
+          {
+            "id": "bonus",
+            "kind": "bonus",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "teleport",
+            "type": "relocate",
+            "spec_id": "spell.misty_step.space",
+            "destination_parameter": "point"
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": [
+      "spell.misty_step.space"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.misty_step.space",
+      "kind": "topology_planes",
+      "applies_to": [
+        "spell.misty_step"
+      ],
+      "travel": "teleport",
+      "destination": "visible_point",
+      "same_plane_only": true,
+      "range_ft": {
+        "type": "constant",
+        "value": 30
+      },
+      "occupied": "reject",
+      "unknown_destination": "reject",
+      "return_anchor": "none"
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "misty-step",
+    "description": "迷踪步",
+    "source_complete": true,
+    "combat_only": true
+  }
+}

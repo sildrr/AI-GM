@@ -1,0 +1,1162 @@
+{
+  "$defs": {
+    "ActorOptionEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "actor_id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Actor Id",
+          "type": "string"
+        },
+        "option": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Option",
+          "type": "string"
+        }
+      },
+      "required": [
+        "actor_id",
+        "option"
+      ],
+      "title": "ActorOptionEntry",
+      "type": "object"
+    },
+    "ActorOptionsValue": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "actor_options",
+          "title": "Kind",
+          "type": "string"
+        },
+        "entries": {
+          "items": {
+            "$ref": "#/$defs/ActorOptionEntry"
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "title": "Entries",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "entries"
+      ],
+      "title": "ActorOptionsValue",
+      "type": "object"
+    },
+    "ActorValue": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "actor",
+          "title": "Kind",
+          "type": "string"
+        },
+        "actor_ids": {
+          "items": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 100,
+          "minItems": 0,
+          "title": "Actor Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "actor_ids"
+      ],
+      "title": "ActorValue",
+      "type": "object"
+    },
+    "AllocationEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "actor_id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Actor Id",
+          "type": "string"
+        },
+        "amount": {
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Amount",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "actor_id",
+        "amount"
+      ],
+      "title": "AllocationEntry",
+      "type": "object"
+    },
+    "AllocationValue": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "allocation",
+          "title": "Kind",
+          "type": "string"
+        },
+        "entries": {
+          "items": {
+            "$ref": "#/$defs/AllocationEntry"
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "title": "Entries",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "entries"
+      ],
+      "title": "AllocationValue",
+      "type": "object"
+    },
+    "DirectionValue": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "direction",
+          "title": "Kind",
+          "type": "string"
+        },
+        "x": {
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "title": "Y",
+          "type": "number"
+        },
+        "z": {
+          "default": 0.0,
+          "title": "Z",
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind",
+        "x",
+        "y"
+      ],
+      "title": "DirectionValue",
+      "type": "object"
+    },
+    "EventFrame": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "parent_id": {
+          "anyOf": [
+            {
+              "maxLength": 160,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parent Id"
+        },
+        "event": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Event",
+          "type": "string"
+        },
+        "stage": {
+          "enum": [
+            "before",
+            "resolving",
+            "after"
+          ],
+          "title": "Stage",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "waiting",
+            "ready",
+            "settled",
+            "cancelled"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "source_actor_id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Source Actor Id",
+          "type": "string"
+        },
+        "target_actor_ids": {
+          "items": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Target Actor Ids",
+          "type": "array"
+        },
+        "definition_id": {
+          "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+          "title": "Definition Id",
+          "type": "string"
+        },
+        "trigger_id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Trigger Id"
+        },
+        "selections": {
+          "items": {
+            "$ref": "#/$defs/Selection"
+          },
+          "title": "Selections",
+          "type": "array"
+        },
+        "definition_revision": {
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Definition Revision",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "event",
+        "stage",
+        "status",
+        "source_actor_id",
+        "definition_id",
+        "definition_revision"
+      ],
+      "title": "EventFrame",
+      "type": "object"
+    },
+    "IntegerValue": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "integer",
+          "title": "Kind",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ],
+      "title": "IntegerValue",
+      "type": "object"
+    },
+    "NumberValue": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "number",
+          "title": "Kind",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ],
+      "title": "NumberValue",
+      "type": "object"
+    },
+    "PendingWindow": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "spec_id": {
+          "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+          "title": "Spec Id",
+          "type": "string"
+        },
+        "event_id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Event Id",
+          "type": "string"
+        },
+        "actor_id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Actor Id",
+          "type": "string"
+        },
+        "eligible_controller_ids": {
+          "items": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Eligible Controller Ids",
+          "type": "array"
+        },
+        "offered_choices": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "type": "string"
+          },
+          "minItems": 2,
+          "title": "Offered Choices",
+          "type": "array"
+        },
+        "decline_choice": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Decline Choice",
+          "type": "string"
+        },
+        "information": {
+          "enum": [
+            "before_roll",
+            "after_roll_before_result",
+            "after_result",
+            "public_event"
+          ],
+          "title": "Information",
+          "type": "string"
+        },
+        "visible_roll_ids": {
+          "items": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Visible Roll Ids",
+          "type": "array"
+        },
+        "expected_revision": {
+          "maximum": 1000000,
+          "minimum": 0,
+          "title": "Expected Revision",
+          "type": "integer"
+        },
+        "expected_control_version": {
+          "maximum": 1000000,
+          "minimum": 0,
+          "title": "Expected Control Version",
+          "type": "integer"
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "answered",
+            "cancelled",
+            "expired"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "answer": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WindowAnswer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "on_disconnect": {
+          "default": "wait",
+          "enum": [
+            "wait",
+            "authorized_handoff"
+          ],
+          "title": "On Disconnect",
+          "type": "string"
+        },
+        "timeout_result": {
+          "default": "wait",
+          "enum": [
+            "wait",
+            "decline"
+          ],
+          "title": "Timeout Result",
+          "type": "string"
+        },
+        "resume_program": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Resume Program",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "spec_id",
+        "event_id",
+        "actor_id",
+        "eligible_controller_ids",
+        "offered_choices",
+        "decline_choice",
+        "information",
+        "expected_revision",
+        "expected_control_version",
+        "status",
+        "resume_program"
+      ],
+      "title": "PendingWindow",
+      "type": "object"
+    },
+    "PointValue": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "point",
+            "location"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "position": {
+          "$ref": "#/$defs/WorldPoint"
+        }
+      },
+      "required": [
+        "kind",
+        "position"
+      ],
+      "title": "PointValue",
+      "type": "object"
+    },
+    "RecordedRoll": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "origin_event_id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Origin Event Id",
+          "type": "string"
+        },
+        "sides": {
+          "maximum": 10000,
+          "minimum": 2,
+          "title": "Sides",
+          "type": "integer"
+        },
+        "faces": {
+          "items": {
+            "maximum": 1000000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "title": "Faces",
+          "type": "array"
+        },
+        "modifier": {
+          "default": 0,
+          "title": "Modifier",
+          "type": "integer"
+        },
+        "total": {
+          "title": "Total",
+          "type": "integer"
+        },
+        "visibility": {
+          "enum": [
+            "public",
+            "owner",
+            "gm",
+            "participants"
+          ],
+          "title": "Visibility",
+          "type": "string"
+        },
+        "visible_to_controller_ids": {
+          "items": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Visible To Controller Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "origin_event_id",
+        "sides",
+        "faces",
+        "total",
+        "visibility"
+      ],
+      "title": "RecordedRoll",
+      "type": "object"
+    },
+    "Reservation": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "actor_id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Actor Id",
+          "type": "string"
+        },
+        "pool_id": {
+          "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+          "title": "Pool Id",
+          "type": "string"
+        },
+        "amount": {
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Amount",
+          "type": "integer"
+        },
+        "rank": {
+          "anyOf": [
+            {
+              "maximum": 9,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rank"
+        },
+        "state": {
+          "enum": [
+            "reserved",
+            "committed",
+            "released"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "commit_at": {
+          "enum": [
+            "attempt",
+            "resolution",
+            "hit",
+            "failed_save"
+          ],
+          "title": "Commit At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "actor_id",
+        "pool_id",
+        "amount",
+        "state",
+        "commit_at"
+      ],
+      "title": "Reservation",
+      "type": "object"
+    },
+    "ScalarChoice": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "ability",
+            "option",
+            "entry",
+            "token",
+            "form",
+            "recipe",
+            "effect",
+            "object",
+            "text"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "value": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ],
+      "title": "ScalarChoice",
+      "type": "object"
+    },
+    "Selection": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "value": {
+          "discriminator": {
+            "mapping": {
+              "ability": "#/$defs/ScalarChoice",
+              "actor": "#/$defs/ActorValue",
+              "actor_options": "#/$defs/ActorOptionsValue",
+              "allocation": "#/$defs/AllocationValue",
+              "direction": "#/$defs/DirectionValue",
+              "effect": "#/$defs/ScalarChoice",
+              "entry": "#/$defs/ScalarChoice",
+              "form": "#/$defs/ScalarChoice",
+              "integer": "#/$defs/IntegerValue",
+              "location": "#/$defs/PointValue",
+              "number": "#/$defs/NumberValue",
+              "object": "#/$defs/ScalarChoice",
+              "option": "#/$defs/ScalarChoice",
+              "point": "#/$defs/PointValue",
+              "recipe": "#/$defs/ScalarChoice",
+              "slot_selection": "#/$defs/SlotValue",
+              "text": "#/$defs/ScalarChoice",
+              "token": "#/$defs/ScalarChoice"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ActorValue"
+            },
+            {
+              "$ref": "#/$defs/PointValue"
+            },
+            {
+              "$ref": "#/$defs/DirectionValue"
+            },
+            {
+              "$ref": "#/$defs/ScalarChoice"
+            },
+            {
+              "$ref": "#/$defs/IntegerValue"
+            },
+            {
+              "$ref": "#/$defs/NumberValue"
+            },
+            {
+              "$ref": "#/$defs/AllocationValue"
+            },
+            {
+              "$ref": "#/$defs/ActorOptionsValue"
+            },
+            {
+              "$ref": "#/$defs/SlotValue"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "id",
+        "value"
+      ],
+      "title": "Selection",
+      "type": "object"
+    },
+    "SlotEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "rank": {
+          "maximum": 9,
+          "minimum": 1,
+          "title": "Rank",
+          "type": "integer"
+        },
+        "count": {
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "rank",
+        "count"
+      ],
+      "title": "SlotEntry",
+      "type": "object"
+    },
+    "SlotValue": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "slot_selection",
+          "title": "Kind",
+          "type": "string"
+        },
+        "slots": {
+          "items": {
+            "$ref": "#/$defs/SlotEntry"
+          },
+          "maxItems": 9,
+          "minItems": 1,
+          "title": "Slots",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "slots"
+      ],
+      "title": "SlotValue",
+      "type": "object"
+    },
+    "TaskProgress": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "spec_id": {
+          "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+          "title": "Spec Id",
+          "type": "string"
+        },
+        "phase": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Phase",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "running",
+            "waiting",
+            "completed",
+            "interrupted"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "started_at_seconds": {
+          "maximum": 1000000,
+          "minimum": 0,
+          "title": "Started At Seconds",
+          "type": "integer"
+        },
+        "progress_seconds": {
+          "maximum": 1000000,
+          "minimum": 0,
+          "title": "Progress Seconds",
+          "type": "integer"
+        },
+        "deadline_seconds": {
+          "anyOf": [
+            {
+              "maximum": 1000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Deadline Seconds"
+        },
+        "last_transition": {
+          "anyOf": [
+            {
+              "enum": [
+                "duration_elapsed",
+                "trigger_observed",
+                "controller_release",
+                "interrupted",
+                "cancelled",
+                "concentration_lost",
+                "turn_deadline"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Transition"
+        }
+      },
+      "required": [
+        "id",
+        "spec_id",
+        "phase",
+        "status",
+        "started_at_seconds",
+        "progress_seconds"
+      ],
+      "title": "TaskProgress",
+      "type": "object"
+    },
+    "TokenState": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "spec_id": {
+          "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+          "title": "Spec Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "rolled_result",
+            "die_to_roll",
+            "marker"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "grantor_actor_id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Grantor Actor Id",
+          "type": "string"
+        },
+        "holder_actor_id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Holder Actor Id",
+          "type": "string"
+        },
+        "source_event_id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Source Event Id",
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "available",
+            "consumed",
+            "expired"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "created_at_seconds": {
+          "maximum": 1000000,
+          "minimum": 0,
+          "title": "Created At Seconds",
+          "type": "integer"
+        },
+        "expires_at_seconds": {
+          "anyOf": [
+            {
+              "maximum": 1000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expires At Seconds"
+        },
+        "source_roll_id": {
+          "anyOf": [
+            {
+              "maxLength": 160,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Roll Id"
+        },
+        "dice_sides": {
+          "anyOf": [
+            {
+              "maximum": 10000,
+              "minimum": 2,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dice Sides"
+        },
+        "marker": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_.:-]{0,159}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Marker"
+        },
+        "consumed_by_event_id": {
+          "anyOf": [
+            {
+              "maxLength": 160,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Consumed By Event Id"
+        }
+      },
+      "required": [
+        "id",
+        "spec_id",
+        "kind",
+        "grantor_actor_id",
+        "holder_actor_id",
+        "source_event_id",
+        "state",
+        "created_at_seconds"
+      ],
+      "title": "TokenState",
+      "type": "object"
+    },
+    "WindowAnswer": {
+      "additionalProperties": false,
+      "properties": {
+        "controller_id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Controller Id",
+          "type": "string"
+        },
+        "choice": {
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Choice",
+          "type": "string"
+        },
+        "at_revision": {
+          "maximum": 1000000,
+          "minimum": 0,
+          "title": "At Revision",
+          "type": "integer"
+        },
+        "control_version": {
+          "maximum": 1000000,
+          "minimum": 0,
+          "title": "Control Version",
+          "type": "integer"
+        },
+        "selections": {
+          "items": {
+            "$ref": "#/$defs/Selection"
+          },
+          "title": "Selections",
+          "type": "array"
+        }
+      },
+      "required": [
+        "controller_id",
+        "choice",
+        "at_revision",
+        "control_version"
+      ],
+      "title": "WindowAnswer",
+      "type": "object"
+    },
+    "WorldPoint": {
+      "additionalProperties": false,
+      "properties": {
+        "plane_id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Plane Id",
+          "type": "string"
+        },
+        "map_id": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Map Id",
+          "type": "string"
+        },
+        "x_ft": {
+          "title": "X Ft",
+          "type": "number"
+        },
+        "y_ft": {
+          "title": "Y Ft",
+          "type": "number"
+        },
+        "z_ft": {
+          "default": 0.0,
+          "title": "Z Ft",
+          "type": "number"
+        }
+      },
+      "required": [
+        "plane_id",
+        "map_id",
+        "x_ft",
+        "y_ft"
+      ],
+      "title": "WorldPoint",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "protocol_version": {
+      "const": "0.2.0",
+      "title": "Protocol Version",
+      "type": "string"
+    },
+    "request_id": {
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Request Id",
+      "type": "string"
+    },
+    "room_id": {
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Room Id",
+      "type": "string"
+    },
+    "root_event_id": {
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Root Event Id",
+      "type": "string"
+    },
+    "frames": {
+      "items": {
+        "$ref": "#/$defs/EventFrame"
+      },
+      "maxItems": 128,
+      "minItems": 1,
+      "title": "Frames",
+      "type": "array"
+    },
+    "reservations": {
+      "items": {
+        "$ref": "#/$defs/Reservation"
+      },
+      "title": "Reservations",
+      "type": "array"
+    },
+    "rolls": {
+      "items": {
+        "$ref": "#/$defs/RecordedRoll"
+      },
+      "title": "Rolls",
+      "type": "array"
+    },
+    "windows": {
+      "items": {
+        "$ref": "#/$defs/PendingWindow"
+      },
+      "title": "Windows",
+      "type": "array"
+    },
+    "tasks": {
+      "items": {
+        "$ref": "#/$defs/TaskProgress"
+      },
+      "title": "Tasks",
+      "type": "array"
+    },
+    "tokens": {
+      "items": {
+        "$ref": "#/$defs/TokenState"
+      },
+      "title": "Tokens",
+      "type": "array"
+    },
+    "state": {
+      "enum": [
+        "resolving",
+        "waiting",
+        "committed",
+        "cancelled"
+      ],
+      "title": "State",
+      "type": "string"
+    }
+  },
+  "required": [
+    "protocol_version",
+    "request_id",
+    "room_id",
+    "root_event_id",
+    "frames",
+    "state"
+  ],
+  "title": "SuspendedIntent",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -1,0 +1,115 @@
+{
+  "source_entry": "feature:diviner-3-portent",
+  "definition": {
+    "id": "feature.diviner_portent",
+    "kind": "feature",
+    "name": "预兆",
+    "class_id": "wizard",
+    "subclass_id": "diviner",
+    "minimum_class_level": 3,
+    "parameters": [
+      {
+        "id": "token",
+        "kind": "token",
+        "label": "选择预存骰",
+        "for_triggers": ["test"],
+        "supply_at": "window"
+      }
+    ],
+    "triggers": [
+      {
+        "id": "rest",
+        "event": "rest_finished",
+        "conditions": [
+          {
+            "type": "operation",
+            "op": "eq",
+            "args": [
+              {"type": "reference", "path": "event.rest_kind"},
+              {"type": "constant", "value": "long"}
+            ]
+          }
+        ]
+      },
+      {
+        "id": "test",
+        "event": "check_declared",
+        "phase": "before",
+        "optional": true,
+        "information": "before_roll",
+        "window": "interrupt"
+      }
+    ],
+    "programs": [
+      {
+        "id": "prepare",
+        "trigger": "rest",
+        "target": {"entity": "self"},
+        "steps": [
+          {"id": "first", "type": "roll", "count": {"type": "constant", "value": 1}, "sides": 20},
+          {"id": "first_token", "type": "token_operation", "spec_id": "feature.diviner_portent.tokens", "operation": "create", "result_reference": {"type": "reference", "path": "roll.first.total"}},
+          {"id": "second", "type": "roll", "count": {"type": "constant", "value": 1}, "sides": 20},
+          {"id": "second_token", "type": "token_operation", "spec_id": "feature.diviner_portent.tokens", "operation": "create", "result_reference": {"type": "reference", "path": "roll.second.total"}}
+        ]
+      },
+      {
+        "id": "offer",
+        "trigger": "test",
+        "target": {"entity": "self"},
+        "steps": [{"id": "offer", "type": "open_window", "spec_id": "feature.diviner_portent.window", "event_reference": {"type": "reference", "path": "event.id"}}]
+      },
+      {
+        "id": "replace",
+        "trigger": "test",
+        "target": {"entity": "self"},
+        "steps": [{
+          "id": "accepted",
+          "type": "branch",
+          "condition": {"type": "reference", "path": "event.window.accepted"},
+          "then": [
+            {"id": "consume", "type": "token_operation", "spec_id": "feature.diviner_portent.tokens", "operation": "consume", "token_reference": {"type": "reference", "path": "choice.token"}},
+            {"id": "replace_roll", "type": "replace_roll", "roll_reference": {"type": "reference", "path": "event.roll.handle"}, "replacement": {"type": "reference", "path": "instance.bindings.consume.value"}, "use": "new"}
+          ],
+          "otherwise": [{"id": "decline", "type": "complete", "outcome": "declined"}]
+        }]
+      }
+    ],
+    "mechanic_ids": ["feature.diviner_portent.tokens", "feature.diviner_portent.window"]
+  },
+  "mechanics": [
+    {
+      "id": "feature.diviner_portent.tokens",
+      "kind": "stored_rolls",
+      "applies_to": ["feature.diviner_portent"],
+      "value_kind": "rolled_result",
+      "dice_count": {"type": "constant", "value": 1},
+      "dice_sides": {"type": "constant", "value": 20},
+      "capacity": {"type": "constant", "value": 2},
+      "per_holder_maximum": 2,
+      "transferable": false,
+      "visibility": "holder",
+      "duration": {"kind": "until_event", "end_events": ["rest_finished"]},
+      "conflict": "replace",
+      "quota": {"count": 1, "scope": "turn"}
+    },
+    {
+      "id": "feature.diviner_portent.window",
+      "kind": "decision_windows",
+      "applies_to": ["feature.diviner_portent"],
+      "authority": "owner",
+      "information": "before_roll",
+      "ordering": "priority_then_active_controller",
+      "resolution": "last_in_first_out",
+      "choices": ["use", "decline"],
+      "decline": "decline",
+      "resume_program": "replace"
+    }
+  ],
+  "binding": {
+    "op": "event",
+    "key": "portent",
+    "description": "长休后记录两个 d20 预兆，并可在检定前用一次预兆替换检定结果。",
+    "source_complete": true,
+    "source_group": ["feature.diviner_portent"]
+  }
+}

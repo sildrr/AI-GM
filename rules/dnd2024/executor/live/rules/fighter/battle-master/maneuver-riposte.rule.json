@@ -1,0 +1,64 @@
+{
+  "source_entry": "feature:wiki-option-riposte",
+  "definition": {
+    "id": "feature.maneuver_riposte",
+    "kind": "feature",
+    "name": "反击",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "attack_miss",
+        "phase": "after"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "execute_maneuver",
+            "type": "battle_maneuver",
+            "spec_id": "feature.maneuver_riposte.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.maneuver_riposte",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.maneuver_riposte.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 3,
+    "subclass_id": "battle-master"
+  },
+  "mechanics": [
+    {
+      "id": "feature.maneuver_riposte.policy",
+      "kind": "battle_maneuver",
+      "applies_to": [
+        "feature.maneuver_riposte"
+      ],
+      "operation": "maneuver",
+      "maneuver": "riposte"
+    }
+  ],
+  "binding": {
+    "op": "maneuver",
+    "key": "maneuver_riposte",
+    "description": "反击",
+    "source_complete": true
+  }
+}

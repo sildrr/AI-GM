@@ -1,0 +1,161 @@
+{
+  "source_entry": "feature:fighter-2-tactical-mind",
+  "definition": {
+    "id": "feature.tactical_mind",
+    "kind": "feature",
+    "name": "战术思维",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "check_resolved",
+        "phase": "after",
+        "subject": "owner",
+        "optional": true,
+        "information": "after_result",
+        "conditions": [
+          {
+            "type": "operation",
+            "op": "not",
+            "args": [
+              {
+                "type": "reference",
+                "path": "event.result.success"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "resource",
+            "kind": "resource",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "fighter.second_wind"
+          }
+        ],
+        "steps": [
+          {
+            "id": "insight",
+            "type": "roll",
+            "count": {
+              "type": "constant",
+              "value": 1
+            },
+            "sides": 10,
+            "add": {
+              "type": "constant",
+              "value": 0
+            }
+          },
+          {
+            "id": "adjust",
+            "type": "replace_roll",
+            "roll_reference": {
+              "type": "reference",
+              "path": "event.roll.handle"
+            },
+            "replacement": {
+              "type": "operation",
+              "op": "add",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "event.result.total"
+                },
+                {
+                  "type": "reference",
+                  "path": "roll.insight.total"
+                }
+              ]
+            }
+          },
+          {
+            "id": "refund",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "lt",
+              "args": [
+                {
+                  "type": "operation",
+                  "op": "add",
+                  "args": [
+                    {
+                      "type": "reference",
+                      "path": "event.result.total"
+                    },
+                    {
+                      "type": "reference",
+                      "path": "roll.insight.total"
+                    }
+                  ]
+                },
+                {
+                  "type": "reference",
+                  "path": "event.result.dc"
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "restore",
+                "type": "restore_resource",
+                "resource_id": "fighter.second_wind",
+                "amount": {
+                  "type": "constant",
+                  "value": 1
+                }
+              }
+            ]
+          }
+        ],
+        "stacking": {
+          "group": "feature.tactical_mind",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [],
+    "class_id": "fighter",
+    "minimum_class_level": 2,
+    "conditions": [
+      {
+        "type": "operation",
+        "op": "eq",
+        "args": [
+          {
+            "type": "reference",
+            "path": "actor.detailed_rules"
+          },
+          {
+            "type": "constant",
+            "value": true
+          }
+        ]
+      }
+    ]
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "event",
+    "key": "tactical_mind",
+    "description": "战术思维",
+    "source_complete": true
+  }
+}

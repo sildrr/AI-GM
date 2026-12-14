@@ -1,0 +1,156 @@
+{
+  "source_entry": "spell:bless",
+  "definition": {
+    "id": "spell.bless",
+    "kind": "spell",
+    "name": "祝福术",
+    "level": 1,
+    "school": "enchantment",
+    "classes": [
+      "cleric",
+      "paladin"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipients",
+        "kind": "actor",
+        "label": "选择祝福对象",
+        "minimum": 1,
+        "maximum": 11
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 1,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipients",
+          "maximum": {
+            "type": "operation",
+            "op": "add",
+            "args": [
+              {
+                "type": "constant",
+                "value": 2
+              },
+              {
+                "type": "reference",
+                "path": "choice.slot"
+              }
+            ]
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 30
+          }
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "targets",
+            "type": "for_each_target",
+            "steps": [
+              {
+                "id": "attack",
+                "type": "modifier",
+                "subject": "target",
+                "statistic": "attack",
+                "operation": "add",
+                "dice": {
+                  "count": {
+                    "type": "constant",
+                    "value": 1
+                  },
+                  "sides": 4
+                }
+              },
+              {
+                "id": "save",
+                "type": "modifier",
+                "subject": "target",
+                "statistic": "save",
+                "operation": "add",
+                "dice": {
+                  "count": {
+                    "type": "constant",
+                    "value": 1
+                  },
+                  "sides": 4
+                }
+              }
+            ]
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 60
+          },
+          "concentration": true
+        },
+        "stacking": {
+          "group": "spell.bless",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ],
+          "on_conflict": "suppress"
+        }
+      }
+    ]
+  },
+  "binding": {
+    "op": "cast",
+    "key": "bless",
+    "description": "每次攻击／豁免独立加d4，专注一分钟。",
+    "legacy_effect_type": "bless"
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "source_entry": "feature:eldritch-knight-3-war-bond",
+  "definition": {
+    "id": "feature.summon_bonded_weapon",
+    "kind": "feature",
+    "name": "战争联结：召回武器",
+    "parameters": [
+      {
+        "id": "item",
+        "kind": "text",
+        "label": "召回武器"
+      },
+      {
+        "id": "hand",
+        "kind": "option",
+        "label": "空闲手",
+        "options": [
+          "main_hand",
+          "off_hand"
+        ]
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "bonus",
+            "kind": "bonus",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "resolve_knight",
+            "type": "eldritch_knight",
+            "spec_id": "feature.summon_bonded_weapon.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.summon_bonded_weapon",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.summon_bonded_weapon.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 3,
+    "subclass_id": "eldritch-knight"
+  },
+  "mechanics": [
+    {
+      "id": "feature.summon_bonded_weapon.policy",
+      "kind": "eldritch_knight",
+      "applies_to": [
+        "feature.summon_bonded_weapon"
+      ],
+      "operation": "summon_weapon"
+    }
+  ],
+  "binding": {
+    "op": "feature",
+    "key": "summon_bonded_weapon",
+    "description": "战争联结：召回武器",
+    "source_complete": true,
+    "source_group": [
+      "feature.war_bond",
+      "feature.bond_weapon",
+      "feature.summon_bonded_weapon"
+    ]
+  }
+}

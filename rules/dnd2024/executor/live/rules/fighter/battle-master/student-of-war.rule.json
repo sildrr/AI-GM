@@ -1,0 +1,66 @@
+{
+  "source_entry": "feature:battle-master-3-student-of-war",
+  "definition": {
+    "id": "feature.student_of_war",
+    "kind": "feature",
+    "name": "战争学徒",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "grant",
+        "event": "passive_sync"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "grant",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "execute_maneuver",
+            "type": "battle_maneuver",
+            "spec_id": "feature.student_of_war.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.student_of_war",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        },
+        "duration": {
+          "kind": "permanent"
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.student_of_war.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 3,
+    "subclass_id": "battle-master"
+  },
+  "mechanics": [
+    {
+      "id": "feature.student_of_war.policy",
+      "kind": "battle_maneuver",
+      "applies_to": [
+        "feature.student_of_war"
+      ],
+      "operation": "training",
+      "student_of_war": true
+    }
+  ],
+  "binding": {
+    "op": "passive",
+    "key": "student_of_war",
+    "description": "战争学徒",
+    "source_complete": true
+  }
+}

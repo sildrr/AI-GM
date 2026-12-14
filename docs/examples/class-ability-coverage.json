@@ -1,0 +1,1904 @@
+{
+  "scope": [
+    "fighter",
+    "cleric",
+    "wizard"
+  ],
+  "counts": {
+    "executable": 71,
+    "partial": 15,
+    "reference": 42
+  },
+  "entries": [
+    {
+      "id": "feature:cleric-1-spellcasting",
+      "name": "施法",
+      "english_name": "Spellcasting",
+      "class_id": "cleric",
+      "subclass_id": null,
+      "level": 1,
+      "state": "partial",
+      "label": "部分可执行",
+      "abilities": [],
+      "note": "已接入基础施法或成长选择；准备限制、额外学派/子职额度及未实现专长仍按资料裁定。"
+    },
+    {
+      "id": "feature:cleric-1-divine-order",
+      "name": "圣职",
+      "english_name": "Divine Order",
+      "class_id": "cleric",
+      "subclass_id": null,
+      "level": 1,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:cleric-2-channel-divinity",
+      "name": "引导神力",
+      "english_name": "Channel Divinity",
+      "class_id": "cleric",
+      "subclass_id": null,
+      "level": 2,
+      "state": "partial",
+      "label": "部分可执行",
+      "abilities": [
+        "divine_spark_heal",
+        "divine_spark_radiant",
+        "divine_spark_necrotic"
+      ],
+      "note": "次数与短休/长休恢复、神圣火花已实现；驱散亡灵及其升级尚未实现。"
+    },
+    {
+      "id": "feature:cleric-3-cleric-subclass",
+      "name": "牧师子职",
+      "english_name": "Cleric Subclass",
+      "class_id": "cleric",
+      "subclass_id": null,
+      "level": 3,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:cleric-4-ability-score-improvement",
+      "name": "属性值提升",
+      "english_name": "Ability Score Improvement",
+      "class_id": "cleric",
+      "subclass_id": null,
+      "level": 4,
+      "state": "partial",
+      "label": "部分可执行",
+      "abilities": [],
+      "note": "已接入基础施法或成长选择；准备限制、额外学派/子职额度及未实现专长仍按资料裁定。"
+    },
+    {
+      "id": "feature:cleric-5-sear-undead",
+      "name": "灼净亡灵",
+      "english_name": "Sear Undead",
+      "class_id": "cleric",
+      "subclass_id": null,
+      "level": 5,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:cleric-6-subclass-feature",
+      "name": "子职特性",
+      "english_name": "Subclass Feature",
+      "class_id": "cleric",
+      "subclass_id": null,
+      "level": 6,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:cleric-7-blessed-strikes",
+      "name": "受祝击",
+      "english_name": "Blessed Strikes",
+      "class_id": "cleric",
+      "subclass_id": null,
+      "level": 7,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:cleric-8-ability-score-improvement",
+      "name": "属性值提升",
+      "english_name": "Ability Score Improvement",
+      "class_id": "cleric",
+      "subclass_id": null,
+      "level": 8,
+      "state": "partial",
+      "label": "部分可执行",
+      "abilities": [],
+      "note": "已接入基础施法或成长选择；准备限制、额外学派/子职额度及未实现专长仍按资料裁定。"
+    },
+    {
+      "id": "feature:cleric-10-divine-intervention",
+      "name": "神圣干预",
+      "english_name": "Divine Intervention",
+      "class_id": "cleric",
+      "subclass_id": null,
+      "level": 10,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:cleric-12-ability-score-improvement",
+      "name": "属性值提升",
+      "english_name": "Ability Score Improvement",
+      "class_id": "cleric",
+      "subclass_id": null,
+      "level": 12,
+      "state": "partial",
+      "label": "部分可执行",
+      "abilities": [],
+      "note": "已接入基础施法或成长选择；准备限制、额外学派/子职额度及未实现专长仍按资料裁定。"
+    },
+    {
+      "id": "feature:cleric-14-improved-blessed-strikes",
+      "name": "精通受祝击",
+      "english_name": "Improved Blessed Strikes",
+      "class_id": "cleric",
+      "subclass_id": null,
+      "level": 14,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:cleric-16-ability-score-improvement",
+      "name": "属性值提升",
+      "english_name": "Ability Score Improvement",
+      "class_id": "cleric",
+      "subclass_id": null,
+      "level": 16,
+      "state": "partial",
+      "label": "部分可执行",
+      "abilities": [],
+      "note": "已接入基础施法或成长选择；准备限制、额外学派/子职额度及未实现专长仍按资料裁定。"
+    },
+    {
+      "id": "feature:cleric-17-subclass-feature",
+      "name": "子职特性",
+      "english_name": "Subclass Feature",
+      "class_id": "cleric",
+      "subclass_id": null,
+      "level": 17,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:cleric-19-epic-boon",
+      "name": "传奇恩惠",
+      "english_name": "Epic Boon",
+      "class_id": "cleric",
+      "subclass_id": null,
+      "level": 19,
+      "state": "partial",
+      "label": "部分可执行",
+      "abilities": [],
+      "note": "已接入基础施法或成长选择；准备限制、额外学派/子职额度及未实现专长仍按资料裁定。"
+    },
+    {
+      "id": "feature:cleric-20-greater-divine-intervention",
+      "name": "进阶神圣干预",
+      "english_name": "Greater Divine Intervention",
+      "class_id": "cleric",
+      "subclass_id": null,
+      "level": 20,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:fighter-1-fighting-style",
+      "name": "战斗风格",
+      "english_name": "Fighting Style",
+      "class_id": "fighter",
+      "subclass_id": null,
+      "level": 1,
+      "state": "executable",
+      "label": "战斗风格已接入",
+      "abilities": [],
+      "definition_ids": [
+        "feat.archery",
+        "feat.blind_fighting",
+        "feat.defense",
+        "feat.dueling",
+        "feat.great_weapon_fighting",
+        "feat.interception",
+        "feat.protection",
+        "feat.thrown_weapon_fighting",
+        "feat.two_weapon_fighting",
+        "feat.unarmed_fighting",
+        "feat.unarmed_fighting_grapple"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已接入风格选择、勇士额外额度、基础风格升级更换及各项效果。"
+    },
+    {
+      "id": "feature:fighter-1-second-wind",
+      "name": "回气",
+      "english_name": "Second Wind",
+      "class_id": "fighter",
+      "subclass_id": null,
+      "level": 1,
+      "state": "executable",
+      "label": "已接入执行",
+      "abilities": [
+        "second_wind"
+      ],
+      "note": "服务端已结算；法术相关效果适用于已自动支持的法术。"
+    },
+    {
+      "id": "feature:fighter-1-weapon-mastery",
+      "name": "武器精通",
+      "english_name": "Weapon Mastery",
+      "class_id": "fighter",
+      "subclass_id": null,
+      "level": 1,
+      "state": "partial",
+      "label": "精通成长与更换已接入",
+      "abilities": [],
+      "definition_ids": [
+        "feature.weapon_mastery"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已支持精通选择、等级额度和长休更换；推离、削弱、缓速等自动结算，顺劈仍需人工裁定。"
+    },
+    {
+      "id": "feature:fighter-2-action-surge",
+      "name": "动作如潮",
+      "english_name": "Action Surge",
+      "class_id": "fighter",
+      "subclass_id": null,
+      "level": 2,
+      "state": "executable",
+      "label": "已接入执行",
+      "abilities": [
+        "action_surge"
+      ],
+      "note": "服务端已结算；法术相关效果适用于已自动支持的法术。"
+    },
+    {
+      "id": "feature:fighter-2-tactical-mind",
+      "name": "战术思维",
+      "english_name": "Tactical Mind",
+      "class_id": "fighter",
+      "subclass_id": null,
+      "level": 2,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [],
+      "definition_ids": [
+        "feature.tactical_mind"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:fighter-3-fighter-subclass",
+      "name": "战士子职",
+      "english_name": "Fighter Subclass",
+      "class_id": "fighter",
+      "subclass_id": null,
+      "level": 3,
+      "state": "executable",
+      "label": "成长入口已接入",
+      "abilities": [],
+      "definition_ids": [],
+      "engine": "character-growth",
+      "note": "自动解锁成长选择与子职等级资格；具体子职和专长效果按对应条目的执行状态显示。"
+    },
+    {
+      "id": "feature:fighter-4-ability-score-improvement",
+      "name": "属性值提升",
+      "english_name": "Ability Score Improvement",
+      "class_id": "fighter",
+      "subclass_id": null,
+      "level": 4,
+      "state": "executable",
+      "label": "成长入口已接入",
+      "abilities": [],
+      "definition_ids": [],
+      "engine": "character-growth",
+      "note": "自动解锁成长选择与子职等级资格；具体子职和专长效果按对应条目的执行状态显示。"
+    },
+    {
+      "id": "feature:fighter-5-extra-attack",
+      "name": "额外攻击",
+      "english_name": "Extra Attack",
+      "class_id": "fighter",
+      "subclass_id": null,
+      "level": 5,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [],
+      "definition_ids": [
+        "feature.extra_attack"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:fighter-5-tactical-shift",
+      "name": "战术转进",
+      "english_name": "Tactical Shift",
+      "class_id": "fighter",
+      "subclass_id": null,
+      "level": 5,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [],
+      "definition_ids": [
+        "feature.tactical_shift"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:fighter-6-ability-score-improvement",
+      "name": "属性值提升",
+      "english_name": "Ability Score Improvement",
+      "class_id": "fighter",
+      "subclass_id": null,
+      "level": 6,
+      "state": "executable",
+      "label": "成长入口已接入",
+      "abilities": [],
+      "definition_ids": [],
+      "engine": "character-growth",
+      "note": "自动解锁成长选择与子职等级资格；具体子职和专长效果按对应条目的执行状态显示。"
+    },
+    {
+      "id": "feature:fighter-7-subclass-feature",
+      "name": "子职特性",
+      "english_name": "Subclass Feature",
+      "class_id": "fighter",
+      "subclass_id": null,
+      "level": 7,
+      "state": "executable",
+      "label": "成长入口已接入",
+      "abilities": [],
+      "definition_ids": [],
+      "engine": "character-growth",
+      "note": "自动解锁成长选择与子职等级资格；具体子职和专长效果按对应条目的执行状态显示。"
+    },
+    {
+      "id": "feature:fighter-8-ability-score-improvement",
+      "name": "属性值提升",
+      "english_name": "Ability Score Improvement",
+      "class_id": "fighter",
+      "subclass_id": null,
+      "level": 8,
+      "state": "executable",
+      "label": "成长入口已接入",
+      "abilities": [],
+      "definition_ids": [],
+      "engine": "character-growth",
+      "note": "自动解锁成长选择与子职等级资格；具体子职和专长效果按对应条目的执行状态显示。"
+    },
+    {
+      "id": "feature:fighter-9-indomitable",
+      "name": "不屈",
+      "english_name": "Indomitable",
+      "class_id": "fighter",
+      "subclass_id": null,
+      "level": 9,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [],
+      "definition_ids": [
+        "feature.indomitable"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:fighter-9-tactical-master",
+      "name": "战术主宰",
+      "english_name": "Tactical Master",
+      "class_id": "fighter",
+      "subclass_id": null,
+      "level": 9,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [],
+      "definition_ids": [
+        "feature.tactical_master"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:fighter-10-subclass-feature",
+      "name": "子职特性",
+      "english_name": "Subclass Feature",
+      "class_id": "fighter",
+      "subclass_id": null,
+      "level": 10,
+      "state": "executable",
+      "label": "成长入口已接入",
+      "abilities": [],
+      "definition_ids": [],
+      "engine": "character-growth",
+      "note": "自动解锁成长选择与子职等级资格；具体子职和专长效果按对应条目的执行状态显示。"
+    },
+    {
+      "id": "feature:fighter-11-two-extra-attacks",
+      "name": "额外攻击（二）",
+      "english_name": "Two Extra Attacks",
+      "class_id": "fighter",
+      "subclass_id": null,
+      "level": 11,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [],
+      "definition_ids": [
+        "feature.two_extra_attacks"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:fighter-12-ability-score-improvement",
+      "name": "属性值提升",
+      "english_name": "Ability Score Improvement",
+      "class_id": "fighter",
+      "subclass_id": null,
+      "level": 12,
+      "state": "executable",
+      "label": "成长入口已接入",
+      "abilities": [],
+      "definition_ids": [],
+      "engine": "character-growth",
+      "note": "自动解锁成长选择与子职等级资格；具体子职和专长效果按对应条目的执行状态显示。"
+    },
+    {
+      "id": "feature:fighter-13-indomitable",
+      "name": "不屈",
+      "english_name": "Indomitable",
+      "class_id": "fighter",
+      "subclass_id": null,
+      "level": 13,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [],
+      "definition_ids": [
+        "feature.indomitable"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:fighter-13-studied-attacks",
+      "name": "究明攻击",
+      "english_name": "Studied Attacks",
+      "class_id": "fighter",
+      "subclass_id": null,
+      "level": 13,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [],
+      "definition_ids": [
+        "feature.studied_attacks"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:fighter-14-ability-score-improvement",
+      "name": "属性值提升",
+      "english_name": "Ability Score Improvement",
+      "class_id": "fighter",
+      "subclass_id": null,
+      "level": 14,
+      "state": "executable",
+      "label": "成长入口已接入",
+      "abilities": [],
+      "definition_ids": [],
+      "engine": "character-growth",
+      "note": "自动解锁成长选择与子职等级资格；具体子职和专长效果按对应条目的执行状态显示。"
+    },
+    {
+      "id": "feature:fighter-15-subclass-feature",
+      "name": "子职特性",
+      "english_name": "Subclass Feature",
+      "class_id": "fighter",
+      "subclass_id": null,
+      "level": 15,
+      "state": "executable",
+      "label": "成长入口已接入",
+      "abilities": [],
+      "definition_ids": [],
+      "engine": "character-growth",
+      "note": "自动解锁成长选择与子职等级资格；具体子职和专长效果按对应条目的执行状态显示。"
+    },
+    {
+      "id": "feature:fighter-16-ability-score-improvement",
+      "name": "属性值提升",
+      "english_name": "Ability Score Improvement",
+      "class_id": "fighter",
+      "subclass_id": null,
+      "level": 16,
+      "state": "executable",
+      "label": "成长入口已接入",
+      "abilities": [],
+      "definition_ids": [],
+      "engine": "character-growth",
+      "note": "自动解锁成长选择与子职等级资格；具体子职和专长效果按对应条目的执行状态显示。"
+    },
+    {
+      "id": "feature:fighter-17-action-surge",
+      "name": "动作如潮",
+      "english_name": "Action Surge",
+      "class_id": "fighter",
+      "subclass_id": null,
+      "level": 17,
+      "state": "executable",
+      "label": "已接入执行",
+      "abilities": [
+        "action_surge"
+      ],
+      "note": "服务端已结算；法术相关效果适用于已自动支持的法术。"
+    },
+    {
+      "id": "feature:fighter-17-indomitable",
+      "name": "不屈",
+      "english_name": "Indomitable",
+      "class_id": "fighter",
+      "subclass_id": null,
+      "level": 17,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [],
+      "definition_ids": [
+        "feature.indomitable"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:fighter-18-subclass-feature",
+      "name": "子职特性",
+      "english_name": "Subclass Feature",
+      "class_id": "fighter",
+      "subclass_id": null,
+      "level": 18,
+      "state": "executable",
+      "label": "成长入口已接入",
+      "abilities": [],
+      "definition_ids": [],
+      "engine": "character-growth",
+      "note": "自动解锁成长选择与子职等级资格；具体子职和专长效果按对应条目的执行状态显示。"
+    },
+    {
+      "id": "feature:fighter-19-epic-boon",
+      "name": "传奇恩惠",
+      "english_name": "Epic Boon",
+      "class_id": "fighter",
+      "subclass_id": null,
+      "level": 19,
+      "state": "executable",
+      "label": "成长入口已接入",
+      "abilities": [],
+      "definition_ids": [],
+      "engine": "character-growth",
+      "note": "自动解锁成长选择与子职等级资格；具体子职和专长效果按对应条目的执行状态显示。"
+    },
+    {
+      "id": "feature:fighter-20-three-extra-attacks",
+      "name": "额外攻击（三）",
+      "english_name": "Three Extra Attacks",
+      "class_id": "fighter",
+      "subclass_id": null,
+      "level": 20,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [],
+      "definition_ids": [
+        "feature.three_extra_attacks"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:wizard-1-spellcasting",
+      "name": "施法",
+      "english_name": "Spellcasting",
+      "class_id": "wizard",
+      "subclass_id": null,
+      "level": 1,
+      "state": "partial",
+      "label": "部分可执行",
+      "abilities": [],
+      "note": "已接入基础施法或成长选择；准备限制、额外学派/子职额度及未实现专长仍按资料裁定。"
+    },
+    {
+      "id": "feature:wizard-1-ritual-adept",
+      "name": "仪式学家",
+      "english_name": "Ritual Adept",
+      "class_id": "wizard",
+      "subclass_id": null,
+      "level": 1,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:wizard-1-arcane-recovery",
+      "name": "奥术回想",
+      "english_name": "Arcane Recovery",
+      "class_id": "wizard",
+      "subclass_id": null,
+      "level": 1,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [
+        "arcane_recovery"
+      ],
+      "definition_ids": [
+        "feature.wizard_arcane_recovery"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:wizard-2-scholar",
+      "name": "学者",
+      "english_name": "Scholar",
+      "class_id": "wizard",
+      "subclass_id": null,
+      "level": 2,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [],
+      "definition_ids": [
+        "feature.scholar"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:wizard-3-wizard-subclass",
+      "name": "法师子职",
+      "english_name": "Wizard Subclass",
+      "class_id": "wizard",
+      "subclass_id": null,
+      "level": 3,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:wizard-4-ability-score-improvement",
+      "name": "属性值提升",
+      "english_name": "Ability Score Improvement",
+      "class_id": "wizard",
+      "subclass_id": null,
+      "level": 4,
+      "state": "partial",
+      "label": "部分可执行",
+      "abilities": [],
+      "note": "已接入基础施法或成长选择；准备限制、额外学派/子职额度及未实现专长仍按资料裁定。"
+    },
+    {
+      "id": "feature:wizard-5-memorize-spell",
+      "name": "记忆法术",
+      "english_name": "Memorize Spell",
+      "class_id": "wizard",
+      "subclass_id": null,
+      "level": 5,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:wizard-6-subclass-feature",
+      "name": "子职特性",
+      "english_name": "Subclass Feature",
+      "class_id": "wizard",
+      "subclass_id": null,
+      "level": 6,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:wizard-8-ability-score-improvement",
+      "name": "属性值提升",
+      "english_name": "Ability Score Improvement",
+      "class_id": "wizard",
+      "subclass_id": null,
+      "level": 8,
+      "state": "partial",
+      "label": "部分可执行",
+      "abilities": [],
+      "note": "已接入基础施法或成长选择；准备限制、额外学派/子职额度及未实现专长仍按资料裁定。"
+    },
+    {
+      "id": "feature:wizard-10-subclass-feature",
+      "name": "子职特性",
+      "english_name": "Subclass Feature",
+      "class_id": "wizard",
+      "subclass_id": null,
+      "level": 10,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:wizard-12-ability-score-improvement",
+      "name": "属性值提升",
+      "english_name": "Ability Score Improvement",
+      "class_id": "wizard",
+      "subclass_id": null,
+      "level": 12,
+      "state": "partial",
+      "label": "部分可执行",
+      "abilities": [],
+      "note": "已接入基础施法或成长选择；准备限制、额外学派/子职额度及未实现专长仍按资料裁定。"
+    },
+    {
+      "id": "feature:wizard-14-subclass-feature",
+      "name": "子职特性",
+      "english_name": "Subclass Feature",
+      "class_id": "wizard",
+      "subclass_id": null,
+      "level": 14,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:wizard-16-ability-score-improvement",
+      "name": "属性值提升",
+      "english_name": "Ability Score Improvement",
+      "class_id": "wizard",
+      "subclass_id": null,
+      "level": 16,
+      "state": "partial",
+      "label": "部分可执行",
+      "abilities": [],
+      "note": "已接入基础施法或成长选择；准备限制、额外学派/子职额度及未实现专长仍按资料裁定。"
+    },
+    {
+      "id": "feature:wizard-18-spell-mastery",
+      "name": "法术精通",
+      "english_name": "Spell Mastery",
+      "class_id": "wizard",
+      "subclass_id": null,
+      "level": 18,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:wizard-19-epic-boon",
+      "name": "传奇恩惠",
+      "english_name": "Epic Boon",
+      "class_id": "wizard",
+      "subclass_id": null,
+      "level": 19,
+      "state": "partial",
+      "label": "部分可执行",
+      "abilities": [],
+      "note": "已接入基础施法或成长选择；准备限制、额外学派/子职额度及未实现专长仍按资料裁定。"
+    },
+    {
+      "id": "feature:wizard-20-signature-spells",
+      "name": "招牌法术",
+      "english_name": "Signature Spells",
+      "class_id": "wizard",
+      "subclass_id": null,
+      "level": 20,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:life-domain-3-disciple-of-life",
+      "name": "Disciple of Life",
+      "english_name": "Disciple of Life",
+      "class_id": "cleric",
+      "subclass_id": "life-domain",
+      "level": 3,
+      "state": "executable",
+      "label": "已接入执行",
+      "abilities": [],
+      "note": "服务端已结算；法术相关效果适用于已自动支持的法术。"
+    },
+    {
+      "id": "feature:life-domain-3-life-domain-spells",
+      "name": "Life Domain Spells",
+      "english_name": "Life Domain Spells",
+      "class_id": "cleric",
+      "subclass_id": "life-domain",
+      "level": 3,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:life-domain-3-preserve-life",
+      "name": "Preserve Life",
+      "english_name": "Preserve Life",
+      "class_id": "cleric",
+      "subclass_id": "life-domain",
+      "level": 3,
+      "state": "executable",
+      "label": "已接入执行",
+      "abilities": [
+        "preserve_life"
+      ],
+      "note": "服务端已结算；法术相关效果适用于已自动支持的法术。"
+    },
+    {
+      "id": "feature:life-domain-6-blessed-healer",
+      "name": "Blessed Healer",
+      "english_name": "Blessed Healer",
+      "class_id": "cleric",
+      "subclass_id": "life-domain",
+      "level": 6,
+      "state": "executable",
+      "label": "已接入执行",
+      "abilities": [],
+      "note": "服务端已结算；法术相关效果适用于已自动支持的法术。"
+    },
+    {
+      "id": "feature:life-domain-17-supreme-healing",
+      "name": "Supreme Healing",
+      "english_name": "Supreme Healing",
+      "class_id": "cleric",
+      "subclass_id": "life-domain",
+      "level": 17,
+      "state": "executable",
+      "label": "已接入执行",
+      "abilities": [],
+      "note": "服务端已结算；法术相关效果适用于已自动支持的法术。"
+    },
+    {
+      "id": "feature:champion-3-improved-critical",
+      "name": "Improved Critical",
+      "english_name": "Improved Critical",
+      "class_id": "fighter",
+      "subclass_id": "champion",
+      "level": 3,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [],
+      "definition_ids": [
+        "feature.improved_critical"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:champion-3-remarkable-athlete",
+      "name": "Remarkable Athlete",
+      "english_name": "Remarkable Athlete",
+      "class_id": "fighter",
+      "subclass_id": "champion",
+      "level": 3,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [],
+      "definition_ids": [
+        "feature.remarkable_athlete",
+        "feature.remarkable_athlete_movement"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:champion-7-additional-fighting-style",
+      "name": "Additional Fighting Style",
+      "english_name": "Additional Fighting Style",
+      "class_id": "fighter",
+      "subclass_id": "champion",
+      "level": 7,
+      "state": "executable",
+      "label": "战斗风格已接入",
+      "abilities": [],
+      "definition_ids": [
+        "feat.archery",
+        "feat.blind_fighting",
+        "feat.defense",
+        "feat.dueling",
+        "feat.great_weapon_fighting",
+        "feat.interception",
+        "feat.protection",
+        "feat.thrown_weapon_fighting",
+        "feat.two_weapon_fighting",
+        "feat.unarmed_fighting",
+        "feat.unarmed_fighting_grapple"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已接入风格选择、勇士额外额度、基础风格升级更换及各项效果。"
+    },
+    {
+      "id": "feature:champion-10-heroic-warrior",
+      "name": "Heroic Warrior",
+      "english_name": "Heroic Warrior",
+      "class_id": "fighter",
+      "subclass_id": "champion",
+      "level": 10,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [],
+      "definition_ids": [
+        "feature.heroic_warrior"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:champion-15-superior-critical",
+      "name": "Superior Critical",
+      "english_name": "Superior Critical",
+      "class_id": "fighter",
+      "subclass_id": "champion",
+      "level": 15,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [],
+      "definition_ids": [
+        "feature.superior_critical"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:champion-18-survivor",
+      "name": "Survivor",
+      "english_name": "Survivor",
+      "class_id": "fighter",
+      "subclass_id": "champion",
+      "level": 18,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [],
+      "definition_ids": [
+        "feature.survivor"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:evoker-3-evocation-savant",
+      "name": "Evocation Savant",
+      "english_name": "Evocation Savant",
+      "class_id": "wizard",
+      "subclass_id": "evoker",
+      "level": 3,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:evoker-3-potent-cantrip",
+      "name": "Potent Cantrip",
+      "english_name": "Potent Cantrip",
+      "class_id": "wizard",
+      "subclass_id": "evoker",
+      "level": 3,
+      "state": "executable",
+      "label": "已接入执行",
+      "abilities": [],
+      "note": "服务端已结算；法术相关效果适用于已自动支持的法术。"
+    },
+    {
+      "id": "feature:evoker-6-sculpt-spells",
+      "name": "Sculpt Spells",
+      "english_name": "Sculpt Spells",
+      "class_id": "wizard",
+      "subclass_id": "evoker",
+      "level": 6,
+      "state": "executable",
+      "label": "已接入执行",
+      "abilities": [],
+      "note": "服务端已结算；法术相关效果适用于已自动支持的法术。"
+    },
+    {
+      "id": "feature:evoker-10-empowered-evocation",
+      "name": "Empowered Evocation",
+      "english_name": "Empowered Evocation",
+      "class_id": "wizard",
+      "subclass_id": "evoker",
+      "level": 10,
+      "state": "executable",
+      "label": "已接入执行",
+      "abilities": [],
+      "note": "服务端已结算；法术相关效果适用于已自动支持的法术。"
+    },
+    {
+      "id": "feature:evoker-14-overchannel",
+      "name": "Overchannel",
+      "english_name": "Overchannel",
+      "class_id": "wizard",
+      "subclass_id": "evoker",
+      "level": 14,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:light-domain-3-light-domain-spells",
+      "name": "光明领域法术",
+      "english_name": "Light Domain Spells",
+      "class_id": "cleric",
+      "subclass_id": "light-domain",
+      "level": 3,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:light-domain-3-radiance-of-the-dawn",
+      "name": "黎明曙光",
+      "english_name": "Radiance of the Dawn",
+      "class_id": "cleric",
+      "subclass_id": "light-domain",
+      "level": 3,
+      "state": "partial",
+      "label": "部分可执行",
+      "abilities": [
+        "radiance_of_dawn"
+      ],
+      "note": "已实现范围选择、体质豁免和伤害；尚未建模的地图魔法黑暗仍需DM裁定。"
+    },
+    {
+      "id": "feature:light-domain-3-warding-flare",
+      "name": "守御闪光",
+      "english_name": "Warding Flare",
+      "class_id": "cleric",
+      "subclass_id": "light-domain",
+      "level": 3,
+      "state": "executable",
+      "label": "已接入执行",
+      "abilities": [
+        "auto_warding_flare"
+      ],
+      "note": "已实现显式开关的自动响应；默认关闭，开启后按说明自动扣次数或反应，不弹逐次确认窗口。"
+    },
+    {
+      "id": "feature:light-domain-6-improved-warding-flare",
+      "name": "精通守御之光",
+      "english_name": "Improved Warding Flare",
+      "class_id": "cleric",
+      "subclass_id": "light-domain",
+      "level": 6,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:light-domain-17-corona-of-light",
+      "name": "光冕",
+      "english_name": "Corona of Light",
+      "class_id": "cleric",
+      "subclass_id": "light-domain",
+      "level": 17,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:trickery-domain-3-blessing-of-the-trickster",
+      "name": "诡术祝福",
+      "english_name": "Blessing of the Trickster",
+      "class_id": "cleric",
+      "subclass_id": "trickery-domain",
+      "level": 3,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [
+        "blessing_of_trickster"
+      ],
+      "definition_ids": [
+        "feature.blessing_of_the_trickster"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:trickery-domain-3-invoke-duplicity",
+      "name": "召现分身",
+      "english_name": "Invoke Duplicity",
+      "class_id": "cleric",
+      "subclass_id": "trickery-domain",
+      "level": 3,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:trickery-domain-3-trickery-domain-spells",
+      "name": "诡术领域法术",
+      "english_name": "Trickery Domain Spells",
+      "class_id": "cleric",
+      "subclass_id": "trickery-domain",
+      "level": 3,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:trickery-domain-6-trickster-s-transposition",
+      "name": "诡诈换位",
+      "english_name": "Trickster's Transposition",
+      "class_id": "cleric",
+      "subclass_id": "trickery-domain",
+      "level": 6,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:trickery-domain-17-improved-duplicity",
+      "name": "精通分身",
+      "english_name": "Improved Duplicity",
+      "class_id": "cleric",
+      "subclass_id": "trickery-domain",
+      "level": 17,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:war-domain-3-guided-strike",
+      "name": "导引打击",
+      "english_name": "Guided Strike",
+      "class_id": "cleric",
+      "subclass_id": "war-domain",
+      "level": 3,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:war-domain-3-war-domain-spells",
+      "name": "战争领域法术",
+      "english_name": "War Domain Spells",
+      "class_id": "cleric",
+      "subclass_id": "war-domain",
+      "level": 3,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:war-domain-3-war-priest",
+      "name": "战争祭司",
+      "english_name": "War Priest",
+      "class_id": "cleric",
+      "subclass_id": "war-domain",
+      "level": 3,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:war-domain-6-war-god-s-blessing",
+      "name": "战神祝福",
+      "english_name": "War God's Blessing",
+      "class_id": "cleric",
+      "subclass_id": "war-domain",
+      "level": 6,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:war-domain-17-avatar-of-battle",
+      "name": "战争化身",
+      "english_name": "Avatar of Battle",
+      "class_id": "cleric",
+      "subclass_id": "war-domain",
+      "level": 17,
+      "state": "executable",
+      "label": "已接入执行",
+      "abilities": [],
+      "note": "服务端已结算；法术相关效果适用于已自动支持的法术。"
+    },
+    {
+      "id": "feature:battle-master-3-combat-superiority",
+      "name": "卓越战技",
+      "english_name": "Combat Superiority",
+      "class_id": "fighter",
+      "subclass_id": "battle-master",
+      "level": 3,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [
+        "maneuver_bait_and_switch",
+        "maneuver_commanders_strike",
+        "maneuver_evasive_footwork",
+        "maneuver_feinting_attack",
+        "maneuver_lunging_attack",
+        "maneuver_rally"
+      ],
+      "definition_ids": [
+        "feature.combat_superiority",
+        "feature.maneuver_ambush",
+        "feature.maneuver_bait_and_switch",
+        "feature.maneuver_commanders_strike",
+        "feature.maneuver_commanding_presence",
+        "feature.maneuver_disarming_attack",
+        "feature.maneuver_distracting_strike",
+        "feature.maneuver_evasive_footwork",
+        "feature.maneuver_feinting_attack",
+        "feature.maneuver_goading_attack",
+        "feature.maneuver_lunging_attack",
+        "feature.maneuver_maneuvering_attack",
+        "feature.maneuver_menacing_attack",
+        "feature.maneuver_parry",
+        "feature.maneuver_precision_attack",
+        "feature.maneuver_pushing_attack",
+        "feature.maneuver_rally",
+        "feature.maneuver_riposte",
+        "feature.maneuver_sweeping_attack",
+        "feature.maneuver_tactical_assessment",
+        "feature.maneuver_trip_attack"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:battle-master-3-maneuver-options",
+      "name": "战技选项",
+      "english_name": "Maneuver Options",
+      "class_id": "fighter",
+      "subclass_id": "battle-master",
+      "level": 3,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [
+        "maneuver_bait_and_switch",
+        "maneuver_commanders_strike",
+        "maneuver_evasive_footwork",
+        "maneuver_feinting_attack",
+        "maneuver_lunging_attack",
+        "maneuver_rally"
+      ],
+      "definition_ids": [
+        "feature.maneuver_ambush",
+        "feature.maneuver_bait_and_switch",
+        "feature.maneuver_commanders_strike",
+        "feature.maneuver_commanding_presence",
+        "feature.maneuver_disarming_attack",
+        "feature.maneuver_distracting_strike",
+        "feature.maneuver_evasive_footwork",
+        "feature.maneuver_feinting_attack",
+        "feature.maneuver_goading_attack",
+        "feature.maneuver_lunging_attack",
+        "feature.maneuver_maneuvering_attack",
+        "feature.maneuver_menacing_attack",
+        "feature.maneuver_options",
+        "feature.maneuver_parry",
+        "feature.maneuver_precision_attack",
+        "feature.maneuver_pushing_attack",
+        "feature.maneuver_rally",
+        "feature.maneuver_riposte",
+        "feature.maneuver_sweeping_attack",
+        "feature.maneuver_tactical_assessment",
+        "feature.maneuver_trip_attack"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:battle-master-3-student-of-war",
+      "name": "战争学徒",
+      "english_name": "Student of War",
+      "class_id": "fighter",
+      "subclass_id": "battle-master",
+      "level": 3,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [],
+      "definition_ids": [
+        "feature.student_of_war"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:battle-master-7-know-your-enemy",
+      "name": "料敌机先",
+      "english_name": "Know Your Enemy",
+      "class_id": "fighter",
+      "subclass_id": "battle-master",
+      "level": 7,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [
+        "know_your_enemy",
+        "reset_know_your_enemy"
+      ],
+      "definition_ids": [
+        "feature.know_your_enemy",
+        "feature.reset_know_your_enemy"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:battle-master-10-improved-combat-superiority",
+      "name": "精通卓越战技",
+      "english_name": "Improved Combat Superiority",
+      "class_id": "fighter",
+      "subclass_id": "battle-master",
+      "level": 10,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [],
+      "definition_ids": [
+        "feature.improved_combat_superiority"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:battle-master-15-relentless",
+      "name": "坚韧",
+      "english_name": "Relentless",
+      "class_id": "fighter",
+      "subclass_id": "battle-master",
+      "level": 15,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [],
+      "definition_ids": [
+        "feature.relentless"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:battle-master-18-ultimate-combat-superiority",
+      "name": "究极战技",
+      "english_name": "Ultimate Combat Superiority",
+      "class_id": "fighter",
+      "subclass_id": "battle-master",
+      "level": 18,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [],
+      "definition_ids": [
+        "feature.ultimate_combat_superiority"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:eldritch-knight-3-spellcasting",
+      "name": "施法",
+      "english_name": "Spellcasting",
+      "class_id": "fighter",
+      "subclass_id": "eldritch-knight",
+      "level": 3,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [],
+      "definition_ids": [
+        "feature.eldritch_knight_spellcasting"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:eldritch-knight-3-war-bond",
+      "name": "战争联结",
+      "english_name": "War Bond",
+      "class_id": "fighter",
+      "subclass_id": "eldritch-knight",
+      "level": 3,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [
+        "bond_weapon",
+        "summon_bonded_weapon"
+      ],
+      "definition_ids": [
+        "feature.bond_weapon",
+        "feature.summon_bonded_weapon",
+        "feature.war_bond"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:eldritch-knight-7-war-magic",
+      "name": "战争魔法",
+      "english_name": "War Magic",
+      "class_id": "fighter",
+      "subclass_id": "eldritch-knight",
+      "level": 7,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [
+        "war_magic"
+      ],
+      "definition_ids": [
+        "feature.war_magic"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:eldritch-knight-10-eldritch-strike",
+      "name": "奥法打击",
+      "english_name": "Eldritch Strike",
+      "class_id": "fighter",
+      "subclass_id": "eldritch-knight",
+      "level": 10,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [],
+      "definition_ids": [
+        "feature.eldritch_strike"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:eldritch-knight-15-arcane-charge",
+      "name": "奥能冲锋",
+      "english_name": "Arcane Charge",
+      "class_id": "fighter",
+      "subclass_id": "eldritch-knight",
+      "level": 15,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [
+        "arcane_charge"
+      ],
+      "definition_ids": [
+        "feature.arcane_charge",
+        "feature.arcane_charge_window"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:eldritch-knight-18-improved-war-magic",
+      "name": "精通战争魔法",
+      "english_name": "Improved War Magic",
+      "class_id": "fighter",
+      "subclass_id": "eldritch-knight",
+      "level": 18,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [
+        "improved_war_magic"
+      ],
+      "definition_ids": [
+        "feature.improved_war_magic"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:psi-warrior-3-psionic-power",
+      "name": "灵能力量",
+      "english_name": "Psionic Power",
+      "class_id": "fighter",
+      "subclass_id": "psi-warrior",
+      "level": 3,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [
+        "reset_telekinetic_movement",
+        "telekinetic_movement"
+      ],
+      "definition_ids": [
+        "feature.protective_field",
+        "feature.psionic_power",
+        "feature.psionic_strike",
+        "feature.reset_telekinetic_movement",
+        "feature.telekinetic_movement"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:psi-warrior-3-protective-field",
+      "name": "庇护力场",
+      "english_name": "Protective Field",
+      "class_id": "fighter",
+      "subclass_id": "psi-warrior",
+      "level": 3,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [],
+      "definition_ids": [
+        "feature.protective_field"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:psi-warrior-3-psionic-strike",
+      "name": "灵能打击",
+      "english_name": "Psionic Strike",
+      "class_id": "fighter",
+      "subclass_id": "psi-warrior",
+      "level": 3,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [],
+      "definition_ids": [
+        "feature.psionic_strike"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:psi-warrior-3-telekinetic-movement",
+      "name": "念力控物",
+      "english_name": "Telekinetic Movement",
+      "class_id": "fighter",
+      "subclass_id": "psi-warrior",
+      "level": 3,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [
+        "reset_telekinetic_movement",
+        "telekinetic_movement"
+      ],
+      "definition_ids": [
+        "feature.reset_telekinetic_movement",
+        "feature.telekinetic_movement"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:psi-warrior-7-psi-powered-leap",
+      "name": "灵力跃动",
+      "english_name": "Psi-Powered Leap",
+      "class_id": "fighter",
+      "subclass_id": "psi-warrior",
+      "level": 7,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [
+        "psi_fly_move",
+        "psi_powered_leap"
+      ],
+      "definition_ids": [
+        "feature.psi_fly_move",
+        "feature.psi_powered_leap"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:psi-warrior-7-telekinetic-adept",
+      "name": "念力精通",
+      "english_name": "Telekinetic Adept",
+      "class_id": "fighter",
+      "subclass_id": "psi-warrior",
+      "level": 7,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [
+        "psi_fly_move",
+        "psi_powered_leap"
+      ],
+      "definition_ids": [
+        "feature.psi_fly_move",
+        "feature.psi_powered_leap",
+        "feature.telekinetic_adept",
+        "feature.telekinetic_thrust"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:psi-warrior-7-telekinetic-thrust",
+      "name": "念力突刺",
+      "english_name": "Telekinetic Thrust",
+      "class_id": "fighter",
+      "subclass_id": "psi-warrior",
+      "level": 7,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [],
+      "definition_ids": [
+        "feature.telekinetic_thrust"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:psi-warrior-10-guarded-mind",
+      "name": "意念守护",
+      "english_name": "Guarded Mind",
+      "class_id": "fighter",
+      "subclass_id": "psi-warrior",
+      "level": 10,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [],
+      "definition_ids": [
+        "feature.guarded_mind",
+        "feature.guarded_mind_training"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:psi-warrior-15-bulwark-of-force",
+      "name": "力场壁垒",
+      "english_name": "Bulwark of Force",
+      "class_id": "fighter",
+      "subclass_id": "psi-warrior",
+      "level": 15,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [
+        "bulwark_of_force",
+        "reset_bulwark"
+      ],
+      "definition_ids": [
+        "feature.bulwark_of_force",
+        "feature.reset_bulwark"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:psi-warrior-18-telekinetic-master",
+      "name": "念力宗师",
+      "english_name": "Telekinetic Master",
+      "class_id": "fighter",
+      "subclass_id": "psi-warrior",
+      "level": 18,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [
+        "reset_telekinesis",
+        "telekinetic_attack",
+        "telekinetic_control",
+        "telekinetic_master"
+      ],
+      "definition_ids": [
+        "feature.reset_telekinesis",
+        "feature.telekinetic_attack",
+        "feature.telekinetic_control",
+        "feature.telekinetic_master",
+        "feature.telekinetic_master_training"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:abjurer-3-abjuration-savant",
+      "name": "防护学者",
+      "english_name": "Abjuration Savant",
+      "class_id": "wizard",
+      "subclass_id": "abjurer",
+      "level": 3,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:abjurer-3-arcane-ward",
+      "name": "奥术守御",
+      "english_name": "Arcane Ward",
+      "class_id": "wizard",
+      "subclass_id": "abjurer",
+      "level": 3,
+      "state": "executable",
+      "label": "已接入执行",
+      "abilities": [
+        "recharge_ward"
+      ],
+      "note": "服务端已结算；法术相关效果适用于已自动支持的法术。"
+    },
+    {
+      "id": "feature:abjurer-6-projected-ward",
+      "name": "投射守御",
+      "english_name": "Projected Ward",
+      "class_id": "wizard",
+      "subclass_id": "abjurer",
+      "level": 6,
+      "state": "executable",
+      "label": "已接入执行",
+      "abilities": [
+        "auto_projected_ward"
+      ],
+      "note": "已实现显式开关的自动响应；默认关闭，开启后按说明自动扣次数或反应，不弹逐次确认窗口。"
+    },
+    {
+      "id": "feature:abjurer-10-spell-breaker",
+      "name": "破法者",
+      "english_name": "Spell Breaker",
+      "class_id": "wizard",
+      "subclass_id": "abjurer",
+      "level": 10,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:abjurer-14-spell-resistance",
+      "name": "法术抗性",
+      "english_name": "Spell Resistance",
+      "class_id": "wizard",
+      "subclass_id": "abjurer",
+      "level": 14,
+      "state": "executable",
+      "label": "已接入执行",
+      "abilities": [],
+      "note": "服务端已结算；法术相关效果适用于已自动支持的法术。"
+    },
+    {
+      "id": "feature:diviner-3-divination-savant",
+      "name": "预言学者",
+      "english_name": "Divination Savant",
+      "class_id": "wizard",
+      "subclass_id": "diviner",
+      "level": 3,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:diviner-3-portent",
+      "name": "预兆",
+      "english_name": "Portent",
+      "class_id": "wizard",
+      "subclass_id": "diviner",
+      "level": 3,
+      "state": "executable",
+      "label": "新模板已接入",
+      "abilities": [],
+      "definition_ids": [
+        "feature.diviner_portent"
+      ],
+      "engine": "rule-contract/0.2",
+      "note": "已核对该条目的本批规则范围；由数据模板执行。属性提升沿用成长选择，非战斗叙事仍由DM裁定。"
+    },
+    {
+      "id": "feature:diviner-6-expert-divination",
+      "name": "预言专家",
+      "english_name": "Expert Divination",
+      "class_id": "wizard",
+      "subclass_id": "diviner",
+      "level": 6,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:diviner-10-the-third-eye",
+      "name": "天眼通",
+      "english_name": "The Third Eye",
+      "class_id": "wizard",
+      "subclass_id": "diviner",
+      "level": 10,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:diviner-14-greater-portent",
+      "name": "高等预兆",
+      "english_name": "Greater Portent",
+      "class_id": "wizard",
+      "subclass_id": "diviner",
+      "level": 14,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:illusionist-3-illusion-savant",
+      "name": "幻术学者",
+      "english_name": "Illusion Savant",
+      "class_id": "wizard",
+      "subclass_id": "illusionist",
+      "level": 3,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:illusionist-3-improved-illusions",
+      "name": "强化幻术",
+      "english_name": "Improved Illusions",
+      "class_id": "wizard",
+      "subclass_id": "illusionist",
+      "level": 3,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:illusionist-6-phantasmal-creatures",
+      "name": "魅影生物",
+      "english_name": "Phantasmal Creatures",
+      "class_id": "wizard",
+      "subclass_id": "illusionist",
+      "level": 6,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:illusionist-10-illusory-self",
+      "name": "幻影化形",
+      "english_name": "Illusory Self",
+      "class_id": "wizard",
+      "subclass_id": "illusionist",
+      "level": 10,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    },
+    {
+      "id": "feature:illusionist-14-illusory-reality",
+      "name": "亦真亦幻",
+      "english_name": "Illusory Reality",
+      "class_id": "wizard",
+      "subclass_id": "illusionist",
+      "level": 14,
+      "state": "reference",
+      "label": "尚未接入执行",
+      "abilities": [],
+      "note": "资料已接入；此条目尚无完整自动执行逻辑，不能仅凭名称宣告效果生效。"
+    }
+  ]
+}

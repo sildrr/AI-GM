@@ -1,0 +1,92 @@
+{
+  "source_entry": "feature:battle-master-3-combat-superiority",
+  "definition": {
+    "id": "feature.combat_superiority",
+    "kind": "feature",
+    "name": "卓越战技",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "grant",
+        "event": "passive_sync"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "grant",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "execute_maneuver",
+            "type": "battle_maneuver",
+            "spec_id": "feature.combat_superiority.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.combat_superiority",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        },
+        "duration": {
+          "kind": "permanent"
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.combat_superiority.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 3,
+    "subclass_id": "battle-master"
+  },
+  "mechanics": [
+    {
+      "id": "feature.combat_superiority.policy",
+      "kind": "battle_maneuver",
+      "applies_to": [
+        "feature.combat_superiority"
+      ],
+      "operation": "training",
+      "dice_sides": {
+        "type": "constant",
+        "value": 8
+      }
+    }
+  ],
+  "binding": {
+    "op": "passive",
+    "key": "combat_superiority",
+    "description": "卓越战技",
+    "source_complete": true,
+    "source_group": [
+      "feature.combat_superiority",
+      "feature.maneuver_ambush",
+      "feature.maneuver_bait_and_switch",
+      "feature.maneuver_commanders_strike",
+      "feature.maneuver_commanding_presence",
+      "feature.maneuver_disarming_attack",
+      "feature.maneuver_distracting_strike",
+      "feature.maneuver_evasive_footwork",
+      "feature.maneuver_feinting_attack",
+      "feature.maneuver_goading_attack",
+      "feature.maneuver_lunging_attack",
+      "feature.maneuver_maneuvering_attack",
+      "feature.maneuver_menacing_attack",
+      "feature.maneuver_parry",
+      "feature.maneuver_precision_attack",
+      "feature.maneuver_pushing_attack",
+      "feature.maneuver_rally",
+      "feature.maneuver_riposte",
+      "feature.maneuver_sweeping_attack",
+      "feature.maneuver_tactical_assessment",
+      "feature.maneuver_trip_attack"
+    ]
+  }
+}

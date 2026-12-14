@@ -1,0 +1,64 @@
+{
+  "source_entry": "feature:wiki-option-parry",
+  "definition": {
+    "id": "feature.maneuver_parry",
+    "kind": "feature",
+    "name": "格挡",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "damage_incoming",
+        "phase": "before"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "execute_maneuver",
+            "type": "battle_maneuver",
+            "spec_id": "feature.maneuver_parry.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.maneuver_parry",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.maneuver_parry.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 3,
+    "subclass_id": "battle-master"
+  },
+  "mechanics": [
+    {
+      "id": "feature.maneuver_parry.policy",
+      "kind": "battle_maneuver",
+      "applies_to": [
+        "feature.maneuver_parry"
+      ],
+      "operation": "maneuver",
+      "maneuver": "parry"
+    }
+  ],
+  "binding": {
+    "op": "maneuver",
+    "key": "maneuver_parry",
+    "description": "格挡",
+    "source_complete": true
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "source_entry": "feature:evoker-3-potent-cantrip",
+  "definition": {
+    "id": "feature.evoker_potent_cantrip",
+    "kind": "feature",
+    "name": "强力戏法",
+    "class_id": "wizard",
+    "subclass_id": "evoker",
+    "minimum_class_level": 3,
+    "parameters": [],
+    "triggers": [{"id": "grant", "event": "passive_sync"}],
+    "programs": [{"id": "record", "trigger": "grant", "target": {"entity": "self"}, "costs": [], "duration": {"kind": "permanent"}, "stacking": {"group": "feature.passive", "policy": "replace_same_source", "identity": ["definition_id", "target_id"]}, "steps": [{"id": "complete", "type": "complete", "outcome": "completed"}]}],
+    "mechanic_ids": []
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "passive",
+    "key": "evoker-potent-cantrip",
+    "description": "塑能师戏法的豁免成功效果由现有施法运行时处理；来源模板已登记。",
+    "source_complete": false
+  }
+}

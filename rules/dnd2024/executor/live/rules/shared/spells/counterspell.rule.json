@@ -1,0 +1,176 @@
+{
+  "source_entry": "spell:counterspell",
+  "definition": {
+    "id": "spell.counterspell",
+    "kind": "spell",
+    "name": "反制法术",
+    "level": 3,
+    "school": "abjuration",
+    "classes": [
+      "sorcerer",
+      "warlock",
+      "wizard"
+    ],
+    "components": {
+      "verbal": false,
+      "somatic": true,
+      "material": false,
+      "focus_substitution": false
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 1
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 3,
+        "maximum": 9,
+        "supply_at": "window",
+        "required": false
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 60
+          },
+          "requires_sight": true,
+          "relation": "other"
+        },
+        "costs": [
+          {
+            "id": "reaction",
+            "kind": "reaction",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "save",
+            "type": "test",
+            "kind": "save",
+            "subject": "target",
+            "ability": "con",
+            "dc": {
+              "type": "reference",
+              "path": "actor.spell_dc"
+            },
+            "tags": [
+              "spell"
+            ]
+          },
+          {
+            "id": "failed",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "not",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "roll.save.success"
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "interrupt",
+                "type": "alter_effect",
+                "spec_id": "spell.counterspell.interrupt",
+                "effect_reference": {
+                  "type": "reference",
+                  "path": "event.triggering_event_id"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": [
+      "spell.counterspell.interrupt"
+    ],
+    "reactions": [
+      {
+        "id": "casting",
+        "event": "spell_declared",
+        "subject": "any",
+        "conditions": [
+          {
+            "type": "reference",
+            "path": "event.cast_has_components"
+          }
+        ],
+        "bindings": {
+          "recipient": {
+            "type": "reference",
+            "path": "event.actor_id"
+          }
+        }
+      }
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.counterspell.interrupt",
+      "kind": "dispel_suppression",
+      "applies_to": [
+        "spell.counterspell"
+      ],
+      "operation": "interrupt_cast",
+      "slot_on_interrupt": "refund_to_caster",
+      "preserves_instance": false
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "counterspell",
+    "description": "反制法术",
+    "source_complete": true,
+    "source_group": [
+      "spell.counterspell"
+    ]
+  }
+}

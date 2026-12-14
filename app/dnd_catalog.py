@@ -90,13 +90,18 @@ SRD_SPELL_NAMES_ZH = {
 }
 
 
+def content_path():
+    local = ROOT / "content.json"
+    return local if local.is_file() else ROOT / "content.public.json"
+
+
 @lru_cache
 def spells():
     base = json.loads((ROOT / "spells.json").read_text())
     for spell in base:
         if name := SRD_SPELL_NAMES_ZH.get(spell["id"]):
             spell.setdefault("name_zh", name)
-    path = ROOT / "content.json"
+    path = content_path()
     if not path.exists():
         return base
     content = json.loads(path.read_text())["entries"]

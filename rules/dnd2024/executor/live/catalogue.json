@@ -1,0 +1,112 @@
+{
+  "catalogue.phantom_steed": {
+    "id": "catalogue.phantom_steed", "name": "幻影坐骑", "edition": "2024", "source_entry": "spell:phantom-steed", "hp": 13, "ac": 10,
+    "abilities": {"str": 18, "dex": 14, "con": 12, "int": 2, "wis": 12, "cha": 7}, "speed": 100, "size": 3, "creature_type": "fey",
+    "skills": [], "saves": [], "proficiency": 2, "senses": {}, "languages": [], "can_speak": false,
+    "equipment_slots": [], "resistances": [], "immunities": [], "attacks": []
+  },
+  "catalogue.unseen_servant": {
+    "id": "catalogue.unseen_servant", "name": "隐形仆役", "edition": "2024", "source_entry": "spell:unseen-servant", "hp": 1, "ac": 10,
+    "abilities": {"str": 2, "dex": 10, "con": 10, "int": 6, "wis": 10, "cha": 1}, "speed": 15, "size": 1, "creature_type": "construct",
+    "skills": [], "saves": [], "proficiency": 2, "senses": {}, "languages": [], "can_speak": false,
+    "equipment_slots": [], "resistances": [], "immunities": [], "attacks": []
+  },
+  "catalogue.owl": {
+    "id": "catalogue.owl",
+    "name": "猫头鹰",
+    "edition": "2024",
+    "source_entry": "monster:owl",
+    "hp": 1,
+    "ac": 11,
+    "abilities": {"str": 3, "dex": 13, "con": 8, "int": 2, "wis": 12, "cha": 7},
+    "speed": 5,
+    "size": 0,
+    "creature_type": "beast",
+    "skills": ["perception", "stealth"],
+    "saves": [],
+    "proficiency": 2,
+    "senses": {"darkvision": 120},
+    "languages": [],
+    "can_speak": false,
+    "equipment_slots": [],
+    "resistances": [],
+    "immunities": [],
+    "attacks": [{"id": "talons", "name": "爪", "bonus": 3, "damage": "1d4", "damage_type": "slashing", "range": [5, 5]}]
+  },
+  "catalogue.cat": {
+    "id": "catalogue.cat",
+    "name": "猫",
+    "edition": "2024",
+    "source_entry": "monster:cat",
+    "hp": 2,
+    "ac": 12,
+    "abilities": {"str": 3, "dex": 15, "con": 10, "int": 3, "wis": 12, "cha": 7},
+    "speed": 40,
+    "size": 0,
+    "creature_type": "beast",
+    "skills": ["perception", "stealth"],
+    "saves": [],
+    "proficiency": 2,
+    "senses": {"darkvision": 60},
+    "languages": [],
+    "can_speak": false,
+    "equipment_slots": [],
+    "resistances": [],
+    "immunities": [],
+    "attacks": [{"id": "scratch", "name": "抓挠", "bonus": 4, "damage": "1d4", "damage_type": "slashing", "range": [5, 5]}]
+  },
+  "catalogue.bat": {
+    "id": "catalogue.bat", "name": "蝙蝠", "edition": "2024", "source_entry": "monster:bat", "hp": 1, "ac": 12,
+    "abilities": {"str": 2, "dex": 15, "con": 8, "int": 2, "wis": 12, "cha": 4}, "speed": 5, "size": 0, "creature_type": "beast",
+    "skills": ["perception", "stealth"], "saves": [], "proficiency": 2, "senses": {"blindsight": 60}, "languages": [], "can_speak": false,
+    "equipment_slots": [], "resistances": [], "immunities": [], "attacks": [{"id": "bite", "name": "啮咬", "bonus": 4, "damage": "1d4", "damage_type": "piercing", "range": [5, 5]}]
+  },
+  "catalogue.frog": {
+    "id": "catalogue.frog", "name": "青蛙", "edition": "2024", "source_entry": "monster:frog", "hp": 1, "ac": 11,
+    "abilities": {"str": 1, "dex": 13, "con": 8, "int": 1, "wis": 8, "cha": 3}, "speed": 20, "size": 0, "creature_type": "beast",
+    "skills": ["perception", "stealth"], "saves": [], "proficiency": 2, "senses": {}, "languages": [], "can_speak": false,
+    "equipment_slots": [], "resistances": [], "immunities": [], "attacks": [{"id": "bite", "name": "啮咬", "bonus": 3, "damage": "1d4", "damage_type": "piercing", "range": [5, 5]}]
+  },
+  "catalogue.hawk": {
+    "id": "catalogue.hawk", "name": "隼", "edition": "2024", "source_entry": "monster:hawk", "hp": 1, "ac": 12,
+    "abilities": {"str": 5, "dex": 16, "con": 8, "int": 2, "wis": 14, "cha": 6}, "speed": 10, "size": 0, "creature_type": "beast",
+    "skills": ["perception"], "saves": [], "proficiency": 2, "senses": {}, "languages": [], "can_speak": false,
+    "equipment_slots": [], "resistances": [], "immunities": [], "attacks": [{"id": "beak", "name": "喙", "bonus": 5, "damage": "1d4", "damage_type": "piercing", "range": [5, 5]}]
+  },
+  "catalogue.lizard": {
+    "id": "catalogue.lizard", "name": "蜥蜴", "edition": "2024", "source_entry": "monster:lizard", "hp": 2, "ac": 10,
+    "abilities": {"str": 2, "dex": 11, "con": 10, "int": 1, "wis": 8, "cha": 3}, "speed": 20, "size": 0, "creature_type": "beast",
+    "skills": [], "saves": [], "proficiency": 2, "senses": {}, "languages": [], "can_speak": false,
+    "equipment_slots": [], "resistances": [], "immunities": [], "attacks": [{"id": "bite", "name": "啮咬", "bonus": 2, "damage": "1d4", "damage_type": "piercing", "range": [5, 5]}]
+  },
+  "catalogue.rat": {
+    "id": "catalogue.rat", "name": "老鼠", "edition": "2024", "source_entry": "monster:rat", "hp": 1, "ac": 10,
+    "abilities": {"str": 2, "dex": 11, "con": 9, "int": 2, "wis": 10, "cha": 4}, "speed": 20, "size": 0, "creature_type": "beast",
+    "skills": ["perception"], "saves": [], "proficiency": 2, "senses": {"darkvision": 30}, "languages": [], "can_speak": false,
+    "equipment_slots": [], "resistances": [], "immunities": [], "attacks": [{"id": "bite", "name": "啮咬", "bonus": 2, "damage": "1d4", "damage_type": "piercing", "range": [5, 5]}]
+  },
+  "catalogue.octopus": {
+    "id": "catalogue.octopus", "name": "章鱼", "edition": "2024", "source_entry": "monster:octopus", "hp": 3, "ac": 12,
+    "abilities": {"str": 4, "dex": 15, "con": 11, "int": 2, "wis": 10, "cha": 4}, "speed": 5, "size": 1, "creature_type": "beast",
+    "skills": ["stealth"], "saves": [], "proficiency": 2, "senses": {"darkvision": 30}, "languages": [], "can_speak": false,
+    "equipment_slots": [], "resistances": [], "immunities": [], "attacks": [{"id": "tentacles", "name": "触手", "bonus": 4, "damage": "1d4", "damage_type": "bludgeoning", "range": [5, 5]}]
+  },
+  "catalogue.raven": {
+    "id": "catalogue.raven", "name": "渡鸦", "edition": "2024", "source_entry": "monster:raven", "hp": 2, "ac": 12,
+    "abilities": {"str": 2, "dex": 14, "con": 10, "int": 5, "wis": 13, "cha": 6}, "speed": 10, "size": 0, "creature_type": "beast",
+    "skills": ["perception"], "saves": [], "proficiency": 2, "senses": {}, "languages": [], "can_speak": false,
+    "equipment_slots": [], "resistances": [], "immunities": [], "attacks": [{"id": "beak", "name": "喙", "bonus": 4, "damage": "1d4", "damage_type": "piercing", "range": [5, 5]}]
+  },
+  "catalogue.spider": {
+    "id": "catalogue.spider", "name": "蜘蛛", "edition": "2024", "source_entry": "monster:spider", "hp": 1, "ac": 12,
+    "abilities": {"str": 2, "dex": 14, "con": 8, "int": 1, "wis": 10, "cha": 2}, "speed": 20, "size": 0, "creature_type": "beast",
+    "skills": ["stealth"], "saves": [], "proficiency": 2, "senses": {"darkvision": 30}, "languages": [], "can_speak": false,
+    "equipment_slots": [], "resistances": [], "immunities": [], "attacks": [{"id": "bite", "name": "啮咬", "bonus": 4, "damage": "1d4", "damage_type": "piercing", "range": [5, 5]}]
+  },
+  "catalogue.weasel": {
+    "id": "catalogue.weasel", "name": "鼬", "edition": "2024", "source_entry": "monster:weasel", "hp": 1, "ac": 13,
+    "abilities": {"str": 3, "dex": 16, "con": 8, "int": 2, "wis": 12, "cha": 3}, "speed": 30, "size": 0, "creature_type": "beast",
+    "skills": ["acrobatics", "perception", "stealth"], "saves": [], "proficiency": 2, "senses": {"darkvision": 60}, "languages": [], "can_speak": false,
+    "equipment_slots": [], "resistances": [], "immunities": [], "attacks": [{"id": "bite", "name": "啮咬", "bonus": 5, "damage": "1d4", "damage_type": "piercing", "range": [5, 5]}]
+  }
+}

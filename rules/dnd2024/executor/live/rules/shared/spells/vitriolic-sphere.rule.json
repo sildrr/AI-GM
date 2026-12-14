@@ -1,0 +1,308 @@
+{
+  "source_entry": "spell:vitriolic-sphere",
+  "definition": {
+    "id": "spell.vitriolic_sphere",
+    "kind": "spell",
+    "name": "浓酸球",
+    "level": 4,
+    "school": "evocation",
+    "classes": [
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "point",
+        "kind": "point",
+        "label": "浓酸球爆炸中心"
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 4,
+        "maximum": 9
+      },
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "延迟伤害接收者",
+        "maximum": 100,
+        "required": false,
+        "supply_at": "window"
+      },
+      {
+        "id": "sculpt",
+        "kind": "actor",
+        "label": "塑形法术保护目标",
+        "required": false,
+        "minimum": 0,
+        "maximum": 10
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "area",
+          "minimum": 0,
+          "maximum": {
+            "type": "constant",
+            "value": 100
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 150
+          },
+          "area": {
+            "shape": "sphere",
+            "origin": "point",
+            "point_parameter": "point",
+            "radius_ft": 20,
+            "include_origin": true
+          }
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "acid_damage",
+            "type": "roll",
+            "count": {
+              "type": "operation",
+              "op": "add",
+              "args": [
+                {
+                  "type": "constant",
+                  "value": 10
+                },
+                {
+                  "type": "operation",
+                  "op": "multiply",
+                  "args": [
+                    {
+                      "type": "constant",
+                      "value": 2
+                    },
+                    {
+                      "type": "operation",
+                      "op": "subtract",
+                      "args": [
+                        {
+                          "type": "reference",
+                          "path": "choice.slot"
+                        },
+                        {
+                          "type": "constant",
+                          "value": 4
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "sides": 4,
+            "add": {
+              "type": "constant",
+              "value": 0
+            },
+            "sharing": "per_cast"
+          },
+          {
+            "id": "each",
+            "type": "for_each_target",
+            "steps": [
+              {
+                "id": "save",
+                "type": "test",
+                "kind": "save",
+                "subject": "target",
+                "ability": "dex",
+                "dc": {
+                  "type": "reference",
+                  "path": "actor.spell_dc"
+                },
+                "tags": [
+                  "spell"
+                ]
+              },
+              {
+                "id": "resolve_save",
+                "type": "branch",
+                "condition": {
+                  "type": "reference",
+                  "path": "roll.save.success"
+                },
+                "then": [
+                  {
+                    "id": "half",
+                    "type": "damage",
+                    "subject": "target",
+                    "amount": {
+                      "type": "operation",
+                      "op": "floor",
+                      "args": [
+                        {
+                          "type": "operation",
+                          "op": "divide",
+                          "args": [
+                            {
+                              "type": "reference",
+                              "path": "roll.acid_damage.total"
+                            },
+                            {
+                              "type": "constant",
+                              "value": 2
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "damage_type": "acid"
+                  }
+                ],
+                "otherwise": [
+                  {
+                    "id": "damage",
+                    "type": "damage",
+                    "subject": "target",
+                    "amount": {
+                      "type": "reference",
+                      "path": "roll.acid_damage.total"
+                    },
+                    "damage_type": "acid"
+                  },
+                  {
+                    "id": "delay",
+                    "type": "ongoing_effect",
+                    "operation": "install",
+                    "spec_id": "spell.vitriolic_sphere.delayed"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "later",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "requires_line_of_effect": false
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "residual_acid",
+            "type": "roll",
+            "count": {
+              "type": "constant",
+              "value": 5
+            },
+            "sides": 4,
+            "add": {
+              "type": "constant",
+              "value": 0
+            }
+          },
+          {
+            "id": "damage",
+            "type": "damage",
+            "subject": "target",
+            "amount": {
+              "type": "reference",
+              "path": "roll.residual_acid.total"
+            },
+            "damage_type": "acid"
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": [
+      "spell.vitriolic_sphere.delayed"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.vitriolic_sphere.delayed",
+      "kind": "ongoing_effects",
+      "applies_to": [
+        "spell.vitriolic_sphere"
+      ],
+      "source_definition_id": "spell.vitriolic_sphere",
+      "duration": {
+        "kind": "rounds",
+        "amount": {
+          "type": "constant",
+          "value": 1
+        },
+        "tick": "target_turn_end"
+      },
+      "outside_combat_timeout": "resolve_ended_callback",
+      "callbacks": [
+        {
+          "event": "turn_end",
+          "program": "later"
+        },
+        {
+          "event": "ended",
+          "program": "later"
+        }
+      ]
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "vitriolic-sphere",
+    "description": "浓酸球",
+    "source_complete": true,
+    "source_group": [
+      "spell.vitriolic_sphere"
+    ]
+  }
+}

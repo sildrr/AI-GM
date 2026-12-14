@@ -1,0 +1,133 @@
+{
+  "source_entry": "spell:healing-word",
+  "definition": {
+    "id": "spell.healing_word",
+    "kind": "spell",
+    "name": "治疗真言",
+    "level": 1,
+    "school": "abjuration",
+    "classes": [
+      "cleric",
+      "druid",
+      "bard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": false,
+      "material": false
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "选择治疗目标",
+        "minimum": 1,
+        "maximum": 1
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 1,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "range_ft": {
+            "type": "constant",
+            "value": 60
+          },
+          "requires_sight": true
+        },
+        "costs": [
+          {
+            "id": "bonus",
+            "kind": "bonus",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "healing",
+            "type": "roll",
+            "count": {
+              "type": "operation",
+              "op": "multiply",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "choice.slot"
+                },
+                {
+                  "type": "constant",
+                  "value": 2
+                }
+              ]
+            },
+            "sides": 4,
+            "add": {
+              "type": "reference",
+              "path": "actor.spellcasting.modifier"
+            }
+          },
+          {
+            "id": "heal",
+            "type": "heal",
+            "subject": "target",
+            "amount": {
+              "type": "operation",
+              "op": "max",
+              "args": [
+                {
+                  "type": "constant",
+                  "value": 0
+                },
+                {
+                  "type": "reference",
+                  "path": "roll.healing.total"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "binding": {
+    "op": "cast",
+    "key": "healing-word",
+    "description": "治疗真言"
+  }
+}

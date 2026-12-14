@@ -1,0 +1,60 @@
+{
+  "source_entry": "spell:witch-bolt",
+  "mechanics": [],
+  "definition": {
+    "id": "action.witch_bolt_pulse",
+    "name": "巫术箭：持续电击",
+    "kind": "action",
+    "tags": [
+      "magic"
+    ],
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "mechanic_ids": [
+      "spell.witch_bolt.link"
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "bonus",
+            "kind": "bonus",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "pulse",
+            "type": "ongoing_effect",
+            "operation": "continue",
+            "spec_id": "spell.witch_bolt.link"
+          }
+        ]
+      }
+    ]
+  },
+  "binding": {
+    "op": "feature",
+    "key": "witch_bolt_pulse",
+    "combat_only": true,
+    "source_complete": true,
+    "description": "对巫术箭的原目标造成1d12闪电伤害，不再消耗法术位或重新施法。",
+    "source_group": [
+      "spell.witch_bolt",
+      "action.witch_bolt_pulse"
+    ]
+  }
+}

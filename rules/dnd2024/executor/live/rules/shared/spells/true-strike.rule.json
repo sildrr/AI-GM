@@ -1,0 +1,138 @@
+{
+  "source_entry": "spell:true-strike",
+  "definition": {
+    "id": "spell.true_strike",
+    "kind": "spell",
+    "name": "克敌先击",
+    "level": 0,
+    "school": "divination",
+    "classes": [
+      "bard",
+      "artificer",
+      "sorcerer",
+      "wizard",
+      "warlock"
+    ],
+    "components": {
+      "verbal": false,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": false
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "target",
+        "kind": "actor",
+        "label": "攻击目标",
+        "minimum": 1,
+        "maximum": 1
+      },
+      {
+        "id": "weapon",
+        "kind": "text",
+        "label": "持握且熟练的武器"
+      },
+      {
+        "id": "damage_type",
+        "kind": "option",
+        "label": "伤害类型",
+        "options": [
+          "weapon",
+          "radiant"
+        ]
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "target",
+          "relation": "other"
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "strike",
+            "type": "weapon_attack",
+            "ability": "spellcasting",
+            "spell_attack": true,
+            "extra_damage_dice": {
+              "type": "scale",
+              "input": {
+                "type": "reference",
+                "path": "actor.level"
+              },
+              "thresholds": [
+                {
+                  "at_least": 1,
+                  "value": {
+                    "type": "constant",
+                    "value": 0
+                  }
+                },
+                {
+                  "at_least": 5,
+                  "value": {
+                    "type": "constant",
+                    "value": 1
+                  }
+                },
+                {
+                  "at_least": 11,
+                  "value": {
+                    "type": "constant",
+                    "value": 2
+                  }
+                },
+                {
+                  "at_least": 17,
+                  "value": {
+                    "type": "constant",
+                    "value": 3
+                  }
+                }
+              ],
+              "default": {
+                "type": "constant",
+                "value": 0
+              }
+            },
+            "extra_damage_sides": 6
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": []
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "cast",
+    "key": "true-strike",
+    "description": "克敌先击",
+    "source_complete": true,
+    "source_group": [
+      "spell.true_strike"
+    ]
+  }
+}

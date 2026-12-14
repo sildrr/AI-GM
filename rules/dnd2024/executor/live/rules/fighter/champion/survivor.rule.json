@@ -1,0 +1,90 @@
+{
+  "source_entry": "feature:champion-18-survivor",
+  "definition": {
+    "id": "feature.survivor",
+    "kind": "feature",
+    "name": "生还者",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "grant",
+        "event": "passive_sync"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "grant",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "install",
+            "type": "apply_martial_training",
+            "spec_id": "feature.survivor.policy"
+          }
+        ],
+        "duration": {
+          "kind": "permanent"
+        },
+        "stacking": {
+          "group": "feature.survivor",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.survivor.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 18,
+    "subclass_id": "champion"
+  },
+  "mechanics": [
+    {
+      "id": "feature.survivor.policy",
+      "kind": "martial_training",
+      "applies_to": [
+        "feature.survivor"
+      ],
+      "death_save_advantage": true,
+      "death_save_restore_threshold": 18,
+      "bloodied_turn_start_healing": {
+        "type": "operation",
+        "op": "max",
+        "args": [
+          {
+            "type": "constant",
+            "value": 0
+          },
+          {
+            "type": "operation",
+            "op": "add",
+            "args": [
+              {
+                "type": "constant",
+                "value": 5
+              },
+              {
+                "type": "reference",
+                "path": "actor.con_mod"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "binding": {
+    "op": "passive",
+    "key": "survivor",
+    "description": "Survivor",
+    "source_complete": true
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "source_entry": "feature:fighter-5-tactical-shift",
+  "definition": {
+    "id": "feature.tactical_shift",
+    "kind": "feature",
+    "name": "战术转进",
+    "parameters": [
+      {
+        "id": "destination",
+        "kind": "point",
+        "label": "战术转进落点（坐标）",
+        "supply_at": "window"
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "feature_used",
+        "subject": "owner",
+        "optional": true,
+        "conditions": [
+          {
+            "type": "operation",
+            "op": "eq",
+            "args": [
+              {
+                "type": "reference",
+                "path": "event.feature_id"
+              },
+              {
+                "type": "constant",
+                "value": "feature.second_wind"
+              }
+            ]
+          },
+          {
+            "type": "operation",
+            "op": "gt",
+            "args": [
+              {
+                "type": "reference",
+                "path": "actor.speed.current"
+              },
+              {
+                "type": "constant",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "shift",
+            "type": "move",
+            "subject": "actor",
+            "mode": "walk",
+            "distance_ft": {
+              "type": "operation",
+              "op": "divide",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "actor.speed.current"
+                },
+                {
+                  "type": "constant",
+                  "value": 2
+                }
+              ]
+            },
+            "destination_parameter": "destination",
+            "provokes_opportunity": false,
+            "uses_movement_budget": false
+          }
+        ],
+        "stacking": {
+          "group": "feature.tactical_shift",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [],
+    "class_id": "fighter",
+    "minimum_class_level": 5
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "event",
+    "key": "tactical_shift",
+    "description": "战术转进",
+    "source_complete": true
+  }
+}

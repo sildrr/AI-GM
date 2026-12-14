@@ -1,0 +1,268 @@
+{
+  "source_entry": "spell:web",
+  "definition": {
+    "id": "spell.web",
+    "kind": "spell",
+    "name": "蛛网术",
+    "level": 2,
+    "school": "conjuration",
+    "classes": [
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "point",
+        "kind": "point",
+        "label": "蛛网区域中心"
+      },
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "蛛网触发生物",
+        "required": false,
+        "maximum": 100,
+        "supply_at": "window"
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 2,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "area",
+          "minimum": 0,
+          "maximum": {
+            "type": "constant",
+            "value": 100
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 60
+          },
+          "area": {
+            "shape": "cube",
+            "origin": "point",
+            "point_parameter": "point",
+            "length_ft": 20,
+            "include_origin": true
+          }
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "webs",
+            "type": "create_zone",
+            "spec_id": "spell.web.zone",
+            "point_parameter": "point"
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 3600
+          },
+          "concentration": true
+        },
+        "stacking": {
+          "group": "spell.web",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      },
+      {
+        "id": "entangle",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "requires_line_of_effect": false
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "save",
+            "type": "test",
+            "kind": "save",
+            "subject": "target",
+            "ability": "dex",
+            "dc": {
+              "type": "reference",
+              "path": "actor.spell_dc"
+            },
+            "tags": [
+              "spell"
+            ]
+          },
+          {
+            "id": "failed",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "not",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "roll.save.success"
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "restrain",
+                "type": "condition",
+                "subject": "target",
+                "operation": "add",
+                "condition": "restrained",
+                "bound_zone": {
+                  "type": "reference",
+                  "path": "event.effect.id"
+                }
+              }
+            ]
+          }
+        ],
+        "duration": {
+          "kind": "permanent"
+        },
+        "stacking": {
+          "group": "spell.web",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "spell.web.zone"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.web.zone",
+      "kind": "persistent_zones",
+      "applies_to": [
+        "spell.web",
+        "action.web_escape"
+      ],
+      "source_definition_id": "spell.web",
+      "geometry": {
+        "shape": "cube",
+        "origin": "point",
+        "point_parameter": "point",
+        "length_ft": 20,
+        "include_origin": true
+      },
+      "anchor": "fixed",
+      "surface_depth_ft": 5,
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 3600
+        },
+        "concentration": true
+      },
+      "affects": [
+        "creature"
+      ],
+      "movement": "difficult",
+      "sight": "obscured",
+      "escape": {
+        "action_id": "action.web_escape",
+        "condition": "restrained",
+        "ability": "str",
+        "skill": "athletics",
+        "dc": {
+          "type": "reference",
+          "path": "actor.spell_dc"
+        }
+      },
+      "callbacks": [
+        {
+          "event": "enter",
+          "program": "entangle",
+          "limit": {
+            "count": 1,
+            "scope": "turn",
+            "key_by": [
+              {
+                "type": "reference",
+                "path": "target.id"
+              }
+            ]
+          }
+        },
+        {
+          "event": "turn_start",
+          "program": "entangle"
+        }
+      ]
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "web",
+    "description": "蛛网术",
+    "source_complete": false,
+    "source_group": [
+      "spell.web",
+      "action.web_escape"
+    ]
+  }
+}

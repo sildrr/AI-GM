@@ -1,0 +1,276 @@
+{
+  "source_entry": "spell:enlarge-reduce",
+  "definition": {
+    "id": "spell.enlarge_reduce",
+    "kind": "spell",
+    "name": "变巨/缩小术",
+    "level": 2,
+    "school": "transmutation",
+    "classes": [
+      "bard",
+      "druid",
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 1
+      },
+      {
+        "id": "effect",
+        "kind": "option",
+        "label": "效果",
+        "options": [
+          "enlarge",
+          "reduce"
+        ]
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 2,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 30
+          },
+          "willing": true
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "components",
+            "type": "consume_components",
+            "spec_id": "spell.enlarge_reduce.components"
+          },
+          {
+            "id": "enlarge",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "eq",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "choice.effect"
+                },
+                {
+                  "type": "constant",
+                  "value": "enlarge"
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "apply_enlarge",
+                "type": "ongoing_effect",
+                "operation": "install",
+                "spec_id": "spell.enlarge_reduce.enlarge",
+                "subject": "target"
+              }
+            ]
+          },
+          {
+            "id": "reduce",
+            "type": "branch",
+            "condition": {
+              "type": "operation",
+              "op": "eq",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "choice.effect"
+                },
+                {
+                  "type": "constant",
+                  "value": "reduce"
+                }
+              ]
+            },
+            "then": [
+              {
+                "id": "apply_reduce",
+                "type": "ongoing_effect",
+                "operation": "install",
+                "spec_id": "spell.enlarge_reduce.reduce",
+                "subject": "target"
+              }
+            ]
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 60
+          },
+          "concentration": true
+        },
+        "stacking": {
+          "group": "spell.enlarge_reduce",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "spell.enlarge_reduce.components",
+      "spell.enlarge_reduce.enlarge",
+      "spell.enlarge_reduce.reduce"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.enlarge_reduce.components",
+      "kind": "material_casting",
+      "applies_to": [
+        "spell.enlarge_reduce"
+      ],
+      "verbal": true,
+      "somatic": true,
+      "free_hand": "focus_hand_allowed",
+      "requirements": [
+        {
+          "id": "powdered_iron",
+          "tags": [
+            "material.enlarge_reduce"
+          ],
+          "quantity": 1,
+          "consumed": false,
+          "allow_focus": true
+        }
+      ],
+      "consume_at": "attempt",
+      "inventory_owner": "caster",
+      "failure_releases_reservation": true
+    },
+    {
+      "id": "spell.enlarge_reduce.enlarge",
+      "kind": "ongoing_effects",
+      "applies_to": [
+        "spell.enlarge_reduce"
+      ],
+      "source_definition_id": "spell.enlarge_reduce",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 60
+        },
+        "concentration": true
+      },
+      "test_modifiers": [
+        {
+          "kinds": [
+            "check",
+            "save"
+          ],
+          "abilities": [
+            "str"
+          ],
+          "mode": "advantage"
+        }
+      ]
+    },
+    {
+      "id": "spell.enlarge_reduce.reduce",
+      "kind": "ongoing_effects",
+      "applies_to": [
+        "spell.enlarge_reduce"
+      ],
+      "source_definition_id": "spell.enlarge_reduce",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 60
+        },
+        "concentration": true
+      },
+      "test_modifiers": [
+        {
+          "kinds": [
+            "check",
+            "save"
+          ],
+          "abilities": [
+            "str"
+          ],
+          "mode": "disadvantage"
+        }
+      ],
+      "damage_roll_penalty": {
+        "count": 1,
+        "sides": 4
+      }
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "enlarge-reduce",
+    "description": "变巨/缩小术",
+    "source_complete": false,
+    "source_group": [
+      "spell.enlarge_reduce"
+    ]
+  }
+}

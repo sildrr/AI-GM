@@ -1,0 +1,21 @@
+{
+  "source_entry": "feature:wizard-1-spellcasting",
+  "definition": {
+    "id": "feature.wizard_spellcasting",
+    "kind": "feature",
+    "name": "施法",
+    "class_id": "wizard",
+    "minimum_class_level": 1,
+    "parameters": [],
+    "triggers": [{"id": "grant", "event": "passive_sync"}],
+    "programs": [{"id": "record", "trigger": "grant", "target": {"entity": "self"}, "costs": [], "duration": {"kind": "permanent"}, "stacking": {"group": "feature.passive", "policy": "replace_same_source", "identity": ["definition_id", "target_id"]}, "steps": [{"id": "record", "type": "complete", "outcome": "completed"}]}],
+    "mechanic_ids": []
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "passive",
+    "key": "wizard-1-spellcasting",
+    "description": "通过法书准备法师法术并使用智力施法；法书、准备数量和法术位成长沿用现有施法后端，待统一资源模型接入。",
+    "source_complete": false
+  }
+}

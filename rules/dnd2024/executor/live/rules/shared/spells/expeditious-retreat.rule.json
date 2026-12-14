@@ -1,0 +1,168 @@
+{
+  "source_entry": "spell:expeditious-retreat",
+  "definition": {
+    "id": "spell.expeditious_retreat",
+    "kind": "spell",
+    "name": "脚底抹油",
+    "level": 1,
+    "school": "transmutation",
+    "classes": [
+      "sorcerer",
+      "warlock",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": false,
+      "focus_substitution": false
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 1,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "bonus",
+            "kind": "bonus",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "movement",
+            "type": "grant_budget",
+            "subject": "actor",
+            "budget": "movement",
+            "amount": {
+              "type": "reference",
+              "path": "actor.speed.maximum"
+            },
+            "allowed_actions": [
+              "move"
+            ]
+          },
+          {
+            "id": "control",
+            "type": "ongoing_effect",
+            "operation": "install",
+            "spec_id": "spell.expeditious_retreat.dash",
+            "subject": "actor"
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 600
+          },
+          "concentration": true
+        },
+        "stacking": {
+          "group": "spell.expeditious_retreat",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      },
+      {
+        "id": "dash",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "movement",
+            "type": "grant_budget",
+            "subject": "actor",
+            "budget": "movement",
+            "amount": {
+              "type": "reference",
+              "path": "actor.speed.maximum"
+            },
+            "allowed_actions": [
+              "move"
+            ]
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": [
+      "spell.expeditious_retreat.dash"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.expeditious_retreat.dash",
+      "kind": "ongoing_effects",
+      "applies_to": [
+        "spell.expeditious_retreat",
+        "action.expeditious_retreat_dash"
+      ],
+      "source_definition_id": "spell.expeditious_retreat",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 600
+        },
+        "concentration": true
+      },
+      "continuation_action": "action.expeditious_retreat_dash",
+      "continuation_program": "dash",
+      "subsequent_turns_only": false
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "expeditious-retreat",
+    "description": "脚底抹油",
+    "source_complete": true,
+    "source_group": [
+      "spell.expeditious_retreat",
+      "action.expeditious_retreat_dash"
+    ]
+  }
+}

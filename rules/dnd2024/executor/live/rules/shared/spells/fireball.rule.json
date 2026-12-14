@@ -1,0 +1,205 @@
+{
+  "source_entry": "spell:fireball",
+  "definition": {
+    "id": "spell.fireball",
+    "kind": "spell",
+    "name": "火球术",
+    "level": 3,
+    "school": "evocation",
+    "classes": [
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "point",
+        "kind": "point",
+        "label": "区域中心"
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 3,
+        "maximum": 9
+      },
+      {
+        "id": "sculpt",
+        "kind": "actor",
+        "label": "塑形法术保护目标",
+        "required": false,
+        "minimum": 0,
+        "maximum": 10
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "area",
+          "minimum": 0,
+          "maximum": {
+            "type": "constant",
+            "value": 100
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 150
+          },
+          "area": {
+            "shape": "sphere",
+            "origin": "point",
+            "point_parameter": "point",
+            "radius_ft": 20,
+            "include_origin": true
+          }
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "damage_roll",
+            "type": "roll",
+            "count": {
+              "type": "operation",
+              "op": "add",
+              "args": [
+                {
+                  "type": "constant",
+                  "value": 5
+                },
+                {
+                  "type": "reference",
+                  "path": "choice.slot"
+                }
+              ]
+            },
+            "sides": 6,
+            "add": {
+              "type": "constant",
+              "value": 0
+            },
+            "sharing": "per_cast"
+          },
+          {
+            "id": "each",
+            "type": "for_each_target",
+            "steps": [
+              {
+                "id": "save",
+                "type": "test",
+                "kind": "save",
+                "subject": "target",
+                "ability": "dex",
+                "dc": {
+                  "type": "reference",
+                  "path": "actor.spell_dc"
+                },
+                "tags": [
+                  "spell"
+                ]
+              },
+              {
+                "id": "resolve_save",
+                "type": "branch",
+                "condition": {
+                  "type": "reference",
+                  "path": "roll.save.success"
+                },
+                "then": [
+                  {
+                    "id": "half",
+                    "type": "damage",
+                    "subject": "target",
+                    "amount": {
+                      "type": "operation",
+                      "op": "floor",
+                      "args": [
+                        {
+                          "type": "operation",
+                          "op": "divide",
+                          "args": [
+                            {
+                              "type": "reference",
+                              "path": "roll.damage_roll.total"
+                            },
+                            {
+                              "type": "constant",
+                              "value": 2
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "damage_type": "fire"
+                  }
+                ],
+                "otherwise": [
+                  {
+                    "id": "damage",
+                    "type": "damage",
+                    "subject": "target",
+                    "amount": {
+                      "type": "reference",
+                      "path": "roll.damage_roll.total"
+                    },
+                    "damage_type": "fire"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": []
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "cast",
+    "key": "fireball",
+    "description": "火球术",
+    "source_complete": false,
+    "source_group": [
+      "spell.fireball"
+    ]
+  }
+}

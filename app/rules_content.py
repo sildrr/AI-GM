@@ -14,7 +14,7 @@ CLASS_STYLES = {
 
 @lru_cache
 def data():
-    return json.loads((cat.ROOT / "content.json").read_text())
+    return json.loads(cat.content_path().read_text())
 
 
 @lru_cache

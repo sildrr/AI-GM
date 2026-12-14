@@ -1,0 +1,44 @@
+{
+  "source_entry": "feature:wizard-20-signature-spells",
+  "definition": {
+    "id": "feature.wizard_signature_spells",
+    "kind": "feature",
+    "name": "招牌法术",
+    "class_id": "wizard",
+    "minimum_class_level": 20,
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "grant",
+        "event": "passive_sync"
+      }
+    ],
+    "programs": [
+      {
+        "id": "record",
+        "trigger": "grant",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "duration": {"kind": "permanent"},
+        "stacking": {"group": "feature.passive", "policy": "replace_same_source", "identity": ["definition_id", "target_id"]},
+        "steps": [
+          {
+            "id": "record",
+            "type": "complete",
+            "outcome": "completed"
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": []
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "passive",
+    "key": "wizard-signature-spells",
+    "description": "两种法师法术可在不消耗法术位的情况下各施放一次；每日恢复与选择窗口仍待运行时接入。",
+    "source_complete": false
+  }
+}

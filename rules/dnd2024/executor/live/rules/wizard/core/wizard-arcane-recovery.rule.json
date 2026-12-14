@@ -1,0 +1,68 @@
+{
+  "source_entry": "feature:wizard-1-arcane-recovery",
+  "definition": {
+    "id": "feature.wizard_arcane_recovery",
+    "kind": "feature",
+    "name": "奥术回想",
+    "class_id": "wizard",
+    "minimum_class_level": 1,
+    "conditions": [
+      {
+        "type": "operation",
+        "op": "eq",
+        "args": [
+          {"type": "reference", "path": "actor.arcane_recovery_window"},
+          {"type": "constant", "value": true}
+        ]
+      }
+    ],
+    "parameters": [
+      {
+        "id": "slots",
+        "kind": "slot_selection",
+        "label": "恢复的法术位",
+        "minimum": 1,
+        "maximum": 5
+      }
+    ],
+    "triggers": [{"id": "use", "event": "activate"}],
+    "programs": [{
+      "id": "resolve",
+      "trigger": "use",
+      "target": {"entity": "self"},
+      "costs": [{
+        "id": "use",
+        "kind": "resource",
+        "amount": {"type": "constant", "value": 1},
+        "resource_id": "wizard.arcane_recovery"
+      }],
+      "steps": [{
+        "id": "restore",
+        "type": "restore_spell_slots",
+        "parameter": "slots",
+        "maximum_total": {
+          "type": "operation",
+          "op": "ceil",
+          "args": [{
+            "type": "operation",
+            "op": "divide",
+            "args": [
+              {"type": "reference", "path": "actor.level"},
+              {"type": "constant", "value": 2}
+            ]
+          }]
+        },
+        "maximum_rank": 5
+      }]
+    }],
+    "mechanic_ids": []
+  },
+  "mechanics": [],
+  "binding": {
+    "op": "feature",
+    "key": "arcane_recovery",
+    "description": "短休后恢复总环阶不超过法师等级一半且不超过五环的法术位；每次长休后恢复使用权。",
+    "source_complete": true,
+    "source_group": ["feature.wizard_arcane_recovery"]
+  }
+}

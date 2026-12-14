@@ -1,0 +1,164 @@
+{
+  "source_entry": "spell:see-invisibility",
+  "definition": {
+    "id": "spell.see_invisibility",
+    "kind": "spell",
+    "name": "识破隐形",
+    "level": 2,
+    "school": "divination",
+    "classes": [
+      "bard",
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 2,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "components",
+            "type": "consume_components",
+            "spec_id": "spell.see_invisibility.components"
+          },
+          {
+            "id": "sight",
+            "type": "apply_perception",
+            "spec_id": "spell.see_invisibility.sight",
+            "subject": "actor"
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 3600
+          }
+        },
+        "stacking": {
+          "group": "spell.see_invisibility",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "spell.see_invisibility.components",
+      "spell.see_invisibility.sight"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.see_invisibility.components",
+      "kind": "material_casting",
+      "applies_to": [
+        "spell.see_invisibility"
+      ],
+      "verbal": true,
+      "somatic": true,
+      "free_hand": "focus_hand_allowed",
+      "requirements": [
+        {
+          "id": "talc",
+          "tags": [
+            "material.see_invisibility"
+          ],
+          "quantity": 1,
+          "consumed": false,
+          "allow_focus": true
+        }
+      ],
+      "consume_at": "attempt",
+      "inventory_owner": "caster",
+      "failure_releases_reservation": true
+    },
+    {
+      "id": "spell.see_invisibility.sight",
+      "kind": "perception_knowledge",
+      "applies_to": [
+        "spell.see_invisibility"
+      ],
+      "senses": [
+        {
+          "kind": "see_invisible",
+          "range_ft": {
+            "type": "constant",
+            "value": 9999
+          },
+          "blocked_by": [
+            "blindness",
+            "total_cover",
+            "opaque_surface"
+          ]
+        }
+      ],
+      "tracks": [
+        "visible"
+      ],
+      "audience": "observer_controller"
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "see-invisibility",
+    "description": "识破隐形",
+    "source_complete": false,
+    "source_group": [
+      "spell.see_invisibility"
+    ]
+  }
+}

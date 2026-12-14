@@ -1,0 +1,39 @@
+{
+  "source_entry": "spell:remove-curse",
+  "definition": {
+    "id": "spell.remove_curse",
+    "kind": "spell",
+    "name": "移除诅咒",
+    "level": 3,
+    "school": "abjuration",
+    "classes": ["cleric", "paladin", "warlock", "wizard"],
+    "components": {"verbal": true, "somatic": true, "material": false, "focus_substitution": false},
+    "tags": ["magic", "spell"],
+    "parameters": [
+      {"id": "recipient", "kind": "actor", "label": "目标", "minimum": 1, "maximum": 1},
+      {"id": "effect", "kind": "effect", "label": "要移除的诅咒"},
+      {"id": "slot", "kind": "integer", "label": "法术位环阶", "minimum": 3, "maximum": 9}
+    ],
+    "triggers": [{"id": "use", "event": "activate"}],
+    "programs": [{
+      "id": "resolve",
+      "trigger": "use",
+      "target": {"entity": "creature", "parameter": "recipient", "maximum": {"type": "constant", "value": 1}, "range_ft": {"type": "constant", "value": 5}, "requires_sight": true},
+      "costs": [
+        {"id": "action", "kind": "action", "amount": {"type": "constant", "value": 1}},
+        {"id": "spell_slot", "kind": "spell_slot", "amount": {"type": "constant", "value": 1}, "resource_id": "spellcasting.slots", "rank": {"type": "reference", "path": "choice.slot"}}
+      ],
+      "steps": [{"id": "remove", "type": "alter_effect", "spec_id": "spell.remove_curse.end", "effect_reference": {"type": "reference", "path": "choice.effect"}}]
+    }],
+    "mechanic_ids": ["spell.remove_curse.end"]
+  },
+  "mechanics": [{
+    "id": "spell.remove_curse.end",
+    "kind": "dispel_suppression",
+    "applies_to": ["spell.remove_curse"],
+    "operation": "end_effect",
+    "preserves_instance": false,
+    "eligibility": [{"type": "operation", "op": "eq", "args": [{"type": "reference", "path": "event.effect.definition_id"}, {"type": "constant", "value": "spell.bestow_curse"}]}]
+  }],
+  "binding": {"op": "cast", "key": "remove-curse", "description": "移除诅咒", "source_complete": false, "combat_only": true, "source_group": ["spell.remove_curse"]}
+}

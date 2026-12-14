@@ -1,0 +1,60 @@
+{
+  "source_entry": "spell:expeditious-retreat",
+  "mechanics": [],
+  "definition": {
+    "id": "action.expeditious_retreat_dash",
+    "name": "脚底抹油：疾走",
+    "kind": "action",
+    "tags": [
+      "movement"
+    ],
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "mechanic_ids": [
+      "spell.expeditious_retreat.dash"
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "bonus",
+            "kind": "bonus",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "dash",
+            "type": "ongoing_effect",
+            "operation": "continue",
+            "spec_id": "spell.expeditious_retreat.dash"
+          }
+        ]
+      }
+    ]
+  },
+  "binding": {
+    "op": "feature",
+    "key": "expeditious_retreat_dash",
+    "combat_only": true,
+    "source_complete": true,
+    "description": "法术持续期间，以附赠动作疾走；增加等同当前速度的本回合移动预算。",
+    "source_group": [
+      "spell.expeditious_retreat",
+      "action.expeditious_retreat_dash"
+    ]
+  }
+}

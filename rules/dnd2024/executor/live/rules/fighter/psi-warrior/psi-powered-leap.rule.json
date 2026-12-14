@@ -1,0 +1,77 @@
+{
+  "source_entry": "feature:psi-warrior-7-psi-powered-leap",
+  "definition": {
+    "id": "feature.psi_powered_leap",
+    "kind": "feature",
+    "name": "灵力跃动",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "bonus",
+            "kind": "bonus",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "resolve_power",
+            "type": "psionic_power",
+            "spec_id": "feature.psi_powered_leap.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.psi_powered_leap",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.psi_powered_leap.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 7,
+    "subclass_id": "psi-warrior"
+  },
+  "mechanics": [
+    {
+      "id": "feature.psi_powered_leap.policy",
+      "kind": "psionic_power",
+      "applies_to": [
+        "feature.psi_powered_leap"
+      ],
+      "operation": "psi_powered_leap",
+      "recharge_id": "psi.leap"
+    }
+  ],
+  "binding": {
+    "op": "feature",
+    "key": "psi_powered_leap",
+    "description": "灵力跃动",
+    "source_complete": true,
+    "combat_only": true,
+    "source_group": [
+      "feature.psi_powered_leap",
+      "feature.psi_fly_move"
+    ]
+  }
+}

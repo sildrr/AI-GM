@@ -1,0 +1,172 @@
+{
+  "source_entry": "spell:magic-weapon",
+  "definition": {
+    "id": "spell.magic_weapon",
+    "kind": "spell",
+    "name": "魔化武器",
+    "level": 2,
+    "school": "transmutation",
+    "classes": [
+      "paladin",
+      "ranger",
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": false,
+      "focus_substitution": false
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "weapon",
+        "kind": "text",
+        "label": "非魔法武器"
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 2,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [
+          {
+            "id": "bonus",
+            "kind": "bonus",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "components",
+            "type": "consume_components",
+            "spec_id": "spell.magic_weapon.components"
+          },
+          {
+            "id": "magic",
+            "type": "combat_constraint",
+            "subject": "actor",
+            "restriction": "weapon_magic_bonus",
+            "weapon_id": {
+              "type": "reference",
+              "path": "choice.weapon"
+            },
+            "bonus": {
+              "type": "scale",
+              "input": {
+                "type": "reference",
+                "path": "choice.slot"
+              },
+              "thresholds": [
+                {
+                  "at_least": 2,
+                  "value": {
+                    "type": "constant",
+                    "value": 1
+                  }
+                },
+                {
+                  "at_least": 3,
+                  "value": {
+                    "type": "constant",
+                    "value": 2
+                  }
+                },
+                {
+                  "at_least": 6,
+                  "value": {
+                    "type": "constant",
+                    "value": 3
+                  }
+                }
+              ],
+              "default": {
+                "type": "constant",
+                "value": 1
+              }
+            }
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 3600
+          }
+        },
+        "stacking": {
+          "group": "spell.magic_weapon",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "spell.magic_weapon.components"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.magic_weapon.components",
+      "kind": "material_casting",
+      "applies_to": [
+        "spell.magic_weapon"
+      ],
+      "verbal": true,
+      "somatic": true,
+      "free_hand": "required",
+      "requirements": [],
+      "consume_at": "attempt",
+      "inventory_owner": "caster",
+      "failure_releases_reservation": true
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "magic-weapon",
+    "description": "魔化武器",
+    "source_complete": false,
+    "source_group": [
+      "spell.magic_weapon"
+    ]
+  }
+}

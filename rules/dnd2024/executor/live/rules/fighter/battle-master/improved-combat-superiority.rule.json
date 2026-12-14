@@ -1,0 +1,69 @@
+{
+  "source_entry": "feature:battle-master-10-improved-combat-superiority",
+  "definition": {
+    "id": "feature.improved_combat_superiority",
+    "kind": "feature",
+    "name": "精通卓越战技",
+    "parameters": [],
+    "triggers": [
+      {
+        "id": "grant",
+        "event": "passive_sync"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "grant",
+        "target": {
+          "entity": "self"
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "execute_maneuver",
+            "type": "battle_maneuver",
+            "spec_id": "feature.improved_combat_superiority.policy"
+          }
+        ],
+        "stacking": {
+          "group": "feature.improved_combat_superiority",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        },
+        "duration": {
+          "kind": "permanent"
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "feature.improved_combat_superiority.policy"
+    ],
+    "class_id": "fighter",
+    "minimum_class_level": 10,
+    "subclass_id": "battle-master"
+  },
+  "mechanics": [
+    {
+      "id": "feature.improved_combat_superiority.policy",
+      "kind": "battle_maneuver",
+      "applies_to": [
+        "feature.improved_combat_superiority"
+      ],
+      "operation": "training",
+      "dice_sides": {
+        "type": "constant",
+        "value": 10
+      }
+    }
+  ],
+  "binding": {
+    "op": "passive",
+    "key": "improved_combat_superiority",
+    "description": "精通卓越战技",
+    "source_complete": true
+  }
+}

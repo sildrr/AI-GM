@@ -1,0 +1,191 @@
+{
+  "source_entry": "spell:sleep",
+  "definition": {
+    "id": "spell.sleep",
+    "kind": "spell",
+    "name": "睡眠术",
+    "level": 1,
+    "school": "enchantment",
+    "classes": [
+      "bard",
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "point",
+        "kind": "point",
+        "label": "睡眠区域中心"
+      },
+      {
+        "id": "recipients",
+        "kind": "actor",
+        "label": "区域内选择的生物",
+        "required": false,
+        "minimum": 0,
+        "maximum": 100
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 1,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "area",
+          "minimum": 0,
+          "maximum": {
+            "type": "constant",
+            "value": 100
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 60
+          },
+          "area": {
+            "shape": "sphere",
+            "origin": "point",
+            "point_parameter": "point",
+            "radius_ft": 5,
+            "include_origin": true
+          },
+          "selection_parameter": "recipients"
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "each",
+            "type": "for_each_target",
+            "steps": [
+              {
+                "id": "drowsiness",
+                "type": "ongoing_effect",
+                "operation": "install",
+                "spec_id": "spell.sleep.control"
+              }
+            ]
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 60
+          },
+          "concentration": true
+        },
+        "stacking": {
+          "group": "spell.sleep",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "spell.sleep.control"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.sleep.control",
+      "kind": "ongoing_effects",
+      "applies_to": [
+        "spell.sleep"
+      ],
+      "source_definition_id": "spell.sleep",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 60
+        },
+        "concentration": true
+      },
+      "control": {
+        "save_ability": "wis",
+        "save_dc": {
+          "type": "reference",
+          "path": "actor.spell_dc"
+        },
+        "auto_success_if": [
+          "does_not_sleep",
+          "exhaustion_immunity"
+        ],
+        "damage_response": "end",
+        "rouse_range_ft": 5,
+        "stages": [
+          {
+            "granted_conditions": [
+              "incapacitated"
+            ],
+            "end_turn_save": true,
+            "next_stage_on_failure": 1
+          },
+          {
+            "granted_conditions": [
+              "unconscious"
+            ],
+            "potency": 1
+          }
+        ]
+      }
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "sleep",
+    "description": "睡眠术",
+    "source_complete": true,
+    "source_group": [
+      "spell.sleep",
+      "action.rouse"
+    ]
+  }
+}

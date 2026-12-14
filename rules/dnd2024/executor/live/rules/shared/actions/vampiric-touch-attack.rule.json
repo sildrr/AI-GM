@@ -1,0 +1,77 @@
+{
+  "source_entry": "spell:vampiric-touch",
+  "mechanics": [],
+  "definition": {
+    "id": "action.vampiric_touch_attack",
+    "name": "吸血鬼之触：再次攻击",
+    "kind": "action",
+    "tags": [
+      "magic"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 1
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "mechanic_ids": [
+      "spell.vampiric_touch.hand"
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 5
+          }
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "touch",
+            "type": "ongoing_effect",
+            "operation": "continue",
+            "spec_id": "spell.vampiric_touch.hand"
+          }
+        ]
+      }
+    ]
+  },
+  "binding": {
+    "op": "feature",
+    "key": "vampiric_touch_attack",
+    "combat_only": true,
+    "source_complete": true,
+    "description": "后续回合以魔法动作再次近战法术攻击触及内生物，命中后恢复实际暗蚀伤害的一半。",
+    "source_group": [
+      "spell.vampiric_touch",
+      "action.vampiric_touch_attack"
+    ]
+  }
+}

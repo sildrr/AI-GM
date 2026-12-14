@@ -1,0 +1,184 @@
+{
+  "source_entry": "spell:magic-missile",
+  "definition": {
+    "id": "spell.magic_missile",
+    "kind": "spell",
+    "name": "魔法飞弹",
+    "level": 1,
+    "school": "evocation",
+    "classes": [
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": false,
+      "focus_substitution": false
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "目标",
+        "minimum": 1,
+        "maximum": 11
+      },
+      {
+        "id": "missiles",
+        "kind": "allocation",
+        "label": "每个目标的飞弹数量",
+        "required": false
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 1,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "operation",
+            "op": "add",
+            "args": [
+              {
+                "type": "reference",
+                "path": "choice.slot"
+              },
+              {
+                "type": "constant",
+                "value": 2
+              }
+            ]
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 120
+          },
+          "requires_sight": true
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "components",
+            "type": "consume_components",
+            "spec_id": "spell.magic_missile.components"
+          },
+          {
+            "id": "missiles",
+            "type": "repeat",
+            "count": {
+              "type": "operation",
+              "op": "add",
+              "args": [
+                {
+                  "type": "reference",
+                  "path": "choice.slot"
+                },
+                {
+                  "type": "constant",
+                  "value": 2
+                }
+              ]
+            },
+            "allocation_parameter": "missiles",
+            "steps": [
+              {
+                "id": "missile",
+                "type": "roll",
+                "count": {
+                  "type": "constant",
+                  "value": 1
+                },
+                "sides": 4,
+                "add": {
+                  "type": "constant",
+                  "value": 1
+                },
+                "sharing": "per_attack"
+              },
+              {
+                "id": "damage",
+                "type": "damage",
+                "subject": "target",
+                "amount": {
+                  "type": "reference",
+                  "path": "roll.missile.total"
+                },
+                "damage_type": "force"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": [
+      "spell.magic_missile.components"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.magic_missile.components",
+      "kind": "material_casting",
+      "applies_to": [
+        "spell.magic_missile"
+      ],
+      "verbal": true,
+      "somatic": true,
+      "free_hand": "required",
+      "requirements": [],
+      "consume_at": "attempt",
+      "inventory_owner": "caster",
+      "failure_releases_reservation": true
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "magic-missile",
+    "description": "魔法飞弹",
+    "source_complete": true,
+    "source_group": [
+      "spell.magic_missile"
+    ]
+  }
+}

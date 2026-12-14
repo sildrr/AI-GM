@@ -1,0 +1,200 @@
+{
+  "source_entry": "spell:fear",
+  "definition": {
+    "id": "spell.fear",
+    "kind": "spell",
+    "name": "恐惧术",
+    "level": 3,
+    "school": "illusion",
+    "classes": [
+      "bard",
+      "sorcerer",
+      "warlock",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "direction",
+        "kind": "direction",
+        "label": "恐惧锥方向"
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 3,
+        "maximum": 9
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "area",
+          "minimum": 0,
+          "maximum": {
+            "type": "constant",
+            "value": 100
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 0
+          },
+          "area": {
+            "shape": "cone",
+            "origin": "actor",
+            "direction_parameter": "direction",
+            "length_ft": 30
+          }
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "components",
+            "type": "consume_components",
+            "spec_id": "spell.fear.components"
+          },
+          {
+            "id": "each",
+            "type": "for_each_target",
+            "steps": [
+              {
+                "id": "terror",
+                "type": "ongoing_effect",
+                "operation": "install",
+                "spec_id": "spell.fear.control"
+              }
+            ]
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 60
+          },
+          "concentration": true
+        },
+        "stacking": {
+          "group": "spell.fear",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      }
+    ],
+    "mechanic_ids": [
+      "spell.fear.components",
+      "spell.fear.control"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.fear.components",
+      "kind": "material_casting",
+      "applies_to": [
+        "spell.fear"
+      ],
+      "verbal": true,
+      "somatic": true,
+      "free_hand": "focus_hand_allowed",
+      "requirements": [
+        {
+          "id": "white_feather",
+          "tags": [
+            "material.fear"
+          ],
+          "quantity": 1,
+          "consumed": false,
+          "allow_focus": true
+        }
+      ],
+      "consume_at": "attempt",
+      "inventory_owner": "caster",
+      "failure_releases_reservation": true
+    },
+    {
+      "id": "spell.fear.control",
+      "kind": "ongoing_effects",
+      "applies_to": [
+        "spell.fear"
+      ],
+      "source_definition_id": "spell.fear",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 60
+        },
+        "concentration": true
+      },
+      "control": {
+        "save_ability": "wis",
+        "save_dc": {
+          "type": "reference",
+          "path": "actor.spell_dc"
+        },
+        "required_condition": "frightened",
+        "stages": [
+          {
+            "granted_conditions": [
+              "frightened"
+            ],
+            "end_turn_save": true,
+            "end_turn_save_requires_no_sight_to_source": true
+          }
+        ]
+      }
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "fear",
+    "description": "恐惧术",
+    "source_complete": false,
+    "source_group": [
+      "spell.fear"
+    ]
+  }
+}

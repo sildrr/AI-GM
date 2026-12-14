@@ -1,0 +1,343 @@
+{
+  "source_entry": "spell:wall-of-fire",
+  "definition": {
+    "id": "spell.wall_of_fire",
+    "kind": "spell",
+    "name": "火墙术",
+    "level": 4,
+    "school": "evocation",
+    "classes": [
+      "druid",
+      "sorcerer",
+      "wizard"
+    ],
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": true,
+      "focus_substitution": true
+    },
+    "tags": [
+      "magic",
+      "spell"
+    ],
+    "parameters": [
+      {
+        "id": "direction",
+        "kind": "direction",
+        "label": "火墙方向"
+      },
+      {
+        "id": "recipient",
+        "kind": "actor",
+        "label": "火墙中的生物",
+        "required": false,
+        "maximum": 100,
+        "supply_at": "window"
+      },
+      {
+        "id": "slot",
+        "kind": "integer",
+        "label": "法术位环阶",
+        "minimum": 4,
+        "maximum": 9
+      },
+      {
+        "id": "sculpt",
+        "kind": "actor",
+        "label": "塑形法术保护目标",
+        "required": false,
+        "minimum": 0,
+        "maximum": 10
+      }
+    ],
+    "triggers": [
+      {
+        "id": "use",
+        "event": "activate"
+      }
+    ],
+    "programs": [
+      {
+        "id": "resolve",
+        "trigger": "use",
+        "target": {
+          "entity": "area",
+          "minimum": 0,
+          "maximum": {
+            "type": "constant",
+            "value": 100
+          },
+          "range_ft": {
+            "type": "constant",
+            "value": 120
+          },
+          "area": {
+            "shape": "line",
+            "origin": "actor",
+            "direction_parameter": "direction",
+            "length_ft": 60,
+            "width_ft": 5
+          }
+        },
+        "costs": [
+          {
+            "id": "action",
+            "kind": "action",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            }
+          },
+          {
+            "id": "spell_slot",
+            "kind": "spell_slot",
+            "amount": {
+              "type": "constant",
+              "value": 1
+            },
+            "resource_id": "spellcasting.slots",
+            "rank": {
+              "type": "reference",
+              "path": "choice.slot"
+            }
+          }
+        ],
+        "steps": [
+          {
+            "id": "zone",
+            "type": "create_zone",
+            "spec_id": "spell.wall_of_fire.zone"
+          }
+        ],
+        "duration": {
+          "kind": "seconds",
+          "amount": {
+            "type": "constant",
+            "value": 60
+          },
+          "concentration": true
+        },
+        "stacking": {
+          "group": "spell.wall_of_fire",
+          "policy": "no_stack",
+          "identity": [
+            "definition_id",
+            "target_id"
+          ]
+        }
+      },
+      {
+        "id": "wall",
+        "trigger": "use",
+        "target": {
+          "entity": "creature",
+          "parameter": "recipient",
+          "maximum": {
+            "type": "constant",
+            "value": 1
+          },
+          "requires_line_of_effect": false
+        },
+        "costs": [],
+        "steps": [
+          {
+            "id": "wall_damage",
+            "type": "roll",
+            "count": {
+              "type": "operation",
+              "op": "add",
+              "args": [
+                {
+                  "type": "constant",
+                  "value": 5
+                },
+                {
+                  "type": "operation",
+                  "op": "multiply",
+                  "args": [
+                    {
+                      "type": "operation",
+                      "op": "subtract",
+                      "args": [
+                        {
+                          "type": "reference",
+                          "path": "choice.slot"
+                        },
+                        {
+                          "type": "constant",
+                          "value": 4
+                        }
+                      ]
+                    },
+                    {
+                      "type": "constant",
+                      "value": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            "sides": 8,
+            "add": {
+              "type": "constant",
+              "value": 0
+            }
+          },
+          {
+            "id": "save",
+            "type": "test",
+            "kind": "save",
+            "subject": "target",
+            "ability": "dex",
+            "dc": {
+              "type": "reference",
+              "path": "actor.spell_dc"
+            },
+            "tags": [
+              "spell"
+            ]
+          },
+          {
+            "id": "resolve",
+            "type": "branch",
+            "condition": {
+              "type": "reference",
+              "path": "roll.save.success"
+            },
+            "then": [
+              {
+                "id": "half",
+                "type": "apply_damage",
+                "spec_id": "spell.wall_of_fire.damage",
+                "parts": [
+                  {
+                    "damage_type": "fire",
+                    "amount": {
+                      "type": "operation",
+                      "op": "floor",
+                      "args": [
+                        {
+                          "type": "operation",
+                          "op": "divide",
+                          "args": [
+                            {
+                              "type": "reference",
+                              "path": "roll.wall_damage.total"
+                            },
+                            {
+                              "type": "constant",
+                              "value": 2
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ],
+            "otherwise": [
+              {
+                "id": "full",
+                "type": "apply_damage",
+                "spec_id": "spell.wall_of_fire.damage",
+                "parts": [
+                  {
+                    "damage_type": "fire",
+                    "amount": {
+                      "type": "reference",
+                      "path": "roll.wall_damage.total"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "mechanic_ids": [
+      "spell.wall_of_fire.damage",
+      "spell.wall_of_fire.zone"
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "spell.wall_of_fire.damage",
+      "kind": "damage_pipeline",
+      "applies_to": [
+        "spell.wall_of_fire"
+      ],
+      "stages": [
+        "roll",
+        "critical_dice",
+        "flat_bonus",
+        "save_result",
+        "immunity",
+        "resistance",
+        "vulnerability",
+        "reduction",
+        "ward",
+        "temporary_hp",
+        "hp",
+        "concentration",
+        "death",
+        "after_damage"
+      ],
+      "rounding": "floor_at_each_division"
+    },
+    {
+      "id": "spell.wall_of_fire.zone",
+      "kind": "persistent_zones",
+      "applies_to": [
+        "spell.wall_of_fire"
+      ],
+      "source_definition_id": "spell.wall_of_fire",
+      "geometry": {
+        "shape": "line",
+        "origin": "actor",
+        "direction_parameter": "direction",
+        "length_ft": 60,
+        "width_ft": 5
+      },
+      "anchor": "fixed",
+      "affects": [
+        "creature"
+      ],
+      "movement": "normal",
+      "sight": "normal",
+      "duration": {
+        "kind": "seconds",
+        "amount": {
+          "type": "constant",
+          "value": 60
+        },
+        "concentration": true
+      },
+      "callbacks": [
+        {
+          "event": "created",
+          "program": "wall"
+        },
+        {
+          "event": "enter",
+          "program": "wall"
+        },
+        {
+          "event": "turn_end",
+          "program": "wall"
+        }
+      ]
+    }
+  ],
+  "binding": {
+    "op": "cast",
+    "key": "wall-of-fire",
+    "description": "火墙术",
+    "source_complete": false,
+    "source_group": [
+      "spell.wall_of_fire"
+    ]
+  }
+}
