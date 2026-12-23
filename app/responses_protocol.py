@@ -10,9 +10,14 @@ from .anthropic_protocol import _events
 
 
 @dataclass(frozen=True)
-class DmCache:
+class ResponsesCache:
     key: str
     tools: list
+    scope: str = "dm"
+
+
+# Existing callers pass the main DM tool catalog positionally.
+DmCache = ResponsesCache
 
 
 def capture_failure(event, stats):
@@ -91,7 +96,7 @@ def request_body(profile, messages, tools, streaming, limit, dm_cache=None):
     return body
 
 
-def cache_diagnostics(body, messages):
+def cache_diagnostics(body, messages, scope="dm"):
     def json_bytes(value):
         return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
 
@@ -103,17 +108,26 @@ def cache_diagnostics(body, messages):
     for item in body["input"]:
         digest.update(json_bytes(item) + b"\n")
         prefixes.append(digest.hexdigest()[:16])
-    # Each marked DM prefix message serializes as one input item.
+    # Only leading text messages are marked. Each produces one input item.
     stable_items = sum(1 for _ in takewhile(lambda msg: msg.get("_cache_prefix"), messages))
-    return dict(
+    # Keep existing DM log fields for historical comparisons, without counting
+    # companion calls as part of the main DM series.
+    prefix = "dm_" if scope == "dm" else ""
+    key_hash = fingerprint(body["prompt_cache_key"])
+    result = dict(
         cache_strategy="responses_prefix",
-        dm_cache_key_hash=fingerprint(body["prompt_cache_key"]),
-        dm_tools_hash=fingerprint(body.get("tools", [])),
-        dm_tool_choice_hash=fingerprint([body.get("tool_choice"), body.get("parallel_tool_calls")]),
-        dm_input_prefix_hashes=prefixes,
-        dm_stable_prefix_items=stable_items,
+        cache_scope=scope,
+        cache_key_hash=key_hash,
+        cache_stable_items=stable_items,
         **({"cache_prefix_hash": prefixes[stable_items - 1]} if stable_items else {}),
     )
+    if scope == "dm":
+        result["dm_cache_key_hash"] = key_hash
+        result["dm_stable_prefix_items"] = stable_items
+    result[prefix + "tools_hash"] = fingerprint(body.get("tools", []))
+    result[prefix + "tool_choice_hash"] = fingerprint([body.get("tool_choice"), body.get("parallel_tool_calls")])
+    result[prefix + "input_prefix_hashes"] = prefixes
+    return result
 
 
 def response_message(data, stats):

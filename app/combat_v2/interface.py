@@ -456,6 +456,7 @@ def browser_events(room, state, registry):
 
 
 def action_rows(room, state, actor, ctx, *, include_text=False):
+    from .area_spells import can_sculpt
     names = context_names(room, actor)
     result = []
     for key in session.engine().valid_act(state, actor.id):
@@ -511,7 +512,7 @@ def action_rows(room, state, actor, ctx, *, include_text=False):
             rank=spell.rank if spell else None,
             options=OPTIONS.get(key, []),
             range=spell_range,
-            sculpt=entry.allows_protection,
+            sculpt=entry.allows_protection and can_sculpt(actor),
             haste=entry.allows_haste,
             **display_hints(spell, info, entry.allows_protection),
         )

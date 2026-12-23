@@ -317,3 +317,101 @@ def test_dm_cached_catalog_still_rejects_out_of_stage_tool(monkeypatch):
                 dm_cache=DmCache("fake", [tool]),
             )
         )
+
+
+def test_shared_responses_profile_scopes_and_tool_boundaries(tmp_path, monkeypatch):
+    from app import story_powers
+    from app.combat_v2.automation import TOOL
+    from app.engine import Engine
+    from app.store import Store
+
+    seen = []
+
+    def respond(request):
+        seen.append(json.loads(request.content))
+        return httpx.Response(200, json=dict(
+            status="completed", output=[dict(type="message", content=[dict(type="output_text", text="ok")])],
+            usage=dict(input_tokens=3000, input_tokens_details=dict(cached_tokens=1024)),
+        ))
+
+    install(monkeypatch, respond)
+    engine = Engine(Store(tmp_path / "game.sqlite3"))
+    def ask(purpose, tools=None, *, rid="room-id", profile=PROFILE, **scope):
+        messages = [dict(role="system", content="固定"), dict(role="user", content=str(len(seen)))]
+        asyncio.run(engine.complete_once(rid, purpose, profile, messages, tools, **scope))
+        return seen[-1]["prompt_cache_key"]
+
+    pc = ask("pc_action", character_id="one")
+    assert pc == ask("pc_action", character_id="one", scene_round=3)
+    keys = [
+        pc, ask("pc_action", character_id="two"),
+        ask("pc_action", character_id="one", rid="other"),
+        ask("pc_action", character_id="one", profile=PROFILE | {"id":"backup"}),
+        ask("companion_chat", companion_id="gpt"),
+        ask("story_power_narration"),
+        ask("story_power_ruling", [story_powers.tool()]),
+        ask("battle_v2", [TOOL], encounter_id="b1"),
+        ask("battle_v2", [TOOL], encounter_id="b1", character_id="one"),
+        ask("battle_v2", [TOOL], encounter_id="b2", character_id="one"),
+    ]
+    assert len(set(keys)) == len(keys)
+    assert all("room-id" not in key and "secret-key" not in key and len(key) <= 64 for key in keys)
+    assert all("tools" not in body for body in seen[:-4])
+    for body, name in zip(seen[-4:], ["adjudicate_story_power", *["battle_act"] * 3]):
+        assert [t["name"] for t in body["tools"]] == [name]
+        assert body["tool_choice"] == {"type":"function", "name":name}
+        assert body["parallel_tool_calls"] is False
+    logs = [json.loads(line) for line in (tmp_path/"logs/model-requests.jsonl").read_text().splitlines()]
+    ends = [row for row in logs if row["event"]=="finish"]
+    assert ends[0]["cache_key_hash"] == ends[1]["cache_key_hash"]
+    assert ends[-1]["cache_scope"]=="pc-battle" and ends[-3]["cache_scope"]=="dm-battle"
+    assert all(r["cached_tokens"]==1024 and r["cache_stable_items"]==1 for r in ends)
+
+
+def test_responses_private_and_public_prefixes_survive_changes():
+    from app import companion_chat, story_powers
+    from app.engine import pc_messages
+    from app.store import emit
+
+    actor = dict(id="one", name="塔琳", role="盗贼", persona="谨慎", handoff="", companion_id="gpt",
+                 hp=20,max_hp=20,ac=13,conditions=[])
+    room = dict(id="r", name="酒馆", premise="门开了", gm_notes="隐藏真相", ruleset="dnd2024",
+                characters=[actor], round=2, elapsed_hours=2, events=[])
+    emit(room,"world_fact","仅角色知道",audience="character:one")
+    emit(room,"world_fact","别人秘密",audience="character:two")
+    emit(room,"narration","羊来了",round=1)
+    first = pc_messages(room,actor,PROFILE,False)[0]
+    chat = companion_chat.messages_for(room,dict(discuss=False), "gpt", cache=True)
+    def power(extra):
+        return story_powers.power_messages(room,PROFILE,"主持","用途",{},extra_rules=extra)
+    ruling = power("只核对自愿")
+    actor["hp"]=12
+    room["elapsed_hours"]=5
+    emit(room,"action","我看看卷轴",round=2)
+    second=pc_messages(room,actor,PROFILE,False)[0]
+    assert first[:-1]==second[:-1] and first[-1]!=second[-1]
+    assert "仅角色知道" in str(second) and "别人秘密" not in str(second)
+    assert "隐藏真相" not in str(second+chat) and "仅角色知道" not in str(chat)
+    assert "隐藏真相" in str(ruling)
+    assert "我看看卷轴" in second[-1]["content"]
+    changed=power("只核对距离")
+    assert ruling[:-2]==changed[:-2] and ruling[-2]["role"]=="system"
+    assert "规则角色卡" not in str(story_powers.power_messages(room,PROFILE,"主持","叙事",{},scene_only=True))
+    legacy=story_powers.power_messages(room,{"protocol":"anthropic"},"主持","测试",{},extra_rules="说明")
+    assert len(legacy)==2 and legacy[0]["content"]=="主持说明"
+
+
+@pytest.mark.parametrize("message, expected", [
+    ("请使用标准 Codex 客户端请求。secret-key", "应用 API 权限"),
+    ("Please use the standard Codex client", "应用 API 权限"),
+    ("Forbidden", "模型服务拒绝访问"),
+])
+def test_responses_403_client_policy(monkeypatch, message, expected):
+    install(monkeypatch, lambda request: httpx.Response(
+        403, json={"error": {"message": message, "type": "packy_api_error"}},
+    ))
+    with pytest.raises(models.ModelError, match=expected) as exc:
+        asyncio.run(models.complete(PROFILE, [dict(role="user", content="继续")]))
+    assert exc.value.failover
+    assert "诊断编号" in str(exc.value) and "secret-key" not in str(exc.value)
+    assert not isinstance(exc.value, models.RetryableModelError)

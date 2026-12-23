@@ -1,0 +1,33 @@
+<!DOCTYPE html><meta charset="utf-8"><style>/*STYLE*/
+body{height:100vh;margin:0;color:ivory;background:radial-gradient(ellipse at 40% 40%,#543d39,#120f1a 75%);font:32px "PingFang SC";overflow:hidden}
+#map{position:absolute;inset:10px 422px 174px 10px}#map .combat-unit{transition:none}#map svg.combat-board{background:transparent!important;width:100%;height:100%}
+aside,article{position:absolute;background:#1c1723ed;border:2px solid #826047;border-radius:24px;padding:25px 36px}
+aside{top:42px;right:35px;width:330px}article{bottom:32px;left:55px;right:55px}
+h2,h3{margin:0 0 8px;color:#ffd88c}h3{font-size:32px}h2{font-size:42px}
+.unit{font-size:26px;margin:22px 0}b{float:right}i{display:block;height:8px;background:#493944;margin-top:7px;border-radius:4px}em{display:block;height:100%;border-radius:4px}
+</style><div id="map"></div><aside></aside><article><h2 id="who"></h2><span id="line"></span></article>
+<footer></footer><input type="checkbox" id="chat" hidden>
+<script>/*BOARD*/</script><script>
+const cues=/*DATA*/,assets={},$=id=>document.getElementById(id);
+let animations=[];
+function seek(){} function refresh(){} function resize(){} function pause(){}
+function jump(index){
+ const c=cues[index],s=c.battle.state;
+ TheaterBoard.show($('map'),c.battle,c.party,0,true);
+ document.querySelector('h2').textContent=c.title;
+ document.querySelector('article span').textContent=c.line;
+ const side=document.querySelector('aside');side.replaceChildren();
+ const h=document.createElement('h3');h.textContent='第 '+s.round+' 回合   /   HP';side.append(h);
+ let wolf=0;
+ for(const u of Object.values(s.creatures)){
+ const el=document.createElement('div');el.className='unit';
+ const name=u.name.split('（')[0].replace('棕斗篷的高大身影','棕斗篷').replace('铁项圈巨狼','巨狼').replace('deepseek','DeepSeek').replace('gemini','Gemini').replace('claude','Claude').replace('gpt','GPT');
+ el.textContent=name+(name==='巨狼'?' '+ ++wolf:'');
+ const hp=document.createElement('b');hp.textContent=u.hp+' / '+u.max_hp;el.append(hp);
+ const bar=document.createElement('i'),fill=document.createElement('em');
+ fill.style.width=(u.hp/u.max_hp*100)+'%';fill.style.background=u.side==='party'?'#70d9c5':'#fe8854';
+ bar.append(fill);el.append(bar);if(!u.hp)el.style.opacity=.48;side.append(el)
+ }
+ animations=document.getAnimations();for(const a of animations){a.pause();a.currentTime=0}
+}
+</script>

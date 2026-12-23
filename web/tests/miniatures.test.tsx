@@ -32,3 +32,17 @@ test("specific monsters take precedence over occupations and unknown creatures s
   }
   expect(miniature({id:"foe",name:"未知的剪影"},[])).toBeUndefined();
 });
+
+test("theater forms override names of their original characters",()=>{
+  for(const [name,key] of [["古兹","guz"],["白羊闪辉","sheep"],["诺克","noke"],["床龙","bed-dragon"],["猿猴守卫","ape-guard"],["诺克（变形失控）","chaos-blob"]]){
+    expect(miniature({id:"npc",name},[])).toContain("/"+key+".webp");
+  }
+});
+
+test("theater guest sprites yield to transformations and human control",()=>{
+  const guest:PartyMember={id:"hero",dnd:{class_id:"wizard"},mode:"ai",companion_id:"gemini",theaterSprite:"pixel-wizard"};
+  expect(miniature(unit,[guest])).toBe("pixel-wizard");
+  expect(miniature({...unit,miniature_form:"wolf"},[guest])).toContain("/wolf.webp");
+  expect(miniature({...unit,human:true},[guest])).toContain("/male-wizard.webp");
+  expect(miniature(unit,[{...guest,theaterSprite:undefined}])).toContain("/gemini-wizard.webp");
+});

@@ -10,6 +10,13 @@ def react(room, holder, definition, reaction, event, lib):
     from .rule_protocol import Selection
     from . import dnd2024 as dnd
 
+    # Automated actors do not counter their own party's narrative spells.
+    if (room.get("theater") and definition.id == "spell.counterspell"
+            and (room.get("story_power") or {}).get("actor_id") == event.get("actor_id")
+            and event.get("actor_id")
+            and {holder["id"], event["actor_id"]} <= {c["id"] for c in room["characters"]}):
+        return None
+
     check = Execution(room, holder, definition, {}, lib, event=copy.deepcopy(event))
     if not all(boolean(check.ev(condition)) for condition in reaction.conditions):
         return None

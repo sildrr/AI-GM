@@ -394,7 +394,7 @@ def test_invalid_enemy_model_batch_hands_turn_to_host(
             room["combat_v2"]["state"] = state.model_dump(mode="json")
         asyncio.run(play(app.state.store, complete, rid))
         board = info(client, rid)
-        assert len(calls) == 1
+        assert len(calls) == 2
         assert board["revision"] == initial
         assert board["current_id"] == "guard" and board["host_takeover"] and board["can_act"]
         assert operate(client, rid, board, "end_turn").status_code == 200
@@ -633,7 +633,7 @@ def test_companion_accepts_valid_plan_or_hands_turn_to_host(tmp_path, monkeypatc
             e["action_id"] for e in board["events"]
             if e["kind"] == "action_used" and e["actor_id"] == actor.id
         ]
-        assert len(calls) == 1
+        assert len(calls) == (1 if response == "attack_list" else 2)
         if response == "attack_list":
             assert board["current_id"] == cid and not board["host_takeover"]
             assert actions == ["core.attack"]
@@ -642,11 +642,11 @@ def test_companion_accepts_valid_plan_or_hands_turn_to_host(tmp_path, monkeypatc
             assert actions == []
             assert app.state.store.get("rooms", rid)["characters"][1]["mode"] == "ai"
             asyncio.run(play(app.state.store, complete, rid))
-            assert len(calls) == 1
+            assert len(calls) == 2
             path = tmp_path / "logs/model-requests.jsonl"
             rejection = json.loads(path.read_text().splitlines()[-1])
             assert rejection["event"] == "model_action_rejected"
-            assert rejection["request_id"] == "plan-1"
+            assert rejection["request_id"] == "plan-2"
             assert rejection["detail"]["handed_to_host"]
             if response == "invalid_missiles":
                 assert "targets 应有 3 项" in rejection["detail"]["error"]
@@ -709,7 +709,7 @@ def test_model_spell_targets_are_checked_before_executing_turn(tmp_path, monkeyp
             )])
 
         asyncio.run(play(app.state.store, complete, rid))
-        assert len(calls) == 1
+        assert len(calls) == (2 if spell == "spell.magic-missile" else 1)
         board = info(client, rid)
         events = [e for e in board["events"] if e["actor_id"] == actor.id]
         if spell == "spell.magic-missile":
@@ -726,7 +726,8 @@ def test_model_spell_targets_are_checked_before_executing_turn(tmp_path, monkeyp
             assert any(e["kind"] == "damage" and e["target"] == "guard" for e in events)
 
 
-def test_model_turn_plan_survives_player_reaction_and_hands_over_failed_step(tmp_path, monkeypatch):
+@pytest.mark.parametrize("recover", [False, True])
+def test_model_turn_plan_survives_player_reaction_and_hands_over_failed_step(tmp_path, monkeypatch, recover):
     from app.combat_v2.automation import play
 
     app = create_app(tmp_path, battle_lab=False)
@@ -747,12 +748,18 @@ def test_model_turn_plan_survives_player_reaction_and_hands_over_failed_step(tmp
         calls = []
 
         async def complete(room_id, purpose, profile, messages, tools):
-            calls.append(json.loads(messages[-1]["content"]))
+            if calls:
+                assert "此前成功的步骤已经结算" in messages[-1]["content"]
+            calls.append(json.loads(messages[1]["content"]))
             actions = [
                 dict(action_id="core.move", point=dict(x=3, y=0)),
                 dict(action_id="core.dodge"),
                 dict(action_id="core.move", point=dict(x=0, y=0)),
             ]
+            if recover and len(calls) == 2:
+                return dict(tool_calls=[dict(id="2", function=dict(
+                    name="battle_act", arguments=json.dumps(dict(op="end_turn")),
+                ))])
             return dict(tool_calls=[dict(
                 id=str(len(calls)),
                 function=dict(
@@ -771,7 +778,13 @@ def test_model_turn_plan_survives_player_reaction_and_hands_over_failed_step(tmp
         assert response.status_code == 200
         asyncio.run(play(app.state.store, complete, rid))
         board = info(client, rid)
-        assert len(calls) == 1
+        assert len(calls) == 2
+        if recover:
+            assert board["current_id"] == cid and not board["host_takeover"]
+            assert [e["action_id"] for e in board["events"] if e["kind"] == "action_used"] == [
+                "core.move", "core.dodge"
+            ]
+            return
         assert board["current_id"] == "guard" and board["host_takeover"] and board["can_act"]
         assert board["budget"]["actions"] == 0
         actions = [e["action_id"] for e in board["events"] if e["kind"] == "action_used"]

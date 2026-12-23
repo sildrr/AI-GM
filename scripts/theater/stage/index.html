@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; img-src data:; style-src 'unsafe-inline'; connect-src 'self'">
+<title>狂羊追逐记 · 剧场回放</title>
+<style>{{board.css}}
+{{style.css}}</style></head>
+<body>
+<main id="stage">
+  <div id="art"></div>
+  <div id="ensemble"></div>
+  <header><h1 id="module-title" hidden>The Wild Sheep Chase</h1><div id="scene"></div></header>
+  <aside id="party"></aside>
+  <div id="map" hidden></div><div id="turn" hidden></div>
+  <section><div id="byline"><b id="who"></b><span id="model"></span></div><div id="line"></div></section>
+</main>
+<footer>
+  <div><span id="clock"></span><input id="seek" aria-label="播放位置" type="range" min="0" step="1" value="0"><span id="length"></span></div>
+  <nav>
+    <button id="back" title="上一句 ←">◀</button><button id="play">播放</button><button id="next" title="下一句 →">▶</button>
+    <button id="prevScene">上幕</button><select id="chapters" aria-label="选择幕"></select><button id="nextScene">下幕</button>
+    <select id="battles" aria-label="跳转战斗"></select>
+    <button id="rotate">旋转</button><label><input type="checkbox" checked id="auto">跟拍</label><label><input type="checkbox" id="chat">桌外</label>
+    <select id="speed" aria-label="播放速度"><option>0.5×</option><option>0.75×</option><option selected>1×</option><option>1.25×</option><option>1.5×</option><option>2×</option><option>3×</option><option>4×</option></select>
+    <label>阅读 <input id="cps" type="number" min="2" max="20" value="7"> 字/秒</label>
+    <button id="srt">导出 SRT</button><button id="full">纯净全屏</button>
+    <button hidden id="latest">追到最新</button><span id="status"></span>
+  </nav>
+</footer>
+<script type="application/json" id="data">{{data}}</script>
+<script>{{board.js}}</script>
+<script>{{timeline.js}}
+{{player.js}}</script>
+</body></html>

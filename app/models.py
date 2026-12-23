@@ -15,7 +15,8 @@ USAGE_TAIL_TIMEOUT = 1.5
 
 
 class ModelError(Exception):
-    def __init__(self, message, *, failover=False):
+    def __init__(self, message, *, failover=False, http_status=None):
+        self.http_status = http_status
         super().__init__(message)
         self.failover = failover
 
@@ -28,11 +29,15 @@ class EmptyCompletedReply(ModelError):
     """A normally ended reply with no public message or tool calls."""
 
 
+class OutputTruncated(ModelError):
+    """The provider stopped generation before completing the answer."""
+
+
 def check_finish_reason(reason):
-    if reason in ("length", "max_tokens", "model_context_window_exceeded"):
-        raise ModelError(
-            "模型输出达到长度上限，结构化指令可能被截断；本次未完成输出未执行。请重试或缩小战场规模。"
-        )
+    if reason == "model_context_window_exceeded":
+        raise ModelError("模型上下文超出容量，本次未完成输出未执行。")
+    if reason in ("length", "max_tokens"):
+        raise OutputTruncated("模型输出达到长度上限，结构化指令可能被截断；本次未完成输出未执行。")
 
 
 def _message(data):
@@ -77,6 +82,8 @@ def _response_detail(message):
 def companion_cache_protocol(profile):
     model = profile.get("model", "").casefold().rsplit("/", 1)[-1]
     protocol = profile.get("protocol", "openai")
+    if protocol == "responses":
+        return "responses_prefix"
     if protocol == "anthropic" and model.startswith("claude-"):
         return "anthropic_breakpoint"
     if protocol == "openai" and model.startswith("deepseek-"):
@@ -260,7 +267,7 @@ def chat_messages(messages):
     return result
 
 
-async def complete(profile, messages, tools=None, *, dm_cache=None, companion_cache=False):
+async def complete(profile, messages, tools=None, *, dm_cache=None, companion_cache=False, output_limit=None, short_table_reply=False):
     """Receive streaming or JSON completions within a configurable total deadline."""
     if profile.get("demo"):
         raise ModelError("演示模型只用于离线体验。")
@@ -272,7 +279,7 @@ async def complete(profile, messages, tools=None, *, dm_cache=None, companion_ca
     streaming = profile.get("stream", True)
     # Encounter geometry is substantially larger than a narration/turn intent.
     tool_names = {t.get("function", {}).get("name") for t in tools or []}
-    output_limit = (
+    output_limit = output_limit or (
         8192
         if "create_battle" in tool_names
         else (
@@ -281,6 +288,9 @@ async def complete(profile, messages, tools=None, *, dm_cache=None, companion_ca
             else 1800
         )
     )
+    # Gemini Hydrogen charges thinking and visible output against the same limit.
+    if profile.get("protocol") == "gemini" and profile["model"].removeprefix("models/") == "gemini-4-hydrogen":
+        output_limit = 4096 if short_table_reply else max(output_limit, 8192)
     body = {
         "model": profile["model"],
         "messages": messages,
@@ -291,7 +301,10 @@ async def complete(profile, messages, tools=None, *, dm_cache=None, companion_ca
         body["tools"] = tools
     protocol = profile.get("protocol", "openai")
     cache_strategy = companion_cache_protocol(profile) if companion_cache else None
-    collect_chat_usage = cache_strategy == "deepseek_prefix" and streaming
+    collect_chat_usage = streaming and (
+        cache_strategy == "deepseek_prefix"
+        or (protocol == "openai" and profile["model"] == "deepseek-flash" and "adjudicate_story_power" in tool_names)
+    )
     if protocol == "anthropic":
         body = anthropic_protocol.request_body(
             profile, messages, tools, streaming,
@@ -305,6 +318,8 @@ async def complete(profile, messages, tools=None, *, dm_cache=None, companion_ca
         body = gemini_protocol.request_body(profile, messages, tools, output_limit, REQUIRED_TOOLS)
     else:
         body["messages"] = chat_messages(messages)
+        if profile.get("disable_thinking"):
+            body["thinking"] = {"type": "disabled"}
         if collect_chat_usage:
             body["stream_options"] = {"include_usage": True}
     if protocol in {"openai", "anthropic"}:
@@ -354,6 +369,7 @@ async def complete(profile, messages, tools=None, *, dm_cache=None, companion_ca
         protocol=protocol,
         timeout_seconds=timeout,
         max_output_tokens=output_limit,
+        **({"thinking_disabled": True} if profile.get("disable_thinking") else {}),
         messages=len(messages),
         input_chars=input_chars,
         **({"input_images": sum(bool(message.get("_image_data")) for message in messages)}
@@ -362,7 +378,7 @@ async def complete(profile, messages, tools=None, *, dm_cache=None, companion_ca
         **({"tool_catalog_count": len(declared), "prompt_cache_key_set": True} if dm_cache else {}),
     )
     if dm_cache and protocol == "responses":
-        meta.update(responses_protocol.cache_diagnostics(body, messages))
+        meta.update(responses_protocol.cache_diagnostics(body, messages, dm_cache.scope))
     elif cache_strategy == "anthropic_breakpoint":
         hashes = anthropic_protocol.cache_breakpoint_hashes(body)
         meta.update(cache_strategy=cache_strategy, cache_breakpoint_hashes=hashes)
@@ -420,6 +436,16 @@ async def complete(profile, messages, tools=None, *, dm_cache=None, companion_ca
                             capture_provider_error(stats, "http_error", error)
                             if response.status_code == 401:
                                 raise ModelError("模型服务拒绝认证（HTTP 401）。", failover=True)
+                            message = error.get("message") if isinstance(error, dict) else error
+                            if isinstance(message, str) and re.search(
+                                r"标准\s*Codex\s*客户端|standard\s+Codex\s+client", message, re.I
+                            ):
+                                stats["error_code"] = "client_restricted"
+                                raise ModelError(
+                                    "上游要求使用标准 Codex 客户端，已拒绝本次请求（HTTP 403）。"
+                                    "请联系服务商确认应用 API 权限，或切换到支持应用调用的接口。",
+                                    failover=True,
+                                )
                             raise ModelError("模型服务拒绝访问（HTTP 403）。", failover=True)
                         if code == "protocol_not_supported":
                             stats["error_code"] = "protocol_not_supported"
@@ -438,7 +464,8 @@ async def complete(profile, messages, tools=None, *, dm_cache=None, companion_ca
                             else ""
                         )
                         raise ModelError(
-                            f"模型接口返回 HTTP {response.status_code}；请检查模型 ID、接口路径及工具调用兼容性{hint}。"
+                            f"模型接口返回 HTTP {response.status_code}；请检查模型 ID、接口路径及工具调用兼容性{hint}。",
+                            http_status=status,
                         )
                     if (
                         "text/event-stream"
@@ -490,6 +517,8 @@ async def complete(profile, messages, tools=None, *, dm_cache=None, companion_ca
         return message
     except ModelError as exc:
         failure = "empty_completed_reply" if isinstance(exc, EmptyCompletedReply) else "model_error"
+        if isinstance(exc, OutputTruncated):
+            failure = "output_truncated"
         if stats.get("provider_error"):
             raise type(exc)(f"{exc} 诊断编号：{request_id}", failover=exc.failover) from None
         raise

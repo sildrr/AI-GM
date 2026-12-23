@@ -101,7 +101,9 @@ def restore_bundle(bundle, name, member, profile):
             if type(level) is not int or not 1 <= level <= 20:
                 raise ValueError("战役起始等级无效")
             fresh["starting_level"] = level
+            from . import battle_memory
             story_memory.restore(fresh, room.get("story_memory", {}))
+            battle_memory.restore(fresh, room.get("battle_memories", {}))
             if focus := room.get("story_focus"):
                 if not isinstance(focus, dict) or focus.get("round") != fresh["round"]:
                     raise ValueError("叙事行动焦点无效")

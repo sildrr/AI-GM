@@ -114,9 +114,13 @@ def area_creatures(state, area):
     ]
 
 
+def can_sculpt(caster):
+    return SCULPT in caster.feature or school(caster, "evoker", 6)
+
+
 def validate_sculpt(ctx, frame, creatures):
     caster = ctx.state.creatures[frame.actor_id]
-    if SCULPT not in caster.feature and not school(caster, "evoker", 6):
+    if not can_sculpt(caster):
         raise ValueError("Caster has not unlocked Sculpt Spells")
     ids = set(frame.protected)
     if len(ids) != len(frame.protected) or len(ids) > 1 + frame.slot:

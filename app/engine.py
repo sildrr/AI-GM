@@ -3,12 +3,14 @@
 import asyncio
 import copy
 import json
+import re
 from hashlib import sha256
 from pathlib import Path
 from pydantic import ValidationError
 from .store import emit, visible, uid
 from .diagnostics import model_scope, record
 from . import (
+    theater, theater_table,
     inventory,
     commerce,
     item_tools,
@@ -36,9 +38,9 @@ from .battle_director import (
     BattleDirector,
 )
 from . import inventory, models, rules, dnd2024 as dnd, dnd_catalog, knowledge, session_flow
-from .responses_protocol import DmCache
+from .responses_protocol import ResponsesCache
 from .model_failover import FailoverRetryError, ModelFailover
-from .companions import DISCUSSION_GUIDANCE, PUBLIC_PROGRESS_KINDS, cache_history, performance_prompt, table_discussion
+from .companions import DISCUSSION_GUIDANCE, PUBLIC_PROGRESS_KINDS, cache_history, performance_prompt, stage_direction, stage_cue, table_discussion
 
 ROOT = Path(__file__).resolve().parent.parent
 DM_NARRATION_GUIDANCE = (
@@ -73,7 +75,7 @@ DM_PROMPT += (
     + "仅按台面正式行动和既有规则触发裁定或状态变更。NPC 只能依据其在世界内知道的事反应。"
     + "\n" + DM_NARRATION_GUIDANCE
 )
-PC_PROMPT = """以中文给出指定角色这一次的行动意图或台词，约40–100字。你的回复中的「我」始终指指定角色。
+PC_PROMPT = """以中文给出指定角色这一次的行动意图或台词，{length}。你的回复中的「我」始终指指定角色。
 根据冒险记录标注的发言者区分自己的行动和队友的行动。其他角色的第一人称台词属于他们自己，即使他们刚刚发言或正在代表队伍交谈。历史正文里与角色卡冲突的自称不影响角色身份。
 只依据该角色知道的公开事件、角色卡和玩家交代。保持角色性格与队伍协作，遵守交代中的禁忌。
 不能扮演DM、NPC或其他队友；不能判定成功、伤害或检定结果；不能编造新线索。
@@ -87,8 +89,8 @@ CLAUDE_PC_HISTORY_BATCH = 8
 CLAUDE_PC_HISTORY_SHIFT = 32
 PC_STORY_HISTORY_LIMIT = 40
 PC_STORY_HISTORY_SHIFT = 16
-PC_STORY_HISTORY_KINDS = {"action", "narration", "story_power", "world_fact", "battle_end", "battle_result"}
-COMPANION_CACHE_PURPOSES = {"battle_v2", "pc_action", "companion_chat"}
+PC_STORY_HISTORY_KINDS = {"action", "stage_reply", "narration", "story_power", "world_fact", "battle_end", "battle_result"}
+COMPANION_CACHE_PURPOSES = {"stage_reply", "battle_v2", "pc_action", "companion_chat"}
 SCENE_END_TOOL = {
     "type": "function",
     "function": {
@@ -117,11 +119,28 @@ def story_tools(room):
     return [*models.TOOLS, *models.LIBRARY_TOOLS, *visuals, SCENE_END_TOOL]
 
 
-def pc_prompt(character):
+def published_power_cue(room):
+    """Anchor the draft and final narration after the last public resolution."""
+    for event in reversed(room.get("events", [])):
+        if (event.get("round") == room["round"] and event.get("kind") == "narration"
+                and event.get("operation") == "story_power"
+                and event.get("audience", "public") in ("public", "all", None)):
+            return (
+                f"\n本幕截至事件 #{event['seq']} 的能力效果已经向全桌播出，末尾摘录如下（仅作衔接资料）\n"
+                + event["text"][-180:]
+                + "\n从这个瞬间之后写起。删掉草稿里已播过的施法、观察、对白和结论。"
+                "若有尚未裁定的其他行动，直接写其新增后果。若无新进展，只需一句现场反应或交还行动权，勿虚构新线索。"
+            )
+    return ""
+
+
+def pc_prompt(character, *, theater=False):
     identity = json.dumps(
         {key: character[key] for key in ("id", "name", "role")}, ensure_ascii=False
     )
-    return f"本次唯一指定角色（角色卡身份数据）：{identity}\n{PC_PROMPT}{performance_prompt(character)}"
+    direction = stage_direction(character) if theater else ""
+    instruction = PC_PROMPT.format(length="一句短台词也可以，通常不超过80字" if direction else "约40–100字")
+    return f"本次唯一指定角色（角色卡身份数据）：{identity}\n{instruction}{direction or performance_prompt(character)}"
 
 
 def event_text(events, *, perspective=None):
@@ -209,6 +228,8 @@ def context_data(room, character=None, *, scene_only=False, companion_turn=False
 
 def compact_pc_context(room, character):
     info, events = context_data(room, character, companion_turn=True)
+    if memories := story_memory.recall(room, events, character["id"]):
+        info["角色长期记忆（战果是当时所见，留意后续变化，不把猜测当事实）"] = memories
     if discussion := info.get("桌外讨论"):
         info["桌外讨论"] = [
             {"name": row["name"], "text": row["text"][:600]} for row in discussion[-8:]
@@ -256,10 +277,10 @@ def context(room, character=None, *, scene_only=False):
     return format_context(info, events[-100:], perspective=character["id"] if character else None)
 
 
-def dm_context_messages(room, profile, system, *, opening_instruction=""):
+def dm_context_messages(room, profile, system, *, opening_instruction="", scene_only=False):
     if profile.get("protocol") != "responses" or room.get("ruleset") != dnd.RULESET or room.get("battle_lab"):
-        return [dict(role="system", content=system + opening_instruction), dict(role="user", content=context(room))]
-    state, events = context_data(room)
+        return [dict(role="system", content=system + opening_instruction), dict(role="user", content=context(room, scene_only=scene_only))]
+    state, events = context_data(room, scene_only=scene_only)
     static_keys = ("战役", "公开背景", "规则版本", "仅供GM参考的秘密", "仅供GM参考的模组资料")
     static = {key: state.pop(key) for key in static_keys if key in state}
     messages = [
@@ -291,7 +312,8 @@ def pc_messages(room, character, profile, allow_ai_cast):
         want_cache and can_offer and character.get("dnd")
         and story_powers.ai_entitled_to_power(character)
     )
-    system = pc_prompt(character)
+    system = (theater_table.persona(room, character) + theater_table.ACTION if theater_table.enabled(room)
+              else pc_prompt(character, theater=bool(room.get("theater"))))
     if offer_tool:
         system += (
             "\n若你主动施法，从当前可用的剧情法术列表选择，用 declare_story_spell 提交一道法术及其用法。"
@@ -307,12 +329,36 @@ def pc_messages(room, character, profile, allow_ai_cast):
         events = older + current
     else:
         info, events = context_data(room, character)
+    if theater_table.enabled(room):
+        # Old saves still contain a second, role-specific personality.
+        info["当前角色"].pop("persona", None)
     prefix = []
     if want_cache:
         system += "\n先读取战役背景和已经公开或为你所知的旧记录，再以最后一条消息里的当前状态和最新记录为准。"
         fixed = {key: info.pop(key) for key in ("战役", "公开背景")}
-        fixed["角色扮演"] = info["当前角色"].pop("persona")
-        if want_cache == "anthropic_breakpoint":
+        if "persona" in info["当前角色"]:
+            fixed["角色扮演"] = info["当前角色"].pop("persona")
+        if want_cache == "responses_prefix":
+            # Keep slow-changing facts and all completed scenes ahead of HP,
+            # the clock and current proposals, including the first short scene.
+            sheet = info.get("自己的规则摘要")
+            if sheet:
+                fixed["角色训练"] = {
+                    k: sheet.pop(k) for k in ("class_id", "subclass", "species", "background",
+                                               "level", "abilities", "proficiency", "skills", "expertise")
+                    if k in sheet
+                }
+            prefix.append(dict(role="user", _cache_prefix=True,
+                               content="战役与角色资料：\n" + json.dumps(fixed, ensure_ascii=False)))
+            completed = older if compact else []
+            for index in range(0, len(completed), 8):
+                prefix.append(dict(
+                    role="user", _cache_prefix=True,
+                    content="较早事件（行动属于提案，DM叙述才是裁定）：\n"
+                    + event_text(completed[index:index + 8], perspective=character["id"]),
+                ))
+            events = current if compact else events[-100:]
+        elif want_cache == "anthropic_breakpoint":
             start = 0 if compact else max(0, (len(events) - 100) // CLAUDE_PC_HISTORY_SHIFT * CLAUDE_PC_HISTORY_SHIFT)
             end = len(older if compact else events) // CLAUDE_PC_HISTORY_BATCH * CLAUDE_PC_HISTORY_BATCH
             prefix.append(dict(
@@ -347,12 +393,42 @@ def pc_messages(room, character, profile, allow_ai_cast):
             "\nDM 正在等你本人决定。请直接回应最新提问，选定一个具体行动或说出要说的话。"
             "你也可以明确选择原地等待，但要说明正在观察什么，或发生什么才会改变行动。只说跟随队伍安排不能代替这次选择。"
         )
+    tool = story_powers.ai_tool() if offer_tool else None
     if offer_tool:
+        if profile.get("protocol") == "gemini":
+            system += "\n调用 declare_story_spell 必须同时填写 power_id 和 description。power_id 原样复制所选法术的 id，不能只在描述中写名称。"
+            tool["function"]["parameters"]["properties"]["power_id"]["enum"] = [row["id"] for row in options]
         user += "\n可用的剧情法术：\n" + json.dumps(options, ensure_ascii=False)
+    if theater_table.enabled(room):
+        user += theater_table.context(room, character)
+        user += "\n不施法时直接交普通行动 JSON，禁止用 none、null 或空 ID 调用工具。"
+    elif room.get("theater"):
+        user += stage_cue(character, events, room["round"])
     return (
         [{"role": "system", "content": system}, *prefix, {"role": "user", "content": user}],
-        [story_powers.ai_tool()] if offer_tool else None,
+        [tool] if tool else None,
     )
+
+
+def scoped_cache(room_id, purpose, profile, context):
+    """Cache routing only. Never supply the main DM tool catalog to another role."""
+    actor = context.get("character_id")
+    encounter = context.get("encounter_id")
+    if purpose == "pc_action" and actor:
+        scope = "pc-story"
+    elif purpose == "stage_reply" and actor:
+        scope = "pc-stage"
+    elif purpose == "companion_chat" and context.get("companion_id"):
+        scope, actor = "pc-chat", context["companion_id"]
+    elif purpose == "battle_v2" and encounter:
+        scope = "pc-battle" if actor else "dm-battle"
+    elif purpose in {"story_power_ruling", "story_power_narration"}:
+        scope = "dm-power-rule" if purpose == "story_power_ruling" else "dm-power-story"
+    else:
+        return None
+    identity = json.dumps([room_id, profile["id"], profile["model"], actor, encounter])
+    key = f"ember-{scope}-" + sha256(identity.encode()).hexdigest()[:32]
+    return ResponsesCache(key, [], scope)
 
 
 class Engine:
@@ -427,11 +503,49 @@ class Engine:
     async def complete_once(self, room_id, purpose, profile, messages, tools=None, *, on_route=None, **context):
         with model_scope(self.store.path.parent, room_id, purpose, **context):
             async def request(endpoint, history):
-                return await self.complete_at_endpoint(room_id, purpose, endpoint, history, tools)
+                return await self.complete_at_endpoint(room_id, purpose, endpoint, history, tools, **context)
 
             return await self.model_failover.call(profile, messages, request, on_route=on_route)
 
-    async def complete_at_endpoint(self, room_id, purpose, profile, messages, tools):
+    async def complete_at_endpoint(self, room_id, purpose, profile, messages, tools, **context):
+        if purpose == "stage_reply" and context.get("table_mode") and profile.get("protocol") == "gemini":
+            try:
+                return await models.complete(profile, messages, tools, short_table_reply=True)
+            except models.OutputTruncated:
+                record(event="retry_table_budget", profile_id=profile.get("id"))
+                return await models.complete(profile, messages, tools, output_limit=8192)
+        if purpose == "battle_v2" and profile.get("protocol") == "gemini" and profile.get("stream", True):
+            try:
+                return await models.complete(profile, messages, tools)
+            except models.ModelError as exc:
+                if exc.http_status != 400:
+                    raise
+                record(event="retry_nonstream_battle", profile_id=profile.get("id"))
+                return await models.complete(dict(profile, stream=False), messages, tools)
+        if purpose == "battle_v2" and profile.get("protocol") == "anthropic":
+            options = dict(companion_cache=bool(models.companion_cache_protocol(profile)))
+            try:
+                return await models.complete(profile, messages, tools, output_limit=4096, **options)
+            except models.OutputTruncated:
+                record(event="retry_truncated_battle", profile_id=profile.get("id"), output_limit=8192)
+                return await models.complete(profile, messages, tools, output_limit=8192, **options)
+        if (purpose == "story_power_ruling" and profile.get("protocol", "openai") == "openai"
+                and profile.get("model") == "deepseek-flash"):
+            # Reasoning and the tool call share one budget. No tool is executed here.
+            try:
+                return await models.complete(profile, messages, tools, output_limit=6144)
+            except models.OutputTruncated:
+                if profile.get("disable_thinking"):
+                    raise
+                record(event="retry_truncated_ruling", profile_id=profile.get("id"), thinking_disabled=True)
+                return await models.complete(dict(profile, disable_thinking=True), messages, tools, output_limit=4096)
+        # Avoid long reasoning for a single optional line or a required tool call.
+        if profile.get("protocol") == "openai" and (
+            (profile.get("model") == "deepseek-flash"
+             and purpose in {"scene_settlement", "scene_narration", "battle_v2", "pc_action"})
+            or (purpose == "stage_reply" and profile.get("model") in {"deepseek-flash", "deepseek-v4-flash"})
+        ):
+            profile = dict(profile, disable_thinking=True)
         if room_id and profile.get("protocol") == "responses" and purpose in DM_CACHE_PURPOSES:
             room = self.store.get("rooms", room_id)
             if room and not room.get("battle_lab"):
@@ -441,8 +555,15 @@ class Engine:
                 identity = f"{room_id}:{profile['id']}:{profile['model']}"
                 key = "ember-dm-" + sha256(identity.encode()).hexdigest()[:32]
                 return await models.complete(
-                    profile, messages, tools, dm_cache=DmCache(key, list(definitions.values())),
+                    profile, messages, tools, dm_cache=ResponsesCache(key, list(definitions.values())),
                 )
+        if profile.get("protocol") == "responses":
+            cache = scoped_cache(room_id, purpose, profile, context) if room_id else None
+            if cache:
+                if messages and messages[0]["role"] == "system":
+                    messages = [dict(messages[0], _cache_prefix=True), *messages[1:]]
+                return await models.complete(profile, messages, tools, dm_cache=cache)
+            return await models.complete(profile, messages, tools)
         if purpose in COMPANION_CACHE_PURPOSES and models.companion_cache_protocol(profile):
             return await models.complete(profile, messages, tools, companion_cache=True)
         return await models.complete(profile, messages, tools)
@@ -473,8 +594,10 @@ class Engine:
                 if uses_tools else "\n直接返回符合以下定义的JSON对象。\n"
                 + json.dumps(scene_settlement.Settlement.model_json_schema(), ensure_ascii=False)
             )
+            if theater_table.enabled(room):
+                instructions += theater.TABLE["dm_settle"]
             requests = messages + [
-                dict(role="user", content=instructions + "\n当前结算状态：\n"
+                dict(role="user", content=instructions + story_focus.theater_handoff(room) + "\n当前结算状态：\n"
                      + scene_settlement.status(room, before_settlement=True))
             ]
             for attempt in range(3):
@@ -545,7 +668,7 @@ class Engine:
                     if attempt == 0:
                         correction = "结算校验失败。请修正后重试。\n" + error
                         if memory_error:
-                            correction += "\n如果证据尚未发布，可暂缓缺少证据的 story_memory_updates 或 xp_objectives，下幕再补。"
+                            correction += "\n如果证据尚未发布，可以省略 story_memory_updates 或 xp_objectives 中缺少证据的条目，下幕再补。"
                         requests.append(dict(role="user", content=correction))
         live = self.store.get("rooms", room_id)
         if not self.valid(live, run):
@@ -573,6 +696,14 @@ class Engine:
             "若服务器本幕已发放约定报酬，用付款人的动作或对白交代交割，即使草稿没写；不要重复发放。"
             "删除草稿中遗留的结算汇报。" + DM_NARRATION_GUIDANCE
         )
+        instruction += published_power_cue(live)
+        if live.get("theater"):
+            if existing["receipt"].get("theater_focus_widened"):
+                instruction += "下一幕已向全队开放。交代其他队员眼下可以回应的局面，分队时平行切镜，不替他们行动。"
+            instruction += theater.DM_GUIDANCE + theater.scene_extremes(live)
+            if theater_table.enabled(live):
+                instruction += theater.TABLE["dm_close"]
+            instruction += "剧场收尾停在具体的反应、动作或 NPC 原话上。行动焦点由服务器交接，勿用旁白列出选项或询问玩家怎么做。"
         if story_focus.supported(live):
             instruction += "从实际抵达的位置和已获得的新信息收尾，合写已结算的过渡动作。不要把角色停回本幕起点，或再次追问本幕已经决定的行动。"
             instruction += "长期记忆与其事件编号只供内部衔接，正文只公开角色在本次场景中已知的信息。"
@@ -584,16 +715,18 @@ class Engine:
             instruction += "用场景内的变化或可行动的局面收尾，把选择交回玩家。"
         if live.get("ruleset") == dnd.RULESET:
             instruction += "本阶段没有检定工具，禁止新增口头掷骰请求。需要下一步决定时描述眼前情境。" + story_npcs.guidance(live)
-        final = await self.complete(
-            room_id, "scene_narration", profile,
-            (transcript if transcript is not None else messages) + [dict(
-                role="user", content=reference + "\n公开正文要求：\n" + instruction
-            )],
-            **trace,
-        )
-        if final.get("tool_calls"):
-            raise models.ModelError("本幕状态已结算，DM仍返回了工具调用。可重试叙述。")
-        return final.get("content") or ""
+        prompt = (transcript if transcript is not None else messages) + [dict(
+            role="user", content=reference + "\n公开正文要求：\n" + instruction
+            + "以实际到账记录和幕末地点为准，未入账的报酬不能写成已领取。只输出正文，不写工具标记。"
+        )]
+        for attempt in range(2):
+            final = await self.complete(room_id, "scene_narration", profile, prompt, **trace)
+            content = final.get("content") or ""
+            if not final.get("tool_calls") and not re.search(r"<[｜|]DSML[｜|]|<tool_call>", content, re.I):
+                return content
+            if not attempt:
+                prompt = prompt + [dict(role="user", content="刚才返回了工具调用。本幕已经结算，请直接重写公开故事正文。")]
+        raise models.ModelError("本幕状态已结算，DM仍返回了工具调用。可重试叙述。")
 
     def continue_ai_focus(self, room):
         # Reserve only after the completed scene and its checkpoint have committed.
@@ -1014,6 +1147,10 @@ class Engine:
             focused = set(story_focus.current(snapshot))
             dm_profile = self.store.get("profiles", snapshot["dm_profile"])
             allow_ai_cast = use_settlement and dm_profile and not dm_profile.get("demo")
+            table = theater_table.enabled(snapshot)
+            if table and not opening and not check_results:
+                await theater_table.answer_comment(self, snapshot, run)
+                await theater_table.exchange(self, snapshot, "plan", run)
             # Establish the scene before any PC agent proposes an action.
             # Older saves with an opening narration continue without regeneration.
             for original in ([] if opening or check_results else snapshot["characters"]):
@@ -1044,6 +1181,8 @@ class Engine:
                 if not profile:
                     raise models.ModelError("队友尚未配置模型。")
                 intent = None
+                comment = rp = ""
+                requested = None
                 if profile.get("demo"):
                     await asyncio.sleep(0.5)
                     text = f"{character['name']}：我会留意周围的动静，跟上队伍，先弄清这里发生了什么。"
@@ -1051,17 +1190,17 @@ class Engine:
                         text = f"{character['name']}按托管交代谨慎行动：{character['handoff'][:160]}"
                 else:
                     messages, tools = pc_messages(room, character, profile, allow_ai_cast)
-                    max_attempts = 2 if focused else 1
+                    max_attempts = 2 if table or focused or (tools and profile.get("protocol") == "gemini") else 1
                     for attempt in range(1, max_attempts + 1):
                         try:
                             result = await self.complete(
                                 room_id, "pc_action", profile, messages, tools,
                                 scene_round=room["round"], character_id=character["id"], action_attempt=attempt,
                             )
-                            if focused and not ((result.get("content") or "").strip() or result.get("tool_calls")):
+                            if (table or focused) and not ((result.get("content") or "").strip() or result.get("tool_calls")):
                                 raise models.EmptyCompletedReply("模型返回了空内容。")
                         except models.EmptyCompletedReply:
-                            if not focused:
+                            if not focused and not table:
                                 result = {"content": "暂不提出额外行动，跟随队伍已确定的安排。"}
                             elif attempt == 1:
                                 if not self.valid(self.store.get("rooms", room_id), run):
@@ -1075,13 +1214,55 @@ class Engine:
                                 raise models.ModelError(
                                     f"{character['name']} 连续两次未返回行动，本幕仍在等待该角色回应。可重试。"
                                 ) from None
+                        if tools:
+                            ordinary = table and theater_table.ordinary_placeholder(result)
+                            try:
+                                if ordinary:
+                                    raise ValueError("普通行动需直接提交")
+                                intent = story_powers.ai_intent(result)
+                                if table and intent is not None:
+                                    story_powers.validate_use(character, intent, room)
+                            except (ValueError, KeyError, TypeError) as exc:
+                                if attempt < max_attempts and (table or profile.get("protocol") == "gemini"):
+                                    intent = None
+                                    if ordinary:
+                                        tools = None
+                                        correction = (
+                                            "你选择了不施法。上次工具调用未执行，不消耗资源。"
+                                            "请直接提交普通行动 JSON，写明具体做法，不调用工具。"
+                                        )
+                                    else:
+                                        correction = (
+                                            "上次施法参数未通过校验，未执行。请只提交一次完整的 declare_story_spell，"
+                                            "必须包含 power_id（照抄列表 id）及 description。如果不施法，直接说明行动。"
+                                        )
+                                    messages = [*messages, dict(role="user", content=correction)]
+                                    continue
+                                raise models.ModelError("AI 队友的施法声明无效，可重试。") from exc
+                        if table and intent is None:
+                            try:
+                                action, rp, comment, requested = theater_table.parse(result.get("content") or "")
+                            except ValueError:
+                                if attempt == max_attempts:
+                                    raise models.ModelError("剧场玩家未提交有效行动，已保留同桌讨论，可重试。")
+                                messages = [*messages, dict(role="user", content="上一条格式无效。" + theater_table.ACTION)]
+                                continue
+                            spell = theater_table.undeclared_spell(
+                                character, action, [c["name"] for c in room["characters"] if c["id"] != character["id"]]
+                            )
+                            if spell:
+                                if attempt == max_attempts:
+                                    raise models.ModelError(f"{character['name']} 未用工具声明{spell}，行动未执行，未扣资源，可重试。")
+                                correction = (
+                                    f"上条普通行动「{action}」疑似在施放{spell}，未执行。"
+                                    "若确实施法且列表可用，请只调用 declare_story_spell，照抄对应 id 并说明目标与用法。"
+                                    "否则请改交明确的非施法行动，建议与回忆只放入角色台词。"
+                                )
+                                messages = [*messages, dict(role="user", content=correction)]
+                                continue
                         break
-                    if tools:
-                        try:
-                            intent = story_powers.ai_intent(result)
-                        except (ValueError, KeyError, TypeError) as exc:
-                            raise models.ModelError("AI 队友的施法声明无效，可重试。") from exc
-                    text = result.get("content") or ""
+                    text = (action + (f"\n角色台词：「{rp}」" if rp else "")
+                            if table and intent is None else result.get("content") or "")
                     if not text.strip() and intent is None:
                         raise models.ModelError("队友未返回有效行动。")
                 with self.store.edit(room_id) as live:
@@ -1099,9 +1280,11 @@ class Engine:
                                 "ai_turn": True,
                             })
                         except ValueError as exc:
-                            raise models.ModelError(f"{target['name']} 的施法声明无法执行。{exc}") from exc
+                            raise models.ModelError(f"{target['name']} 的施法声明无法执行。{exc}。可重试。") from exc
                         live["activity"] = "DM 正在裁定剧情能力"
                     else:
+                        if comment:
+                            theater_table.comment(live, target, comment, requested)
                         emit(
                             live,
                             "action",
@@ -1109,12 +1292,17 @@ class Engine:
                             target["name"],
                             character_id=target["id"],
                             controller="ai",
+                            **({"roleplay": rp} if rp else {}),
                             **({"companion_id": target["companion_id"]} if target.get("companion_id") else {}),
                             control_version=version,
                             round=live["round"],
                         )
+                if comment:
+                    await theater_table.answer_comment(self, self.store.get("rooms", room_id), run)
                 if intent is not None and not await story_powers.run(self, room_id, run):
                     return
+            if snapshot.get("theater") and not table and not opening and not check_results:
+                await theater.exchange(self, self.store.get("rooms", room_id), run)
             room = self.store.get("rooms", room_id)
             if not self.valid(room, run):
                 return
@@ -1203,6 +1391,17 @@ class Engine:
                     "需要估时的活动在草稿中交代已经走到哪里、大致用时或距离、搜查做到了哪一步，以及分头行动是否同时发生。只写这次已经发生的部分，无需标记具体钟点。"
                     "本次有指定应答角色时，只推进已提交的实际行动；其余角色沿用已明确的安排，除非本人主动插话。草稿若只向个别人提问，在收尾结算中也指定这些角色。"
                 )
+            if room.get("theater"):
+                opening_instruction += story_focus.theater_handoff(room)
+                system += theater.DM_GUIDANCE
+                if theater_table.enabled(room):
+                    system += theater.TABLE["dm_pacing"]
+                    opening_instruction += theater_table.pacing_cue(room)
+                system += (
+                    "\n剧场中让角色自己找办法。结尾保留局势变化或 NPC 有实质利害的回应，省略主持人给玩家的选择题。"
+                    "分队时在有实质决定的节点切回另一组，给留守者回应同一时间当地变化的机会。"
+                    "保持各自视角，别泄漏另一组的情报，也不要为了轮流发言而加空回合。"
+                )
             checkpoint = room.get("dm_checkpoint")
             resuming = checkpoint and checkpoint["round"] == room["round"]
             messages = (
@@ -1215,6 +1414,8 @@ class Engine:
             messages = copy.deepcopy(messages)
             if resuming and messages and messages[0].get("role") == "system":
                 messages[0]["content"] = system if messages[0].get("_cache_prefix") else system + opening_instruction
+            if not resuming and use_settlement and (cue := published_power_cue(room)):
+                messages.append(dict(role="user", content=cue))
             discussion_update = None
             if resuming and (discussion := table_discussion(room)):
                 discussion_update = dict(
@@ -1242,6 +1443,10 @@ class Engine:
                     messages.append(discussion_update)
                 if not pending and check_update and check_update not in messages:
                     messages.append(check_update)
+                if not pending and theater_table.enabled(room) and (resuming or _ > 0):
+                    live_room = self.store.get("rooms", room_id)
+                    if cue := theater_table.pending_failure_cue(live_room, messages):
+                        messages.append(cue)
                 message = (
                     messages[-1]
                     if pending

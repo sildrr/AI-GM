@@ -518,6 +518,8 @@ def test_scene_settlement_is_atomic_and_narration_retry_does_not_pay_again(
     from app.responses_protocol import request_body
 
     app = create_app(tmp_path, battle_lab=False)
+    # Keep the next AI-only scene out of this single-scene retry fixture.
+    monkeypatch.setattr(app.state.engine, "continue_ai_focus", lambda room: None)
     settlement_attempts = []
     narration_attempts = []
     phase_inputs = {}

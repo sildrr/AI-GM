@@ -38,12 +38,14 @@ export function surfaces(map:RaisedMap,theme:Theme|undefined,prefix:string) {
   const floorId=(r:RaisedMap["regions"][number])=>`${prefix}-floor-${floor(r)}-${r.elevation_ft}`;
   for(const r of map.regions) floors.set(floorId(r),{material:floor(r),z:r.elevation_ft});
   const walls=new Set([defaults.riser,...map.obstacles.map(wall)]);
+  if(map.regions.some(r=>floor(r)==="wood_floor" && r.elevation_ft>0)) walls.add("timber");
   const side=(material:string)=>`url(#${prefix}-side-${material})`;
   return {
     floors,walls,
     top:(r:RaisedMap["regions"][number])=>`url(#${floorId(r)})`,
     face:(w:RaisedMap["obstacles"][number])=>side(wall(w)),
     riser:side(defaults.riser),
+    edge:(r:RaisedMap["regions"][number])=>side(floor(r)==="wood_floor" && r.elevation_ft>0 ? "timber" : defaults.riser),
   };
 }
 

@@ -41,3 +41,13 @@ campaign*.json
 /assets/ai-girls/redrawn/
 /rules/dnd2024/content.json
 /rules/dnd2024/wiki-supplement.json
+
+# Theater exports, playback snapshots and local previews at the repository root
+/*.mp4
+/*.srt
+/*.ffconcat
+/*.pcm
+/*.wav
+/replay.html
+/compare.html
+/gemini-*.html

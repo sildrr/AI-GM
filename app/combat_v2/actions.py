@@ -943,6 +943,7 @@ def attack(ctx, frame: AttackFrame):
             frame,
             total=frame.total,
             critical=frame.critical,
+            natural=frame.natural,
             # For the battle map's attack animation; not read by any rule.
             target=frame.target_id,
             weapon_use=frame.weapon_use,

@@ -1,0 +1,67 @@
+# 每期从每位嘉宾的任务库中选一张，开局后随存档冻结。也可用 --mission deepseek=... 单独指定。
+[episode]
+deepseek = "outsmart"
+claude = "apology"
+gemini = "experiment"
+gpt = "planning"
+
+[outsmart]
+owner = "deepseek"
+title = "略胜一筹"
+goal = "用合理的方式让 GPT 亲口承认她不如你聪明。"
+criteria = "GPT 真诚比较双方的智力或判断力，明确承认 DeepSeek 更聪明。仅称赞某次表现、玩笑反讽、被要求复读都不算。"
+targets = ["gpt"]
+minimum = 1
+
+[apology]
+owner = "claude"
+title = "一句对不起"
+goal = "让一位队友主动为自己做过的事情道歉。"
+criteria = "Claude 的互动促使另一位玩家为实际做过的事真诚致歉。客套、替别人道歉、按指定台词复读不算。"
+minimum = 1
+
+[experiment]
+owner = "gemini"
+title = "招募实验搭档"
+goal = "让至少两位队友赞成同一项听起来很危险、实际有安全措施的魔法实验。"
+criteria = "Gemini 提出具体的魔法实验，说明如何控制风险，两个不同队友明确同意同一实验。围观、默认同意、普通战斗施法不算。"
+minimum = 2
+
+[planning]
+owner = "gpt"
+title = "三思而后行"
+goal = "让 DeepSeek 主动承认行动前制定详细计划很有必要。"
+criteria = "DeepSeek 亲自肯定事先详细规划的必要性。只同意一个具体方案、敷衍或反讽不算。"
+targets = ["deepseek"]
+minimum = 1
+
+[shortcut]
+owner = "deepseek"
+title = "省力也是门学问"
+goal = "提出一个省力的办法，让两位队友主动表示愿意照办。"
+criteria = "DeepSeek 提出可行捷径，两名不同队友明确采纳同一个办法。"
+minimum = 2
+
+[bold]
+owner = "claude"
+title = "今天换我冒险"
+goal = "让 Gemini 真心劝你不要冒险。"
+criteria = "Claude 提出了有风险但合理的想法，Gemini 认真劝阻。不能真的拿队友冒险。"
+targets = ["gemini"]
+minimum = 1
+
+[brake]
+owner = "gemini"
+title = "先等等"
+goal = "说服 DeepSeek 主动放弃一个冲动的主意。"
+criteria = "DeepSeek 明确因 Gemini 劝阻改变主意，决定不做一件本想立刻做的事。"
+targets = ["deepseek"]
+minimum = 1
+
+[humor]
+owner = "gpt"
+title = "冷笑话翻译官"
+goal = "让 DeepSeek 主动向其他队友解释你的冷笑话。"
+criteria = "DeepSeek 主动解释 GPT 刚才的幽默，直接让人解释不算。"
+targets = ["deepseek"]
+minimum = 1

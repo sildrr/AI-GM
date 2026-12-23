@@ -346,6 +346,16 @@ class CombatEngine:
         from .spells.level_04.polymorph import validate_action
 
         validate_action(actor, entry.id)
+        if entry.id in {"spell.spirit-guardians", "spell.prismatic-wall"}:
+            # Both spells use targets as their exemption list, not as victims.
+            from .geometry import sees_creature
+            if command.targets and command.protected and set(command.targets) != set(command.protected):
+                raise ValueError("免伤名单冲突，请只填 targets")
+            exempt = command.targets or command.protected
+            if not exempt:
+                exempt = [u.id for u in draft.creatures.values()
+                          if u.id != actor.id and draft.allied(actor, u) and sees_creature(draft, actor, u)]
+            command = command.model_copy(update={"targets": exempt, "protected": []})
         if command.protected and not entry.allows_protection:
             raise ValueError("Protection is only available for area spells")
         if command.use_haste and not entry.allows_haste:

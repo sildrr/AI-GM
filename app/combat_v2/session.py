@@ -5,7 +5,7 @@ from math import ceil
 from random import randint
 import re
 
-from app import battle_objectives, battlefield as grid, dnd2024 as dnd, encounter_xp, tactical
+from app import battle_memory, battle_objectives, battlefield as grid, dnd2024 as dnd, encounter_xp, tactical
 from app.creature_types import validate as creature_type
 from app.rules import dice
 from app.store import emit, uid
@@ -252,6 +252,8 @@ def start(room, command):
     board(terrain, state)
     outcome = engine().roll_initiative(state, state.revision, surprised=command.get("surprised", ()))
     room["initiative"] = []
+    if previous := battle_memory.previous(room):
+        room.setdefault("battle_memories", {})[previous[0]] = previous[1]
     room["combat_v2"] = dict(
         active=True, state={}, events=[], enemies=[e["ref"] for e in enemies]
     )
@@ -351,10 +353,13 @@ def record(room, outcome, *, check_end=True):
     state = outcome.state
     data = room["combat_v2"]
     battle = room["combat"]
+    if data["active"]:
+        battle_memory.party_events(room, state, outcome.events)
     data["state"] = state.model_dump(mode="json")
     for event in outcome.events:
         if event["kind"] == "turn_started":
             data.pop("turn_plan", None)
+            data.pop("repair", None)
             data.pop("host_turn", None)
             data.pop("host_window", None)
         if event["kind"] == "kit_used":
@@ -370,6 +375,11 @@ def record(room, outcome, *, check_end=True):
             inventory.remove(character, event["item_id"], event["quantity"])
             inventory.touch(character)
         data["events"].append({**event, "revision": state.revision})
+    if room.get("theater"):
+        # Preserve the complete action before the live UI truncates its log.
+        data["recorded_step"] = dict(events=outcome.events, revision=state.revision)
+    if data["active"]:
+        battle_memory.observe(room, state, outcome.events)
     del data["events"][:-250]
     battle.update(
         enemies=[enemy_row(state.creatures[k]) for k in data["enemies"]],
@@ -480,7 +490,7 @@ def finish(room, state, result, rule=None):
             victory="队伍获胜", defeat="队伍失去战斗能力", aborted="主持者结束交战"
         )[result]
     )
-    emit(
+    end = emit(
         room,
         "battle_end",
         f"战斗结束，{label}。",
@@ -489,6 +499,7 @@ def finish(room, state, result, rule=None):
         outcome=result,
         end_reason=reason,
     )
+    battle_memory.remember(room, state, end)
     for character in room["characters"]:
         death = character["dnd"]["death"]
         if character["hp"] == 0 and death["stable"] and not death["dead"]:
@@ -512,6 +523,7 @@ def execute(room, actor_controller, command):
         raise PermissionError("当前行动或选择由其他角色控制")
     # The session grants temporary access. The kernel still resolves using the
     # original controller, including any in-flight reaction continuation.
+    acting_id = focus(state).id
     actor_controller = reserve_controller(state)
     core = engine()
     if command.op == "answer" and state.decision:
@@ -561,6 +573,11 @@ def execute(room, actor_controller, command):
     else:
         raise ValueError("请先结算当前选择窗口")
     record(room, outcome)
+    if room.get("theater"):
+        room["combat_v2"]["recorded_step"].update(
+            actor=acting_id,
+            command=command.model_dump(mode="json", exclude_none=True),
+        )
     return outcome
 
 
@@ -662,6 +679,15 @@ def restore(fresh, original):
     ):
         raise ValueError("新版战斗日志无效")
     fresh["combat_v2"]["events"] = events
+    if saved["active"] and saved.get("incidents"):
+        from pydantic import TypeAdapter
+        incidents = TypeAdapter(battle_memory.PartyIncidents).validate_python(saved["incidents"])
+        if set(incidents) - set(characters):
+            raise ValueError("战斗经历格式无效")
+        fresh["combat_v2"]["incidents"] = incidents
+    if saved["active"] and saved.get("observations"):
+        fresh["combat_v2"]["observations"] = battle_memory.restore_observations(
+            saved["observations"], characters, set(enemies))
     fresh["combat"] = dict(
         kernel=VERSION,
         encounter_id=state.id,

@@ -1,0 +1,31 @@
+{
+  "index_tts": {
+    "roles": ["deepseek", "claude", "gemini", "gpt", "dm", "sheep", "shinebright", "guz", "noke", "npc", "town", "scholar"],
+    "aliases": {"sheep":"shinebright", "shinebright":"shinebright", "guz":"brute", "noke":"apprentice", "npc":"local"},
+    "reference_dir": ".runtime/index-tts/voices",
+    "sheep_effect": {"sample":"effects/1-75190-A-8.wav", "depth":3.65, "mix":0.135},
+    "pronunciations": {
+      "哪行瞟": "哪hang2瞟",
+      "一行题字": "一hang2题字",
+      "那行字": "那hang2字"
+    },
+    "profiles": {"gemini": {"temperature": 0.5, "seed": 917}},
+    "seed": 812
+  },
+  "voices": {
+    "dm": ["Tingting", 176],
+    "deepseek": ["Sandy (中文（中国大陆）)", 181],
+    "claude": ["Flo (中文（中国大陆）)", 166],
+    "gemini": ["Shelley (中文（中国大陆）)", 174],
+    "gpt": ["Meijia", 182],
+    "sheep": ["Eddy (中文（中国大陆）)", 190],
+    "guz": ["Rocko (中文（中国大陆）)", 155],
+    "noke": ["Reed (中文（中国大陆）)", 173],
+    "shinebright": ["Grandpa (中文（中国大陆）)", 163],
+    "town": ["Reed (中文（中国大陆）)", 170],
+    "scholar": ["Grandpa (中文（中国大陆）)", 163],
+    "npc": ["Reed (中文（中国大陆）)", 170]
+  },
+  "levels": {"speech":1, "music":0.75, "ambience":0.85, "effects":0.94},
+  "gap_ms": 225
+}

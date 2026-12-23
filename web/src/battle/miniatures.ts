@@ -3,7 +3,7 @@ import scout from "./assets/mini-scout.webp";
 
 export type PartyMember = {
   id:string; dnd?:{class_id?:string;species?:string}; portrait_style?:"male"|"female";
-  mode?:"ai"|"human"; companion_id?:string;
+  mode?:"ai"|"human"; companion_id?:string; theaterSprite?:string;
 };
 type Unit = {id:string;name:string;miniature_form?:string;human?:boolean;companion_id?:string};
 
@@ -14,6 +14,11 @@ function sprite(key:string):string|undefined {
 
 // Prefer a specific species over occupational suffixes such as "弓手" or "卫兵".
 const names:[RegExp,string][]=[
+  [/床龙|床铺龙|床褥龙|床.*化.*龙|bed.?dragon|bed wyrmling/i,"bed-dragon"],
+  [/肉团|肉块怪|畸变肉|变形失控|异形肉|gibbering mouther/i,"chaos-blob"],
+  [/白羊|绵羊|公羊|羊形态|\bsheep\b/i,"sheep"],
+  [/古兹|格兹|古斯|\bguz\b/i,"guz"],[/诺克|\bnoke\b/i,"noke"],
+  [/猿猴|猿卫|猿.*守卫|猩猩|\bape\b/i,"ape-guard"],
   [/豺狼人|gnoll/i,"gnoll"],[/座狼|恐狼|worg|dire wolf/i,"worg"],
   [/石像鬼|gargoyle/i,"stone-gargoyle"],[/翼魔|winged demon/i,"gargoyle"],
   [/黄蜂|胡蜂|wasp/i,"wasp"],[/蜈蚣|centipede/i,"centipede"],
@@ -50,7 +55,7 @@ export function miniature(unit:Unit, party:PartyMember[]) {
   if(member) {
     const role=member.dnd?.class_id;
     const ai=member.mode==="ai" && !unit.human && (member.companion_id || unit.companion_id);
-    const specific=ai && sprite(`${ai}-${role}`);
+    const specific=ai && (member.theaterSprite || sprite(`${ai}-${role}`));
     if(specific) return specific;
     if(!role && member.dnd?.species==="dwarf") return sprite("dwarf");
     return sprite(`${member.portrait_style ?? "male"}-${role}`);

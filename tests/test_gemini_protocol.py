@@ -78,3 +78,13 @@ def test_native_gemini_does_not_return_tools_from_an_incomplete_stream(monkeypat
     ], finish)))
     with pytest.raises(models.ModelError):
         asyncio.run(models.complete(PROFILE, [{"role": "user", "content": "结算"}], [SETTLE]))
+
+
+@pytest.mark.parametrize("model, budget", [("gemini-4-hydrogen", 8192), ("gemini-test", 1800)])
+def test_hydrogen_reserves_room_for_thinking(monkeypatch, model, budget):
+    def handle(request):
+        assert json.loads(request.content)["generationConfig"]["maxOutputTokens"] == budget
+        return stream(chunk([{"text": "已完成"}], "STOP"))
+
+    install(monkeypatch, handle)
+    asyncio.run(models.complete(PROFILE | {"model": model}, [{"role": "user", "content": "行动"}]))

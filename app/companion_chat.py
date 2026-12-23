@@ -9,7 +9,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from . import models
+from . import models, story_memory
 from .companions import (
     cache_history,
     catalog,
@@ -219,6 +219,8 @@ def messages_for(room, job, companion_id, *, cache=False):
     else:
         system += mode
         data["桌上公开进展"] = public_adventure(room)
+    if memories := story_memory.recall(room, public_records(room), budget=800):
+        data["队伍共享记忆"] = memories
     system += replies + f"跳过时只输出 {NO_REPLY}。发言时只输出短句正文。"
     return [dict(role="system", content=system), *prefix,
             dict(role="user", content=json.dumps(data, ensure_ascii=False))]
@@ -331,6 +333,7 @@ async def reply(engine, rid, job_id):
                     rid, "companion_chat", profile, messages_for(
                         room, job, companion, cache=bool(models.companion_cache_protocol(profile)),
                     ),
+                    **({"companion_id": companion} if profile.get("protocol") == "responses" else {}),
                 )
                 text = response.get("content")
                 if (

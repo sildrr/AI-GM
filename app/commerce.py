@@ -329,7 +329,8 @@ def open_trade(room, args):
     if dnd.active(room):
         raise ValueError("战斗中不能与商人交易")
     actor = inv.character(room, args.get("actor_id"))
-    if actor["mode"] != "human" or actor.get("owner") is None:
+    autonomous = room.get("theater") and room.get("host") == "theater" and actor["mode"] == "ai"
+    if not autonomous and (actor["mode"] != "human" or actor.get("owner") is None):
         raise ValueError("请为提出交易的真人角色打开交易")
     ref = args.get("merchant_ref")
     name = args.get("merchant_name", "商人")

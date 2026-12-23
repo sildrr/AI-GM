@@ -1,0 +1,295 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #fff5e1;
+  background: #080909;
+  font-family: "Songti SC", serif;
+  overflow: hidden;
+}
+main {
+  width: 1920px;
+  height: 1080px;
+  position: absolute;
+  overflow: hidden;
+  transform-origin: top left;
+  background: #100e0d;
+}
+#art,
+#art:after {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+}
+#art:after {
+  content: "";
+  background:
+    linear-gradient(
+      90deg,
+      #21172bbb,
+      transparent 36%,
+      transparent 73%,
+      #291c3185
+    ),
+    linear-gradient(#25172a80, transparent 26%, transparent 54%, #151122d6);
+}
+header {
+  position: absolute;
+  left: 76px;
+  top: 58px;
+  text-shadow: 0 2px 8px black;
+}
+#scene,
+#model {
+  color: #f0cd91;
+  font: 500 21px system-ui;
+  letter-spacing: 4px;
+}
+#module-title {
+  font: 600 46px Georgia, serif;
+  letter-spacing: 1px;
+  margin: 0 0 18px;
+}
+aside {
+  position: absolute;
+  top: 65px;
+  right: 60px;
+  width: 264px;
+}
+article {
+  margin-bottom: 15px;
+  padding: 13px;
+  background: linear-gradient(100deg, #1b1925d9, #292333a8);
+  border: 1px solid #b6905557;
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  gap: 5px 14px;
+  align-items: center;
+  font-size: 28px;
+}
+article.active {
+  border-color: #ffdb94;
+  box-shadow: 0 0 22px #efa34845;
+}
+article img {
+  width: 74px;
+  grid-row: span 3;
+}
+article span {
+  font: 17px system-ui;
+  color: #edd1a2;
+}
+article i {
+  height: 5px;
+  background: #4d3935;
+}
+article em {
+  display: block;
+  height: 100%;
+  background: #bd6748;
+}
+section {
+  position: absolute;
+  bottom: 48px;
+  left: 74px;
+  right: 74px;
+  padding: 26px 65px 35px;
+  background: linear-gradient(100deg, #181724ee, #292333d9);
+  border-block: 1px solid #eed3a7ad;
+  box-shadow: 0 10px 50px #0006;
+  min-height: 250px;
+}
+#byline {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin-bottom: 12px;
+}
+b {
+  font-size: 39px;
+  letter-spacing: 5px;
+  color: #ffd99b;
+}
+#model {
+  font-size: 20px;
+  letter-spacing: 1px;
+}
+#line {
+  text-wrap: balance;
+  font-size: 42px;
+  line-height: 1.56;
+  letter-spacing: 1px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+#map {
+  width: 1490px;
+  height: 710px;
+  padding: 28px 0 0;
+  pointer-events: none;
+  position: absolute;
+  left: 55px;
+  top: 42px;
+  background: #121313ed;
+  border: 1px solid #917343;
+}
+main.combat header {
+  display: none;
+}
+footer {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  background: #181819;
+  padding: 9px 15px 12px;
+  font: 14px system-ui;
+  color: #d6c4aa;
+}
+footer div,
+nav,
+label {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+nav {
+  margin-top: 7px;
+}
+#seek {
+  flex: 1;
+  accent-color: #d3ac6b;
+}
+button,
+select,
+#cps {
+  font: inherit;
+  background: #292928;
+  color: #fff0dc;
+  border: 1px solid #544737;
+  border-radius: 5px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+button:hover,
+select:hover {
+  border-color: #cfb27f;
+}
+button:disabled {
+  opacity: 0.4;
+}
+#play {
+  background: #dcb776;
+  color: #19140c;
+  font-weight: 600;
+  min-width: 72px;
+}
+#cps {
+  width: 54px;
+  padding: 6px;
+}
+#status {
+  font-size: 12px;
+}
+
+#turn {
+  position: absolute;
+  top: 49px;
+  left: 72px;
+  color: #e8be83;
+  font: 22px system-ui;
+}
+#ensemble > img {
+  position: absolute;
+  height: 980px;
+  max-width: 1080px;
+  object-fit: contain;
+  bottom: -72px;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 8px 18px #140d09aa);
+}
+#ensemble img.listener {
+  height: 805px;
+  filter: brightness(0.57) saturate(0.68);
+}
+#ensemble .speaker {
+  z-index: 1;
+}
+header,
+aside,
+section {
+  z-index: 2;
+}
+#map .combat-unit {
+  transition: none;
+}
+#map .combat-board {
+  overflow: hidden;
+}
+
+#ensemble .expression {
+  position: absolute;
+  top: 132px;
+  width: 660px;
+  height: 660px;
+  overflow: hidden;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 8px 18px #140d09aa);
+  mask-image: linear-gradient(transparent, black 2%, black 96%, transparent);
+}
+#ensemble .expression img {
+  position: absolute;
+  width: 300%;
+  height: 300%;
+  max-width: none;
+}
+
+.sample #turn::before {
+  content: "演出样例   /   ";
+  color:#e9c491;
+}
+
+/* Keep eye lines and head sizes close across the two portrait formats. */
+#ensemble .player-art {
+  filter: brightness(1.12) contrast(.88) saturate(.94)
+    drop-shadow(0 5px 10px #20162655);
+}
+#ensemble > img.player-art.speaker {
+  height: 1160px;
+  max-width: 1240px;
+  top: 116px;
+  bottom: auto;
+}
+#ensemble .expression.close {
+  top: 80px;
+  width: 790px;
+  height: 790px;
+}
+#ensemble img.player-art.listener {
+  filter: brightness(.78) contrast(.89) saturate(.68);
+}
+
+/* Square waist-up art and its 3-by-3 expression sheet use one camera. */
+#ensemble > img.player-art.cel.speaker,
+#ensemble .expression.cel {
+  width: 790px;
+  height: 790px;
+  top: 115px;
+  bottom: auto;
+  filter: drop-shadow(0 8px 15px #1b10165c);
+}
+#ensemble .expression.cel.close {
+  width: 880px;
+  height: 880px;
+  top: 76px;
+}
+#ensemble img.player-art.cel.listener {
+  height: 660px;
+  width: 660px;
+  top: 210px;
+  bottom: auto;
+  filter: brightness(.78) saturate(.8) drop-shadow(0 6px 12px #26152655);
+}

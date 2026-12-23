@@ -31,7 +31,7 @@ def emit(room, kind, text, actor="系统", audience="public", **extra):
         at=now(),
         **extra,
     )
-    if kind in {"narration", "action", "story_power", "coc_clue"} and room.get("story_location"):
+    if kind in {"narration", "action", "story_power", "stage_reply", "coc_clue"} and room.get("story_location"):
         event["story_location"] = dict(room["story_location"])
     room["events"].append(event)
     return event
@@ -116,6 +116,9 @@ class Store:
         with self.lock, self.connect() as db:
             return [json.loads(r[0]) for r in db.execute(f"SELECT data FROM {table}")]
 
+    def record_change(self, db, room, previous):
+        """Optional transaction-local sink for isolated recording stores."""
+
     def put(self, table, data):
         assert table in ("rooms", "profiles")
         with self.lock, self.connect() as db:
@@ -123,6 +126,8 @@ class Store:
                 f"INSERT OR REPLACE INTO {table} VALUES (?,?)",
                 (data["id"], json.dumps(data, ensure_ascii=False)),
             )
+            if table == "rooms":
+                self.record_change(db, data, None)
 
     @contextmanager
     def edit(self, key):
@@ -139,6 +144,7 @@ class Store:
                 "UPDATE rooms SET data=? WHERE id=?",
                 (json.dumps(room, ensure_ascii=False), key),
             )
+            self.record_change(db, room, row[0])
             if event := scene_checkpoints.closed_scene(room, previous_round):
                 db.execute(
                     "INSERT INTO scene_checkpoints VALUES (?,?,?,?,?)",
@@ -212,7 +218,7 @@ def public_room(room, member):
     from . import story_focus, world_clock, scene_art
 
     result = copy.deepcopy({
-        k: v for k, v in room.items() if k not in {"combat_v2", "companion_chat", "story_memory", "xp_objectives", "scene_redraws"}
+        k: v for k, v in room.items() if k not in {"combat_v2", "companion_chat", "story_memory", "battle_memories", "xp_objectives", "scene_redraws"}
     })
     host = member == room["host"]
     if place := scene_art.scene(room):

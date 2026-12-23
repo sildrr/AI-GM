@@ -1,0 +1,59 @@
+{
+  "title": "The Wolves of Welton",
+  "chapters": [
+    {
+      "title": "四位玩家，三级开局",
+      "music": "opening",
+      "place": "market",
+      "beats": [
+        "I-deepseek",
+        "I-claude",
+        "I-gemini",
+        "I-gpt"
+      ]
+    },
+    {
+      "title": "秘密任务",
+      "music": "mischief",
+      "place": "market",
+      "beats": [
+        "M-deepseek",
+        "M-claude",
+        "M-gemini",
+        "M-gpt"
+      ]
+    },
+    {
+      "title": "山道上的狼群",
+      "music": "stealth",
+      "place": "forest",
+      "beats": [
+        "E30.2",
+        "E30.4"
+      ]
+    },
+    {
+      "title": "狼凭什么追你？",
+      "music": "tension",
+      "place": "forest",
+      "beats": [
+        "T28.0",
+        "T28.1",
+        "T28.2",
+        "T28.3",
+        "E31.rp"
+      ]
+    },
+    {
+      "title": "牧羊犬先上班",
+      "place": "forest",
+      "music": "mischief",
+      "beats": [
+        "E35",
+        "E36.0",
+        "T70.0",
+        "T70.1"
+      ]
+    }
+  ]
+}
